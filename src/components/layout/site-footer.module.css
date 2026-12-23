@@ -1,0 +1,281 @@
+.ft {
+  color: #fff;
+  position: relative;
+  background: transparent;
+  padding-bottom: 74px;
+}
+
+@media (min-width: 1024px) {
+  .ft {
+    padding-bottom: 0;
+  }
+}
+
+.ft a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.ft a:hover {
+  color: #ffc928;
+}
+
+.ft a:focus-visible,
+.ft button:focus-visible {
+  outline: 2px solid #ffc928;
+  outline-offset: 3px;
+}
+
+.wave {
+  display: block;
+  width: 100%;
+}
+
+.top {
+  height: clamp(50px, 7vw, 110px);
+  margin-bottom: -1px;
+}
+
+.back {
+  fill: #0b5a14;
+}
+
+.front {
+  fill: #033b0b;
+}
+
+.gold {
+  fill: none;
+  stroke: #fcbf1e;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.body {
+  background: #033b0b;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr 1.1fr 0.8fr 1.5fr;
+  max-width: 1500px;
+  margin: auto;
+  padding: 10px 70px 0 32px;
+}
+
+.grid > * {
+  padding: 0 20px;
+}
+
+.grid > * + * {
+  border-left: 1px solid #fcbf1e99;
+}
+
+.id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.id img {
+  width: 88px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.id p {
+  border-left: 2px solid #fcbf1e;
+  padding: 10px 0 10px 12px;
+}
+
+.id strong {
+  display: block;
+  text-transform: uppercase;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.id span {
+  color: #ffc928;
+  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.tag {
+  font: italic 1.25rem/1.45 "Playfair Display", Georgia, serif;
+  margin: 14px 0;
+  max-width: 22ch;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #fcbf1e;
+}
+
+.tag em {
+  color: #ffc928;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.col h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #ffc928;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #fcbf1e;
+}
+
+.col ul {
+  list-style: none;
+}
+
+.col li a,
+.col li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding: 12px 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.col li button:hover {
+  color: #ffc928;
+}
+
+.col li a::after,
+.col li button::after {
+  content: "›";
+  color: #ffc928;
+  font-size: 1.6rem;
+  line-height: 0.8;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: #ffc928;
+  flex: none;
+}
+
+.bottom {
+  width: 100%;
+  height: 70px;
+  position: relative;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 0.9rem;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+.cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  border: 2px solid #fcbf1e;
+  border-radius: 40px;
+  padding: 8px 8px 8px 24px;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 0 12px #fcbf1e66;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.cta:hover {
+  box-shadow: 0 0 18px #fcbf1eaa;
+}
+
+.cta:active {
+  transform: scale(0.985);
+}
+
+.cta b {
+  background: #ffc928;
+  color: #033b0b;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  flex: none;
+}
+
+.sky {
+  display: block;
+  width: min(100%, 900px);
+  height: auto;
+  margin: 6px auto -38px;
+  position: relative;
+  pointer-events: none;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 1500px;
+  margin: auto;
+  padding: 0 70px 18px 32px;
+  font-size: 0.9rem;
+}
+
+.legal i {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: #fcbf1e;
+  margin: 0 20px;
+  vertical-align: middle;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 30px;
+  }
+
+  .grid > * + * {
+    border: 0;
+  }
+
+  .brand,
+  .book {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+    padding: 10px 12px 0;
+  }
+
+  .legal {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
