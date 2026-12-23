@@ -1,3 +1,7 @@
+.page {
+  font-family: var(--fleet-body), system-ui, sans-serif;
+}
+
 .vc {
   container-type: inline-size;
 }
@@ -50,6 +54,7 @@
 }
 
 .title {
+  font-family: var(--fleet-serif), Georgia, serif;
   left: 8.5cqw;
   top: 18cqw;
   font-size: 6.2cqw;
@@ -62,11 +67,15 @@
 
 .desc {
   left: 8.5cqw;
-  top: 30cqw;
-  width: 39cqw;
-  font-size: 3.5cqw;
-  line-height: 1.38;
+  top: 29cqw;
+  width: 40.5cqw;
+  font-size: 3.15cqw;
+  line-height: 1.34;
   color: #2f3b31;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .img {
@@ -147,6 +156,20 @@
 
 .viewLink:hover .viewArrow {
   transform: translateX(1cqw);
+}
+
+.quoteCard {
+  font-family: var(--fleet-ui), system-ui, sans-serif;
+}
+
+.quoteTitle {
+  font-family: var(--fleet-quote), Georgia, serif;
+}
+
+@media (max-width: 1023px) {
+  .page :global(.gj-float-stack) {
+    bottom: 5.1rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

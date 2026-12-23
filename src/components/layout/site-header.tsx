@@ -100,6 +100,16 @@ export function SiteHeader({ phoneE164, whatsappHref }: { phoneE164: string; wha
   };
   const closeMobile = () => setMobile(false);
 
+  // /fleet reuses the homepage JourneyHeader and QuickContact inside FleetCatalogueClient.
+  if (pathname === "/fleet") {
+    return (
+      <>
+        <MobileBottomNav phoneE164={phoneE164} />
+        <AssistantWidget hideTrigger />
+      </>
+    );
+  }
+
   if (useHomePillNav) {
     const pillNavItems = [
       { label: "Home", href: "/", active: false },
@@ -282,7 +292,7 @@ export function SiteHeader({ phoneE164, whatsappHref }: { phoneE164: string; wha
           {/* Compact tablet nav (lg to xl) */}
           <nav aria-label="Main compact" className="hidden lg:block xl:hidden">
             <ul className="flex items-center gap-0.5">
-              {NAV.slice(0, 5).map((item) => {
+              {NAV.slice(0, 6).map((item) => {
                 const label = t.nav[item.key];
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (

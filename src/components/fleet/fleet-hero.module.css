@@ -1,0 +1,204 @@
+.wrap {
+  container-type: inline-size;
+}
+
+.stage {
+  --u: calc(100cqw / 1672);
+  position: relative;
+  height: calc(500 * var(--u));
+  min-height: 410px;
+  background: url("/fleet/background.jpg") center top / cover no-repeat;
+  color: #111c12;
+}
+
+.t,
+.line,
+.explore {
+  position: absolute;
+}
+
+.t {
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  font-size: calc(var(--s) * var(--u));
+  line-height: 1.25;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+}
+
+.h,
+.lead {
+  font-family: var(--fleet-serif), Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.h {
+  line-height: 1;
+  font-weight: 400;
+}
+
+.h em {
+  color: #a87722;
+}
+
+.lead {
+  font-style: italic;
+}
+
+.eyebrow {
+  letter-spacing: calc(2 * var(--u));
+  color: #9a7130;
+}
+
+.line {
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: 1px;
+  background: #a98a55;
+}
+
+.fade {
+  opacity: 0.45;
+}
+
+.explore {
+  left: calc(163 * var(--u));
+  top: calc(434 * var(--u));
+  width: calc(172 * var(--u));
+  height: calc(37 * var(--u));
+  display: inline-block;
+  color: #111c12;
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.circle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: calc(37 * var(--u));
+  height: calc(37 * var(--u));
+  display: grid;
+  place-items: center;
+  font-size: calc(21 * var(--u));
+  border: 1.5px solid #9d7328;
+  border-radius: 50%;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.explore:hover .circle {
+  background: #a87722;
+  color: #fff;
+}
+
+.wrap :focus-visible {
+  outline: 2px solid #a87722;
+  outline-offset: 3px;
+}
+
+/* At medium desktop widths where the shared JourneyHeader logo stays relatively tall,
+   shift the hero copy slightly lower so it never crowds the logo. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .heroBody {
+    position: relative;
+    top: 34px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .stage {
+    height: auto;
+    min-height: 0;
+    padding: 156px clamp(18px, 5vw, 40px) 36px;
+    background:
+      linear-gradient(100deg, rgba(247, 239, 228, 0.92) 0%, rgba(247, 239, 228, 0.8) 62%, rgba(240, 229, 215, 0.62) 100%),
+      url("/fleet/background.jpg") right top / cover no-repeat,
+      #f0e5d7;
+  }
+
+  .t,
+  .explore,
+  .circle {
+    position: static;
+    left: auto;
+    top: auto;
+  }
+
+  .line {
+    display: none;
+  }
+
+  .t {
+    display: inline;
+    white-space: normal;
+    font-size: 16px;
+    margin: 0;
+  }
+
+  .heroBody {
+    max-width: 620px;
+  }
+
+  .eyebrow {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    margin-bottom: 10px;
+  }
+
+  .heading {
+    margin: 0 0 14px;
+    line-height: 1.02;
+  }
+
+  .h {
+    display: inline;
+    font-size: clamp(34px, 10.5vw, 56px);
+  }
+
+  .leadGroup {
+    margin: 0 0 20px;
+    line-height: 1.5;
+  }
+
+  .lead {
+    display: inline;
+    font-size: clamp(16px, 2.5vw, 19px);
+  }
+
+  .explore {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    padding-right: 4px;
+  }
+
+  .exploreLabel {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .circle {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 821px) and (max-width: 1023px) {
+  .stage {
+    padding-top: 124px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle {
+    transition: none;
+  }
+}

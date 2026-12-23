@@ -51,7 +51,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <SiteChrome><SiteHeader phoneE164={s.phoneE164} whatsappHref={wa} /></SiteChrome>
+        <SiteChrome hideOnServices><SiteHeader phoneE164={s.phoneE164} whatsappHref={wa} /></SiteChrome>
         <main id="main" className="pb-[58px] lg:pb-0">
           {children}
         </main>

@@ -5,13 +5,14 @@ export interface NavLink {
 }
 
 export interface NavItem {
-  key: "tours" | "vehicles" | "events" | "destinations" | "journal" | "about" | "contact";
+  key: "services" | "tours" | "vehicles" | "events" | "destinations" | "journal" | "about" | "contact";
   label: string;
   href: string;
   children?: NavLink[];
 }
 
 export const NAV: NavItem[] = [
+  { key: "services", label: "Services", href: "/services" },
   {
     key: "tours",
     label: "Tours",
