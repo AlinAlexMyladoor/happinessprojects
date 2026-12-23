@@ -8,6 +8,7 @@ export const LOCALE_META: Record<Locale, { code: Locale; label: string; native: 
 
 export interface Dictionary {
   nav: {
+    services: string;
     tours: string;
     vehicles: string;
     events: string;
@@ -209,6 +210,7 @@ export interface Dictionary {
 export const DICTIONARIES: Record<Locale, Dictionary> = {
   en: {
     nav: {
+      services: "Services",
       tours: "Tours",
       vehicles: "Vehicles",
       events: "Events",
@@ -419,6 +421,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
   },
   ml: {
     nav: {
+      services: "സേവനങ്ങൾ",
       tours: "യാത്രകൾ",
       vehicles: "വാഹനങ്ങൾ",
       events: "ഇവന്റുകൾ",
@@ -629,6 +632,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
   },
   hi: {
     nav: {
+      services: "सेवाएँ",
       tours: "टूर पैकेज",
       vehicles: "वाहन",
       events: "इवेंट्स",

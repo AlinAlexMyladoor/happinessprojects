@@ -47,3 +47,23 @@ The source PNGs live in `assets/journey/source/`. The runtime derivatives are We
 | Dashboard and service media | Existing catalogue and administration media. The site uses the source's representative-image flag and photographer attribution where supplied. The earlier story plates and fallbacks are described in `story-assets.md`. |
 
 Runtime derivatives use 1672 × 941 desktop plates and 540–690 px-wide portrait versions, compressed at WebP quality 80–82. The real-time stage requests the GLBs and texture maps together. The Blender source, GLB export and master PNGs stay outside the public path.
+
+## Services page reference assets
+
+The shared homepage header uses the official logo in `public/brand/logo-full-800.png`. Services shares the homepage’s Playfair Display, Yellowtail and Jost fonts. The backdrop uses the plaster detail from `public/journey/opening.webp` and the existing palm leaves and heritage illustration in `public/journey/ui/`.
+
+The built-in ImageGen tool used `Happiness Projects Service Carousel.png` to complete the partly hidden scenes in the reference. The original generated sheet is `assets/journey/source/service-photography.png`. Its four representative photographs are served from `public/journey/services/` as `tours.webp`, `vehicles.webp`, `events.webp` and `backwaters.webp`. The page renders the lettering, controls, illustrations and poster geometry independently.
+
+<details>
+<summary>ImageGen prompt for the service photography</summary>
+
+```text
+Use case: precise-object-edit. Build one 4:3 landscape travel photography texture atlas, a perfectly regular 2x2 contact sheet to be split exactly in half vertically and horizontally, four equal full-bleed landscape photographs tightly tiled. Use the supplied "Happiness Projects" mockup as the edit target: extract the four original photographs INSIDE the cards at high resolution, remove everything except those photographs. Straighten each on its own to a full rectangular photograph including the portions that were hidden by other cards or labels. No white margins or rules or padding. Reproduce each original scene as closely as possible with clear, natural, cinematic editorial detail. No typography, UI, graphics, lettering, logos, or borders.
+TOP LEFT quadrant: exact TOUR PACKAGES photograph, horizontal view over layered misty Munnar mountain ridges, warm yellow-green tea plantation hills, morning peach light, tiny scattered trees, very tall lone tree framing extreme left edge, one hiker with tan brimmed hat, dark jacket and charcoal backpack seen from behind sitting on dark rock, hiker head 44% from left and 44% from top within the quadrant; feet at 88%. Match scale of traveller exactly; peaceful and bright.
+TOP RIGHT: exact VEHICLE BOOKING photograph: single white full-size premium touring coach bus on a smooth Indian asphalt road curving in from left, elegant black tinted windows, front and left side visible, bus facing RIGHT, full bus in shot toward center extending from 20% to 76% horizontally within quadrant, warm evening light from left, green trees framing both sides. Top third is calm pale peach sky, middle third trees, bottom half bus and road.
+BOTTOM LEFT: exact EVENT MANAGEMENT photograph. Outdoor Indian wedding venue on a golden sunset lawn with white chairs in rows framing a central aisle and white gauze curtains opening on a wooden wedding arch adorned with leafy white flowers. Warm orange light, green trees in background. No people. Keep floral arch and chairs in bottom 2/3 of frame, upper third open light peach sky.
+BOTTOM RIGHT: photograph visible at far left of mockup: Kerala backwaters lagoon at sunset with coconut palms, lush green foliage, traditional small boat. Top third open warm sky.
+Make sure image divides at x=50% and y=50%. All photos level and straight as original unrotated, uncropped landscape photography, no curved or tilted cards.
+```
+
+</details>

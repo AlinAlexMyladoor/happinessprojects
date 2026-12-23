@@ -28,7 +28,7 @@ export function Lookbook({ items, whatsappE164 }: { items: LookbookItem[]; whats
   const cur = open !== null ? list[open] : null;
 
   return (
-    <section className="container py-24 sm:py-32">
+    <section id="gallery" className="container scroll-mt-20 py-24 sm:py-32">
       <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
           <div className="flex items-center gap-3"><span className="hairline" /><p className="eyebrow text-forest">Decoration lookbook</p></div>

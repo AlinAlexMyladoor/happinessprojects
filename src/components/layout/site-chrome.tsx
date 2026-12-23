@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
-export function SiteChrome({ children }: { children: React.ReactNode }) {
-  return usePathname() === "/" ? null : children;
+export function SiteChrome({ children, hideOnServices = false }: { children: React.ReactNode; hideOnServices?: boolean }) {
+  const pathname = usePathname();
+  if (pathname === "/" || (hideOnServices && pathname === "/services")) return null;
+  return children;
 }

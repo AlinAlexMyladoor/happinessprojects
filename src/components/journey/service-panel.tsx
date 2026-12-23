@@ -298,6 +298,7 @@ export function ServicePanel({ request, onClose, estimator }: { request: PanelRe
           <a href={whatsappLink(settings.whatsappE164, waMessages.general())}>WhatsApp <ArrowUpRight size={15} aria-hidden="true" /></a>
           <Link href="/contact">Contact page <ArrowUpRight size={15} aria-hidden="true" /></Link>
           <nav className="gj-contact-nav" aria-label="More from Happiness Projects">
+            <Link href="/services" onClick={onClose}>All services</Link>
             <Link href="/about">About</Link>
             <Link href="/destinations">Destinations</Link>
             <Link href="/plan">Custom itinerary</Link>

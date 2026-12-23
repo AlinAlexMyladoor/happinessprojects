@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
+import { FleetHero } from "./fleet-hero";
+import { fleetFontVars } from "./fleet-fonts";
 import styles from "./fleet-catalogue.module.css";
 
 type FilterKey = "all" | "economy" | "family" | "group" | "premium";
@@ -38,6 +42,7 @@ function isAmg(v: Vehicle): boolean {
 
 function categoryLabelFor(v: Vehicle): string {
   if (isAmg(v)) return "Mercedes-AMG";
+  if (v.seats === 26) return "Coach";
   switch (v.category) {
     case "car":
       return "Economy";
@@ -70,100 +75,55 @@ function vehicleArtFor(v: Vehicle): string {
   return "/fleet/dzire.png";
 }
 
+// v4 card order and copy. An entry applies only when both photo and seat count match,
+// so a different vehicle in your data keeps its own name and description.
+const V4_CARDS: [art: string, seats: number, name: string, desc: string][] = [
+  ["e53", 4, "AMG E 53", "Flagship comfort for your finest occasions."],
+  ["cla45", 4, "AMG CLA 45", "A sleek arrival for weddings and events."],
+  ["a35", 4, "AMG A 35", "Sporty luxury for city and highway."],
+  ["urbania", 12, "Urbania Luxury Van", "Refined travel for special occasions."],
+  ["coach", 49, "Grand Coach 49", "Room for large groups and events."],
+  ["t26", 26, "Mini Coach 26", "Ideal for college and office outings."],
+  ["t20", 20, "Traveller 20", "Space for extended family tours."],
+  ["t17", 17, "Traveller 17", "A comfortable fit for group trips."],
+  ["t14", 14, "Traveller 14", "Easy travel for small groups."],
+  ["innova", 7, "Innova Crysta", "Reliable comfort for families and airport runs."],
+  ["dzire", 4, "Compact Sedan", "Everyday comfort for couples and small families."],
+];
+
+function v4IndexFor(v: Vehicle): number {
+  const art = vehicleArtFor(v);
+  const i = V4_CARDS.findIndex(([a, seats]) => art === `/fleet/${a}.png` && seats === v.seats);
+  return i === -1 ? V4_CARDS.length : i;
+}
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
+  const router = useRouter();
   const { openEnquiry } = useSiteState();
   const [filter, setFilter] = useState<FilterKey>("all");
 
   const activeFilter = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
 
   const list = useMemo(
-    () => vehicles.filter((v) => activeFilter.match(v)),
+    () =>
+      vehicles
+        .filter((v) => activeFilter.match(v))
+        .sort((a, b) => v4IndexFor(a) - v4IndexFor(b)),
     [vehicles, activeFilter],
   );
 
-  const scrollToCatalogue = () => {
-    const el = document.getElementById("fleet");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative overflow-x-clip bg-[#EEE2D3] text-[#111C12]">
-        {/* Editorial Hero matching v4 #stage */}
-        <section
-          className="relative overflow-hidden bg-cover bg-top pb-12 pt-36 sm:pb-14 sm:pt-40 lg:pb-16 lg:pt-44"
-          style={{ backgroundImage: "url(/fleet/background.jpg)" }}
-        >
-          <div className="container relative z-10">
-            <div className="max-w-[38rem]">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: EASE }}
-                className="flex items-center gap-3"
-              >
-                <span className="h-px w-[51px] bg-[#A98A55]" />
-                <span className="font-sans text-[13px] font-medium uppercase tracking-[2px] text-[#9A7130]">
-                  OUR FLEET
-                </span>
-                <span className="h-px w-[45px] bg-[#A98A55]/45" />
-              </motion.div>
-
-              <h1 className="mt-3 font-display text-[clamp(3rem,5.8vw,5.8rem)] font-normal leading-[0.98] tracking-[-0.02em] text-[#111C12]">
-                <span className="block overflow-hidden pb-1">
-                  <motion.span
-                    initial={{ y: "105%", opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.65, delay: 0.1, ease: EASE }}
-                    className="block"
-                  >
-                    Journeys,
-                  </motion.span>
-                </span>
-                <span className="block overflow-hidden pb-1">
-                  <motion.span
-                    initial={{ y: "105%", opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.72, delay: 0.2, ease: EASE }}
-                    className="block"
-                  >
-                    Made <em className="italic text-[#A87722]">Exceptional.</em>
-                  </motion.span>
-                </span>
-              </h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.34, ease: EASE }}
-                className="mt-4 max-w-[33rem] font-display text-[17px] italic leading-[1.45] text-[#111C12]"
-              >
-                A premium fleet of chauffeur-driven vehicles for
-                <br className="hidden sm:inline" /> every occasion — be it a family trip, a corporate tour or a special celebration.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.44, ease: EASE }}
-                className="mt-6"
-              >
-                <button
-                  type="button"
-                  onClick={scrollToCatalogue}
-                  className="group inline-flex items-center gap-3.5 text-[16px] font-medium text-[#111C12] transition-colors hover:text-[#9A7130]"
-                >
-                  <span>Explore Our Fleet</span>
-                  <span className="inline-grid h-[37px] w-[37px] place-items-center rounded-full border-[1.5px] border-[#9D7328] text-[20px] transition-colors duration-200 group-hover:bg-[#A87722] group-hover:text-white">
-                    →
-                  </span>
-                </button>
-              </motion.div>
-            </div>
-          </div>
-        </section>
+      <div className={cn("gj-theme", fleetFontVars, styles.page, "relative overflow-x-clip bg-[#EEE2D3] text-[#111C12]")}>
+        <JourneyHeader
+          active="vehicles"
+          onFleet={() => document.getElementById("fleet")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          onContact={() => router.push("/contact")}
+          onEnquire={() => openEnquiry({ kind: "VEHICLE" })}
+        />
+        <FleetHero />
 
         {/* Fleet Filter Header & 3-Column Card Grid */}
         <section id="fleet" className="mx-auto max-w-[1400px] px-7 pb-10 pt-8">
@@ -182,7 +142,7 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
                     aria-pressed={active}
                     onClick={() => setFilter(f.key)}
                     className={cn(
-                      "cursor-pointer rounded-[40px] border px-[18px] py-[11px] font-sans text-[14px] font-medium transition duration-300",
+                      "cursor-pointer rounded-[40px] border px-[18px] py-[11px] text-[14px] font-medium transition duration-300",
                       active
                         ? "border-[#17372A] bg-[#17372A] text-white"
                         : "border-[#DDCBA8] bg-[#F9F3E9] text-[#152017] hover:border-[#B79256]",
@@ -260,8 +220,8 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
                       </svg>
 
                       <p className={styles.cat}>{categoryLabelFor(v)}</p>
-                      <h2 className={cn(styles.title, "font-display")}>{v.name}</h2>
-                      <p className={styles.desc}>{v.summary}</p>
+                      <h2 className={styles.title}>{V4_CARDS[v4IndexFor(v)]?.[2] ?? v.name}</h2>
+                      <p className={styles.desc}>{V4_CARDS[v4IndexFor(v)]?.[3] ?? v.summary}</p>
 
                       <img
                         src={vehicleArtFor(v)}
@@ -302,12 +262,12 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="rounded-[30px] border border-[#DCC99C] bg-[#F8F2E8] px-6 py-16 shadow-[0_16px_40px_rgba(90,60,20,0.1)] outline outline-1 -outline-offset-8 outline-[#E8DABB]"
+            className={cn(styles.quoteCard, "rounded-[30px] border border-[#DCC99C] bg-[#F8F2E8] px-6 py-16 shadow-[0_16px_40px_rgba(90,60,20,0.1)] outline outline-1 -outline-offset-8 outline-[#E8DABB]")}
           >
-            <p className="font-sans text-[13px] font-bold tracking-[3px] text-[#93743D]">
+            <p className="text-[13px] font-bold tracking-[3px] text-[#93743D]">
               CUSTOM REQUIREMENTS?
             </p>
-            <h2 className="my-3.5 font-display text-[clamp(34px,5vw,54px)] font-medium leading-[1.15] text-[#111C12]">
+            <h2 className={cn(styles.quoteTitle, "my-3.5 text-[clamp(34px,5vw,54px)] font-medium leading-[1.15] text-[#111C12]")}>
               Need a Custom Fleet Quote?
             </h2>
             <p className="mx-auto max-w-[500px] leading-[1.6] text-[#4A544A]">
@@ -336,6 +296,8 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
         <p className="px-5 py-11 text-center text-[13px] tracking-[4px] text-[#3A3A2C]">
           TRAVEL &nbsp;•&nbsp; EXPLORE &nbsp;•&nbsp; CELEBRATE
         </p>
+
+        <QuickContact />
       </div>
     </MotionConfig>
   );

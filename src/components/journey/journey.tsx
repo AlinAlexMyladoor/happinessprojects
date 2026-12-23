@@ -1,12 +1,10 @@
 "use client";
 
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
-import { Logo } from "@/components/ui/logo";
+import { JourneyHeader, QuickContact } from "./journey-controls";
 import { AssistantWidget } from "@/components/layout/assistant-widget";
-import { waMessages } from "@/lib/whatsapp";
 import { ServicePanel, type PanelRequest } from "./service-panel";
 import { ToursHero } from "./tours-hero";
 import { VehiclesHero } from "./vehicles-hero";
@@ -20,7 +18,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "@fontsource-variable/cormorant-garamond/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource-variable/manrope/wght.css";
-import "./journey.css";
 
 const World = dynamic(() => import("./world"), { ssr: false });
 class StageBoundary extends Component<{ children: ReactNode; failed: () => void }> {
@@ -47,7 +44,7 @@ const aliases: Record<string, Chapter> = {
 };
 
 export function Journey({ estimator }: { estimator: ReactNode }) {
-  const { catalog, enquiryOpen, whatsappModal, openWhatsappPreview, assistantOpen, setAssistantOpen } = useSiteState();
+  const { catalog, enquiryOpen, whatsappModal } = useSiteState();
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const sync = useRef<() => void>(() => {});
@@ -317,12 +314,6 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     if (scene.id === "opening") open({ type: "tours" }, event.currentTarget);
     else open({ type: scene.id === "closing" ? "contact" : scene.id }, event.currentTarget);
   };
-  const topNavItems: { label: string; href?: string; active: boolean; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void }[] = [
-    { label: "Home", active: true, onClick: () => go("opening") },
-    { label: "Fleet", href: "/fleet", active: false },
-    { label: "Services", href: "/packages", active: false },
-    { label: "Contact", href: "/contact", active: false },
-  ];
   const serviceRail = [
     { num: "01", id: "tours" as Chapter, label: "TOURS", aria: "Tours", start: 0, span: 0.43 },
     { num: "02", id: "vehicles" as Chapter, label: "VEHICLES", aria: "Vehicles", start: 0.43, span: 0.27 },
@@ -407,53 +398,15 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
           <img src="/journey/ui/heritage-skyline.webp" alt="" className="gj-skyline" />
           <img src="/journey/ui/leaf-bl.webp" alt="" className="gj-leaf-bl" />
         </div>
-        <header className="gj-header">
-          <button
-            className="gj-brand"
-            type="button"
-            onClick={() => go("opening")}
-            aria-label="Happiness Project, opening"
-          >
-            <Logo variant="lockup" />
-          </button>
-          <nav className="gj-top-nav" aria-label="Primary navigation">
-            {topNavItems.map((item) =>
-              item.href ? (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  aria-current={item.active ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-              ) : (
-                <button
-                  key={item.label}
-                  type="button"
-                  aria-current={item.active ? "page" : undefined}
-                  onClick={item.onClick}
-                >
-                  {item.label}
-                </button>
-              ),
-            )}
-          </nav>
-          <button
-            className="gj-button gj-enquire"
-            type="button"
-            onClick={(event) =>
-              open(
-                { type: scene.id === "opening" || scene.id === "closing" ? "contact" : scene.id },
-                event.currentTarget,
-              )
-            }
-          >
-            <span>Enquire</span>
-            <svg width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M1 7h21M16 1l6 6-6 6" />
-            </svg>
-          </button>
-        </header>
+        <JourneyHeader
+          active={panel?.type === "contact" ? "contact" : scene.id}
+          onHome={() => go("opening")}
+          onContact={(event) => open({ type: "contact" }, event.currentTarget)}
+          onEnquire={(event) => open(
+            { type: scene.id === "opening" || scene.id === "closing" ? "contact" : scene.id },
+            event.currentTarget,
+          )}
+        />
 
         <section className={scene.id === "opening" ? "gj-copy gj-copy-opening" : "gj-copy"} aria-labelledby="gj-heading" key={scene.id}>
           {scene.id === "tours" ? (
@@ -529,55 +482,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
           )}
         </section>
 
-        <div className="gj-float-stack" aria-label="Quick contact">
-          <button
-            type="button"
-            className="gj-float-btn"
-            aria-label="Chat on WhatsApp"
-            title="WhatsApp"
-            onClick={() => openWhatsappPreview(waMessages.general(), "General Enquiry")}
-          >
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M3 25l1.8-6A11 11 0 1 1 9 23.2z" />
-              <path d="M10 9c-1 2 0 5 3 8s6 4 8 3c.5-1 .3-1.7-.3-2l-2-1c-.6-.2-1 .3-1.4.8-1.5-.6-3.2-2.3-3.8-3.8.5-.4 1-.8.8-1.4l-1-2c-.3-.6-1-.8-2.3-.6z" fill="currentColor" stroke="none" />
-            </svg>
-          </button>
-          <a
-            href={`tel:${catalog.settings.phoneE164}`}
-            className="gj-float-btn"
-            aria-label={`Call ${catalog.settings.phoneDisplay}`}
-            title="Call"
-          >
-            <svg width="23" height="23" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true">
-              <path d="M6 2l4 1 1 5-3 2c1.6 3.4 4.6 6.4 8 8l2-3 5 1 1 4c0 2-2 4-4 4C10 24 2 16 2 6c0-2 2-4 4-4z" />
-            </svg>
-          </a>
-          <button
-            type="button"
-            className="gj-float-btn"
-            aria-label={assistantOpen ? "Close Travel Concierge" : "Open Travel Concierge"}
-            aria-expanded={assistantOpen}
-            title="Travel Concierge"
-            onClick={() => setAssistantOpen(!assistantOpen)}
-          >
-            <svg width="25" height="25" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
-              <defs>
-                <mask id="gj-bot-mask">
-                  <rect width="28" height="28" fill="#fff" />
-                  <circle cx="10" cy="15" r="2.2" fill="#000" />
-                  <circle cx="18" cy="15" r="2.2" fill="#000" />
-                </mask>
-              </defs>
-              <g mask="url(#gj-bot-mask)">
-                <rect x="4" y="8" width="20" height="15" rx="5" />
-                <rect x="13" y="3" width="2" height="5" />
-                <circle cx="14" cy="3" r="2" />
-                <rect x="1" y="13" width="3" height="5" rx="1.5" />
-                <rect x="24" y="13" width="3" height="5" rx="1.5" />
-              </g>
-            </svg>
-          </button>
-        </div>
+        <QuickContact />
 
         <div className="gj-bottom">
           <div className="gj-bottom-pill">

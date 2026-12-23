@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     content.listDestinations(),
   ]);
   const base = siteUrl();
-  const fixed = ["", "/packages", "/fleet", "/events", "/destinations", "/plan", "/about", "/journal", "/wishlist", "/contact"].map((p) => ({
+  const fixed = ["", "/services", "/packages", "/fleet", "/events", "/destinations", "/plan", "/about", "/journal", "/wishlist", "/contact"].map((p) => ({
     url: base + p,
   }));
   return [
