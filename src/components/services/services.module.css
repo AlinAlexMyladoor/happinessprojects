@@ -11,13 +11,19 @@
   font-family: var(--gj-sans);
 }
 
+.scrollTrack {
+  position: relative;
+  height: calc(max(640px, 100svh) + 240svh);
+}
+
 .stage {
   /* Keep the unscaled top bar clear of the poster heading on short screens. */
   --reserve: clamp(0px, 105px - 10svh, 48px);
   --available: calc(max(640px, 100svh) - var(--reserve));
   --scale: min(calc(100vw / 1672px), calc(var(--available) / 941px));
   --inset: max(0px, calc((var(--available) / var(--scale) - 941px) / 2));
-  position: relative;
+  position: sticky;
+  top: 0;
   height: 100svh;
   min-height: 640px;
   isolation: isolate;
@@ -457,6 +463,11 @@ body:has(.dialog[open]) { overflow: hidden; }
 }
 
 @media (max-width: 1023px) {
+  .scrollTrack {
+    --scale: min(.9, calc(100vw / 660px));
+    --space: clamp(0px, calc(100svh / var(--scale) - 1060px), 470px);
+    height: calc(max(100svh, 670px, (1060px + var(--space)) * var(--scale)) + 210svh);
+  }
   .stage {
     --reserve: 0px;
     --scale: min(.9, calc(100vw / 660px));

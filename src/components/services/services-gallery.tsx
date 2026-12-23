@@ -24,6 +24,30 @@ const copies = [...services, ...services];
 const wrap = (index: number, size: number = services.length) => ((index % size) + size) % size;
 const relativeSlot = (index: number, position: number) => wrap(index - position + copies.length / 2, copies.length) - copies.length / 2;
 
+const TRANSITION_BANDS = [
+  { holdEnd: 0.08, moveEnd: 0.28 },
+  { holdEnd: 0.4, moveEnd: 0.6 },
+  { holdEnd: 0.72, moveEnd: 0.9 },
+] as const;
+
+// Scroll progress midpoints for each card's dwell plateau (0..3).
+const SLOT_PROGRESS = [0, 0.34, 0.66, 0.96] as const;
+
+function smoothstep(t: number) {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
+function progressToOffset(progress: number): number {
+  const p = Math.max(0, Math.min(1, progress));
+  for (let i = 0; i < TRANSITION_BANDS.length; i++) {
+    const { holdEnd, moveEnd } = TRANSITION_BANDS[i];
+    if (p <= holdEnd) return i;
+    if (p < moveEnd) return i + smoothstep((p - holdEnd) / (moveEnd - holdEnd));
+  }
+  return services.length - 1;
+}
+
 // Corner coordinates in the supplied 1672 × 941 composition, from left to right.
 const corners = [
   [166, 362, 195, 387, 335, 706, 317, 684],
@@ -154,6 +178,8 @@ export function ServicesGallery() {
     return Math.max(0, 1 - progress * 3);
   });
   const stage = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const stepRef = useRef(initialIndex);
   const opener = useRef<HTMLButtonElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState<number | null>(null);
@@ -179,12 +205,60 @@ export function ServicesGallery() {
     return () => window.removeEventListener("resize", updateScale);
   }, []);
 
+  const scrollToSlot = useCallback((slotIndex: number) => {
+    const clampedSlot = wrap(slotIndex);
+    const trackEl = track.current;
+    const stageEl = stage.current;
+    if (!trackEl || !stageEl) {
+      const next = initialIndex + clampedSlot;
+      stepRef.current = next;
+      setStep(next);
+      if (reduced) position.jump(next);
+      else position.set(next);
+      return;
+    }
+    const maxScroll = Math.max(0, trackEl.offsetHeight - stageEl.offsetHeight);
+    const trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
+    const targetY = trackTop + SLOT_PROGRESS[clampedSlot] * maxScroll;
+    window.scrollTo({ top: targetY, behavior: reduced ? "instant" : "smooth" });
+  }, [position, reduced]);
+
   const move = useCallback((direction: number) => {
-    const next = step + direction;
-    setStep(next);
-    if (reduced) position.jump(next);
-    else position.set(next);
-  }, [step, position, reduced]);
+    const currentSlot = wrap(stepRef.current - initialIndex);
+    scrollToSlot(currentSlot + direction);
+  }, [scrollToSlot]);
+
+  useEffect(() => {
+    let raf = 0;
+    const syncFromScroll = () => {
+      raf = 0;
+      if (drag.current?.captured) return;
+      const trackEl = track.current;
+      const stageEl = stage.current;
+      if (!trackEl || !stageEl) return;
+      const maxScroll = Math.max(0, trackEl.offsetHeight - stageEl.offsetHeight);
+      if (maxScroll <= 0) return;
+      const progress = Math.max(0, Math.min(1, -trackEl.getBoundingClientRect().top / maxScroll));
+      const targetPos = initialIndex + progressToOffset(progress);
+      position.jump(targetPos);
+      const rounded = Math.round(targetPos);
+      if (rounded !== stepRef.current) {
+        stepRef.current = rounded;
+        setStep(rounded);
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(syncFromScroll);
+    };
+    syncFromScroll();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [position]);
 
   useEffect(() => {
     if (panel || assistantOpen || enquiryOpen || searchOpen || wishlistOpen || whatsappModal.open) return;
@@ -232,7 +306,7 @@ export function ServicesGallery() {
     if (!start.captured) return;
     const dx = event.clientX - start.x;
     if (!cancelled && Math.abs(dx) >= 42) move(dx < 0 ? 1 : -1);
-    else if (!reduced) position.set(step);
+    else if (!reduced) position.set(stepRef.current);
   }
 
   function openPanel(request: PanelRequest, trigger: HTMLButtonElement) {
@@ -269,19 +343,20 @@ export function ServicesGallery() {
 
   return (
     <div className={`gj-theme ${styles.page}`}>
-      <div
-        className={`${styles.stage} grain`}
-        ref={stage}
-        onPointerMove={(event) => {
-          if (reduced || event.pointerType !== "mouse" || event.buttons) return;
-          sceneryX.set((0.5 - event.clientX / window.innerWidth) * 24);
-          sceneryY.set((0.5 - event.clientY / window.innerHeight) * 14);
-        }}
-        onPointerLeave={() => {
-          sceneryX.set(0);
-          sceneryY.set(0);
-        }}
-      >
+      <div ref={track} className={styles.scrollTrack}>
+        <div
+          className={`${styles.stage} grain`}
+          ref={stage}
+          onPointerMove={(event) => {
+            if (reduced || event.pointerType !== "mouse" || event.buttons) return;
+            sceneryX.set((0.5 - event.clientX / window.innerWidth) * 24);
+            sceneryY.set((0.5 - event.clientY / window.innerHeight) * 14);
+          }}
+          onPointerLeave={() => {
+            sceneryX.set(0);
+            sceneryY.set(0);
+          }}
+        >
         <motion.div aria-hidden="true" className={styles.scenery} style={{ x: sceneryX, y: sceneryY }}>
           <div className={styles.skyline} />
           <img alt="" src="/journey/ui/leaf-tl.webp" className={styles.palmLeft} />
@@ -368,7 +443,7 @@ export function ServicesGallery() {
             <div className={styles.dots}>
               {services.map((item, index) => (
                 <button key={item.kind} type="button" aria-label={`Show ${item.title}`} aria-current={index === selected ? "true" : undefined}
-                  onClick={() => move(wrap(index - selected + 2) - 2)} />
+                  onClick={() => scrollToSlot(wrap(index - initialIndex))} />
               ))}
             </div>
             <button type="button" className={`${styles.round} ${styles.next}`} onClick={() => move(1)} aria-label="Next service">
@@ -379,6 +454,7 @@ export function ServicesGallery() {
             </a>
             <span className="sr-only" role="status">{service.title}, {selected + 1} of {services.length}</span>
           </section>
+        </div>
         </div>
       </div>
 
