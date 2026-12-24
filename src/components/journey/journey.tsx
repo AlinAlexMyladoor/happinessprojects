@@ -41,14 +41,6 @@ const aliases: Record<string, Chapter> = {
   remember: "closing",
 };
 
-const chapterLinks = {
-  opening: "/",
-  tours: "/services",
-  vehicles: "/fleet",
-  events: "/services",
-  closing: null,
-} as const;
-
 export function Journey({ estimator }: { estimator: ReactNode }) {
   const { catalog, enquiryOpen, whatsappModal } = useSiteState();
   const track = useRef<HTMLDivElement>(null);
@@ -420,7 +412,6 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
           <img src="/journey/ui/leaf-bl.webp" alt="" className="gj-leaf-bl" />
         </div>
         <JourneyHeader
-          activeHref={chapterLinks[scene.id]}
           onHome={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();

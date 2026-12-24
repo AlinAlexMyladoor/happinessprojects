@@ -11,6 +11,7 @@
 
 ## Shared site navigation
 
+- The navbar kept Home selected throughout the 3D journey, including the scroll loop, at 1440 × 900 and 390 × 844. Fleet and Services became selected on their own pages.
 - Checked Home, Fleet, Services, Contact, and direct access to Admin sign-in in local Chrome at 1440 × 900, 390 × 844, and 360 × 800. The cream pill navbar contains Home, Fleet, Services, and Contact. The Contact link opens the full contact page across the site.
 - Checked Fleet’s preselected vehicle enquiry, the Services enquiry panel, and a successful Contact submission using an intercepted API response. Checked the Call, WhatsApp, Email, and Get directions links on Contact. Verified that removed routes return HTTP 404, the sitemap lists Home, Fleet, Services, and Contact, and that the driver portal redirects signed-out users to Admin sign-in.
 - Ran `scripts/verify-journey.cjs` with the screenshot matrix disabled. The interaction and fallback checks passed. The script intercepted enquiry submissions.
