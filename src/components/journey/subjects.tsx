@@ -1412,21 +1412,41 @@ function assembleGrassLawn(source: T.Group, rows: [number, number, number, numbe
     color: new T.Color(1.08, 1.14, 0.88),
     side: T.DoubleSide,
   });
-  const batch = new T.InstancedMesh(part.geometry, material, rows.length);
-  batch.name = "GrassLawnClumps";
+  // Smaller bounds let the renderer skip lawn tiles outside the camera frustum.
+  const tiles = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const [x, depth] = row;
+    const key = `${Math.floor(x / 6)}:${Math.floor(depth / 4)}`;
+    const tile = tiles.get(key);
+    if (tile) tile.push(row);
+    else tiles.set(key, [row]);
+  }
+  const group = new T.Group();
   const transform = new T.Matrix4();
   const tint = new T.Color();
-  rows.forEach(([x, depth, angle, scale], i) => {
-    transform.makeRotationY(angle).scale(new T.Vector3(scale, scale, scale));
-    transform.setPosition(x, 0.0, -depth);
-    batch.setMatrixAt(i, transform.multiply(part.matrixWorld));
-    const v = 0.84 + 0.30 * ((Math.sin(x * 1.9 + depth * 1.3) + 1) * 0.5);
-    tint.setRGB(v * 0.96, v, v * 0.82);
-    batch.setColorAt(i, tint);
-  });
-  batch.instanceMatrix.needsUpdate = true;
-  if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
-  return batch;
+  for (const tile of tiles.values()) {
+    const mesh = new T.InstancedMesh(part.geometry, material, tile.length);
+    mesh.name = "GrassLawnClumps";
+    tile.forEach(([x, depth, angle, scale], i) => {
+      transform.makeRotationY(angle).scale(new T.Vector3(scale, scale, scale));
+      transform.setPosition(x, 0.0, -depth);
+      mesh.setMatrixAt(i, transform.multiply(part.matrixWorld));
+      const v = 0.84 + 0.30 * ((Math.sin(x * 1.9 + depth * 1.3) + 1) * 0.5);
+      tint.setRGB(v * 0.96, v, v * 0.82);
+      mesh.setColorAt(i, tint);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    group.add(mesh);
+  }
+  return {
+    group,
+    dispose: () => {
+      for (const mesh of group.children as T.InstancedMesh[]) mesh.dispose();
+      material.dispose();
+    },
+  };
 }
 
 const receptionModels = [
@@ -1576,7 +1596,6 @@ export function Reception({ rig }: Control) {
       }
     }
     grassLawn.dispose();
-    (grassLawn.material as T.Material).dispose();
     redCarpet.geometry.dispose();
     (redCarpet.material as T.Material).dispose();
     for (const child of canopy.group.children) {
@@ -1617,7 +1636,7 @@ export function Reception({ rig }: Control) {
   return (
     <group ref={garden} position={[0, ground, -77]}>
       <primitive object={pieces} />
-      <primitive object={grassLawn} />
+      <primitive object={grassLawn.group} />
       <primitive object={redCarpet} />
       <primitive object={canopy.group} />
       {centerpieces && <primitive object={centerpieces} />}

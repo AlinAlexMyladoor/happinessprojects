@@ -219,6 +219,7 @@ export function FleetCatalogueClient() {
                       <img
                         src={vehicleArtFor(v)}
                         alt={v.name}
+                        loading={idx < 3 ? "eager" : "lazy"}
                         decoding="async"
                         className={styles.img}
                       />

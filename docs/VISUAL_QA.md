@@ -1,5 +1,17 @@
 # The Golden Journey · real-time verification
 
+## Mobile touch and rendering
+
+- Used touch-enabled Chrome at 390 × 844 and 360 × 844 with a 2× device scale. Vertical swipes over the homepage vehicle continued to scroll without rotating it. Horizontal swipes rotated the vehicle. Checked vertical scrolling and horizontal swipes in Services, its photo controls, Fleet filters and the enquiry drawer, and Contact chat. No enquiries were sent.
+- The mobile Home opening and Events frames, Services, Contact, and Admin sign-in screenshots matched before and after. A settled Fleet screenshot at 390 pixels also matched when isolating the catalogue from the floating shortcut stack.
+- In the 390-pixel Events sample, WebGL submitted 1,588 visible-tile grass instances per measured frame, down from 3,187. Initial Fleet vehicle art transferred 626,118 bytes, down from 807,858 bytes in the mobile preview.
+- The production build and unit tests passed. The local browser used software WebGL, so hardware-accelerated frame rates on physical phones were outside this test setup.
+
+## Travel Concierge
+
+- In Chrome at 1440 × 900 and 390 × 844, opened the restored concierge from Home, Fleet, Services, and Contact. Checked catalogue replies, the Fleet link, and Escape dismissal.
+- Checked that chat replies leave the homepage scroll position in place. Verified that Prepare Enquiry opens the existing enquiry drawer, and that Admin sign-in has no concierge launcher. No enquiries were submitted.
+
 ## Rendering and loading optimization
 
 - Compared reduced-motion Chrome screenshots before and after at 1440 × 900 and 390 × 844. The captures matched pixel for pixel on Home, Fleet, Services, Contact, and Admin sign-in.

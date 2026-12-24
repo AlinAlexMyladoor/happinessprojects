@@ -31,6 +31,8 @@ export interface SiteCatalog {
 
 interface SiteStateValue {
   catalog: SiteCatalog;
+  assistantOpen: boolean;
+  setAssistantOpen: (open: boolean) => void;
   enquiryOpen: boolean;
   enquiryPayload: EnquiryContextPayload;
   openEnquiry: (payload?: EnquiryContextPayload) => void;
@@ -43,6 +45,7 @@ interface SiteStateValue {
 const SiteStateContext = createContext<SiteStateValue | null>(null);
 
 export function SiteStateProvider({ catalog, children }: { catalog: SiteCatalog; children: ReactNode }) {
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryPayload, setEnquiryPayload] = useState<EnquiryContextPayload>({ kind: "TOUR" });
   const [whatsappModal, setWhatsappModal] = useState({ open: false, message: "", contextLabel: "Happiness Projects" });
@@ -50,6 +53,7 @@ export function SiteStateProvider({ catalog, children }: { catalog: SiteCatalog;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      setAssistantOpen(false);
       setEnquiryOpen(false);
       setWhatsappModal((prev) => ({ ...prev, open: false }));
     };
@@ -75,6 +79,8 @@ export function SiteStateProvider({ catalog, children }: { catalog: SiteCatalog;
   const value = useMemo<SiteStateValue>(
     () => ({
       catalog,
+      assistantOpen,
+      setAssistantOpen,
       enquiryOpen,
       enquiryPayload,
       openEnquiry,
@@ -85,6 +91,7 @@ export function SiteStateProvider({ catalog, children }: { catalog: SiteCatalog;
     }),
     [
       catalog,
+      assistantOpen,
       enquiryOpen,
       enquiryPayload,
       openEnquiry,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { JourneyHeader } from "@/components/journey/journey-controls";
+import { ConciergeLauncher, JourneyHeader } from "@/components/journey/journey-controls";
 import { content } from "@/lib/content";
 import { whatsappLink, waMessages } from "@/lib/whatsapp";
 import { EnquiryButton } from "./enquiry-button";
@@ -24,6 +24,7 @@ export default async function ContactPage() {
   return (
     <>
       <JourneyHeader standalone />
+      <div className="gj-theme gj-float-stack"><ConciergeLauncher /></div>
       <section className="bg-emerald py-14 text-ivory sm:py-20">
         <div className="container">
           <p className="eyebrow text-gold-300">Contact</p>

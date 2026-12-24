@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { MouseEventHandler } from "react";
+import { useId, type MouseEventHandler } from "react";
 import { usePathname } from "next/navigation";
 import { useSiteState } from "@/components/providers/site-state";
 import { Logo } from "@/components/ui/logo";
@@ -69,6 +69,41 @@ export function QuickContact() {
           <path d="M6 2l4 1 1 5-3 2c1.6 3.4 4.6 6.4 8 8l2-3 5 1 1 4c0 2-2 4-4 4C10 24 2 16 2 6c0-2 2-4 4-4z" />
         </svg>
       </a>
+      <ConciergeLauncher />
     </div>
+  );
+}
+
+export function ConciergeLauncher() {
+  const { assistantOpen, setAssistantOpen } = useSiteState();
+  const botMask = useId();
+
+  return (
+    <button
+      type="button"
+      className="gj-float-btn"
+      aria-label={assistantOpen ? "Close Travel Concierge" : "Open Travel Concierge"}
+      aria-expanded={assistantOpen}
+      aria-controls={assistantOpen ? "assistant-panel" : undefined}
+      title="Travel Concierge"
+      onClick={() => setAssistantOpen(!assistantOpen)}
+    >
+      <svg width="25" height="25" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+        <defs>
+          <mask id={botMask}>
+            <rect width="28" height="28" fill="#fff" />
+            <circle cx="10" cy="15" r="2.2" fill="#000" />
+            <circle cx="18" cy="15" r="2.2" fill="#000" />
+          </mask>
+        </defs>
+        <g mask={`url(#${botMask})`}>
+          <rect x="4" y="8" width="20" height="15" rx="5" />
+          <rect x="13" y="3" width="2" height="5" />
+          <circle cx="14" cy="3" r="2" />
+          <rect x="1" y="13" width="3" height="5" rx="1.5" />
+          <rect x="24" y="13" width="3" height="5" rx="1.5" />
+        </g>
+      </svg>
+    </button>
   );
 }
