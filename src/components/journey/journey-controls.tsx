@@ -1,70 +1,52 @@
 "use client";
 
+import Link from "next/link";
 import type { MouseEventHandler } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useSiteState } from "@/components/providers/site-state";
 import { Logo } from "@/components/ui/logo";
 import { waMessages } from "@/lib/whatsapp";
-import type { Chapter } from "./timeline";
-import "./journey.css";
+import "./journey-shell.css";
+
+const pages = [
+  { label: "Home", href: "/" },
+  { label: "Fleet", href: "/fleet" },
+  { label: "Services", href: "/services" },
+  { label: "Contact", href: "/contact" },
+] as const;
 
 interface JourneyHeaderProps {
-  active: Chapter | "services" | "contact";
-  onHome?: () => void;
-  onFleet?: () => void;
-  onContact: MouseEventHandler<HTMLButtonElement>;
-  onEnquire: MouseEventHandler<HTMLButtonElement>;
+  activeHref?: (typeof pages)[number]["href"] | null;
+  onHome?: MouseEventHandler<HTMLAnchorElement>;
+  standalone?: boolean;
 }
 
-export function JourneyHeader({ active, onHome, onFleet, onContact, onEnquire }: JourneyHeaderProps) {
-  const router = useRouter();
-  const home = onHome ?? (() => router.push("/"));
-  const current = active === "tours" || active === "events" ? "services" : active;
-  const items = [
-    { id: "opening", label: "Home", onClick: home },
-    { id: "vehicles", label: "Fleet", onClick: onFleet ?? (() => router.push("/fleet")) },
-    { id: "services", label: "Services", onClick: () => router.push("/services") },
-    { id: "contact", label: "Contact", onClick: onContact },
-  ];
-
+export function JourneyHeader({ activeHref, onHome, standalone = false }: JourneyHeaderProps) {
+  const pathname = usePathname();
+  const current = activeHref === undefined ? pathname : activeHref;
   return (
-    <header className="gj-header">
-      <button
-        className="gj-brand"
-        type="button"
-        onClick={home}
-        aria-label="Happiness Project, opening"
-      >
+    <header className={standalone ? "gj-header gj-theme gj-header-standalone" : "gj-header"}>
+      <Link className="gj-brand" href="/" onClick={onHome} aria-label="Happiness Project home">
         <Logo variant="lockup" />
-      </button>
+      </Link>
       <nav className="gj-top-nav" aria-label="Primary navigation">
-        {items.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            aria-current={current === item.id ? "page" : undefined}
-            onClick={item.onClick}
+        {pages.map(({ label, href }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={current === href ? "page" : undefined}
+            onClick={href === "/" ? onHome : undefined}
           >
-            {item.label}
-          </button>
+            {label}
+          </Link>
         ))}
       </nav>
-      <button
-        className="gj-button gj-enquire"
-        type="button"
-        onClick={onEnquire}
-      >
-        <span>Enquire</span>
-        <svg width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M1 7h21M16 1l6 6-6 6" />
-        </svg>
-      </button>
     </header>
   );
 }
 
 export function QuickContact() {
-  const { catalog, openWhatsappPreview, assistantOpen, setAssistantOpen } = useSiteState();
+  const { catalog, openWhatsappPreview } = useSiteState();
   return (
     <div className="gj-float-stack" role="group" aria-label="Quick contact">
       <button
@@ -89,32 +71,6 @@ export function QuickContact() {
           <path d="M6 2l4 1 1 5-3 2c1.6 3.4 4.6 6.4 8 8l2-3 5 1 1 4c0 2-2 4-4 4C10 24 2 16 2 6c0-2 2-4 4-4z" />
         </svg>
       </a>
-      <button
-        type="button"
-        className="gj-float-btn"
-        aria-label={assistantOpen ? "Close Travel Concierge" : "Open Travel Concierge"}
-        aria-expanded={assistantOpen}
-        aria-controls={assistantOpen ? "assistant-panel" : undefined}
-        title="Travel Concierge"
-        onClick={() => setAssistantOpen(!assistantOpen)}
-      >
-        <svg width="25" height="25" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
-          <defs>
-            <mask id="gj-bot-mask">
-              <rect width="28" height="28" fill="#fff" />
-              <circle cx="10" cy="15" r="2.2" fill="#000" />
-              <circle cx="18" cy="15" r="2.2" fill="#000" />
-            </mask>
-          </defs>
-          <g mask="url(#gj-bot-mask)">
-            <rect x="4" y="8" width="20" height="15" rx="5" />
-            <rect x="13" y="3" width="2" height="5" />
-            <circle cx="14" cy="3" r="2" />
-            <rect x="1" y="13" width="3" height="5" rx="1.5" />
-            <rect x="24" y="13" width="3" height="5" rx="1.5" />
-          </g>
-        </svg>
-      </button>
     </div>
   );
 }

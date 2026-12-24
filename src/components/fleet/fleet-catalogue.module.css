@@ -166,12 +166,6 @@
   font-family: var(--fleet-quote), Georgia, serif;
 }
 
-@media (max-width: 1023px) {
-  .page :global(.gj-float-stack) {
-    bottom: 5.1rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .card,
   .img,

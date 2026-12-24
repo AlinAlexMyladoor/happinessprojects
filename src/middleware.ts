@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Cheap first gate for /admin and /driver. Real validation happens server-side on every page and action. */
+/** Cheap first gate for /admin. Real validation happens server-side on every page and action. */
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const open = pathname === "/admin/login";
@@ -15,4 +15,4 @@ export function middleware(req: NextRequest) {
   res.headers.set("Cache-Control", "no-store");
   return res;
 }
-export const config = { matcher: ["/admin/:path*", "/driver/:path*"] };
+export const config = { matcher: ["/admin/:path*"] };

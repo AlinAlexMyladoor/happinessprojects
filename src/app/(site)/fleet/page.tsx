@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { content } from "@/lib/content";
 import { FleetCatalogueClient } from "@/components/fleet/fleet-catalogue-client";
 
 export const metadata: Metadata = {
@@ -9,7 +8,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/fleet" },
 };
 
-export default async function FleetPage() {
-  const vehicles = await content.listVehicles();
-  return <FleetCatalogueClient vehicles={vehicles} />;
+export default function FleetPage() {
+  return <FleetCatalogueClient />;
 }

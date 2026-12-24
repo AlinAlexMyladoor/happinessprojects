@@ -4,11 +4,11 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CameraRig } from "./rig";
 import { type Control } from "./satin";
 import { Landscape, Veranda } from "./landscape";
-import { Coach, Reception } from "./subjects";
+import { Coach, Reception, preloadReception } from "./subjects";
 
 type WorldProps = Control & { loaded: () => void; failed: () => void; still: boolean };
 function Stage({ rig, loaded, failed, software }: WorldProps & { software: boolean }) {
-  const { gl, setDpr } = useThree();
+  const gl = useThree((state) => state.gl);
   const sent = useRef(false);
   const samples = useRef({ count: 0, total: 0, last: -1, movingUntil: 0, slow: false });
   useEffect(() => {
@@ -16,7 +16,7 @@ function Stage({ rig, loaded, failed, software }: WorldProps & { software: boole
     canvas.addEventListener("webglcontextlost", failed);
     return () => canvas.removeEventListener("webglcontextlost", failed);
   }, [gl, failed]);
-  useFrame((_, dt) => {
+  useFrame(({ size, setDpr }, dt) => {
     if (!sent.current) {
       sent.current = true;
       requestAnimationFrame(loaded);
@@ -34,7 +34,7 @@ function Stage({ rig, loaded, failed, software }: WorldProps & { software: boole
       s.last = rig.current.progress;
     }
     const moving = !rig.current.paused && now < s.movingUntil;
-    const pixels = gl.domElement.clientWidth * gl.domElement.clientHeight;
+    const pixels = size.width * size.height;
     const budget = software ? (moving ? 125000 : 610000) : moving ? 670000 : 1250000;
     const dpr = Math.min(software ? 1 : 1.15, window.devicePixelRatio, Math.sqrt(budget / Math.max(1, pixels)));
     if (Math.abs(gl.getPixelRatio() - dpr) > 0.015) setDpr(dpr);
@@ -61,11 +61,13 @@ export default function World(props: WorldProps) {
       return;
     }
     const ext = probe.getExtension("WEBGL_debug_renderer_info");
+    preloadReception();
     setSoftware(!!ext && /swiftshader|llvmpipe/i.test(probe.getParameter(ext.UNMASKED_RENDERER_WEBGL)));
     probe.getExtension("WEBGL_lose_context")?.loseContext();
   }, [failed]);
   useEffect(() => {
     const changed = () => setHidden(document.hidden);
+    changed();
     document.addEventListener("visibilitychange", changed);
     return () => document.removeEventListener("visibilitychange", changed);
   }, []);

@@ -7,17 +7,8 @@ import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } f
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Mouse, Phone, X } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
-import { ServicePanel, type PanelRequest } from "@/components/journey/service-panel";
-import { AssistantWidget } from "@/components/layout/assistant-widget";
 import { services, servicePhones, type Service } from "./services-data";
 import styles from "./services.module.css";
-
-const enquiryPanels = {
-  TOUR: "tours",
-  VEHICLE: "vehicles",
-  EVENT: "events",
-  PLAN: "contact",
-} as const;
 
 const initialIndex = 1;
 const copies = [...services, ...services];
@@ -166,7 +157,6 @@ function PhoneLinks() {
 
 export function ServicesGallery() {
   const [step, setStep] = useState(initialIndex);
-  const [panel, setPanel] = useState<PanelRequest | null>(null);
   const selected = wrap(step);
   const service = services[selected];
   const reduced = useReducedMotion();
@@ -180,14 +170,13 @@ export function ServicesGallery() {
   const stage = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const stepRef = useRef(initialIndex);
-  const opener = useRef<HTMLButtonElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState<number | null>(null);
   const swipeStart = useRef<number | null>(null);
   const explore = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; position: number; captured: boolean } | null>(null);
   const suppressClick = useRef(false);
-  const { openEnquiry, enquiryOpen, searchOpen, wishlistOpen, whatsappModal, assistantOpen } = useSiteState();
+  const { openEnquiry, enquiryOpen, whatsappModal } = useSiteState();
 
   useEffect(() => {
     // Older browsers need a numeric fallback for division of CSS lengths.
@@ -229,18 +218,18 @@ export function ServicesGallery() {
   }, [scrollToSlot]);
 
   useEffect(() => {
+    const trackEl = track.current;
+    const stageEl = stage.current;
+    if (!trackEl || !stageEl) return;
     let raf = 0;
+    let trackTop = 0;
+    let maxScroll = 0;
     const syncFromScroll = () => {
       raf = 0;
-      if (drag.current?.captured) return;
-      const trackEl = track.current;
-      const stageEl = stage.current;
-      if (!trackEl || !stageEl) return;
-      const maxScroll = Math.max(0, trackEl.offsetHeight - stageEl.offsetHeight);
-      if (maxScroll <= 0) return;
-      const progress = Math.max(0, Math.min(1, -trackEl.getBoundingClientRect().top / maxScroll));
+      if (drag.current?.captured || maxScroll <= 0) return;
+      const progress = Math.max(0, Math.min(1, (window.scrollY - trackTop) / maxScroll));
       const targetPos = initialIndex + progressToOffset(progress);
-      position.jump(targetPos);
+      if (position.get() !== targetPos) position.jump(targetPos);
       const rounded = Math.round(targetPos);
       if (rounded !== stepRef.current) {
         stepRef.current = rounded;
@@ -250,18 +239,27 @@ export function ServicesGallery() {
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(syncFromScroll);
     };
-    syncFromScroll();
+    const measure = () => {
+      trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
+      maxScroll = Math.max(0, trackEl.offsetHeight - stageEl.offsetHeight);
+      schedule();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(trackEl);
+    observer.observe(stageEl);
+    measure();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", measure);
     return () => {
-      if (raf) cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf);
+      observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", measure);
     };
   }, [position]);
 
   useEffect(() => {
-    if (panel || assistantOpen || enquiryOpen || searchOpen || wishlistOpen || whatsappModal.open) return;
+    if (enquiryOpen || whatsappModal.open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (dialog.current?.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -273,7 +271,7 @@ export function ServicesGallery() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [move, panel, assistantOpen, enquiryOpen, searchOpen, wishlistOpen, whatsappModal.open]);
+  }, [move, enquiryOpen, whatsappModal.open]);
 
   function trackPointer(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || !event.isPrimary) return;
@@ -307,16 +305,6 @@ export function ServicesGallery() {
     const dx = event.clientX - start.x;
     if (!cancelled && Math.abs(dx) >= 42) move(dx < 0 ? 1 : -1);
     else if (!reduced) position.set(stepRef.current);
-  }
-
-  function openPanel(request: PanelRequest, trigger: HTMLButtonElement) {
-    opener.current = trigger;
-    setPanel(request);
-  }
-
-  function closePanel() {
-    setPanel(null);
-    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
   }
 
   function showDetails() {
@@ -363,11 +351,7 @@ export function ServicesGallery() {
           <img alt="" src="/journey/ui/leaf-tr.webp" className={styles.palmRight} />
           <img alt="" src="/journey/ui/leaf-bl.webp" className={styles.foliage} />
         </motion.div>
-        <JourneyHeader
-          active={panel?.type === "contact" ? "contact" : "services"}
-          onContact={(event) => openPanel({ type: "contact" }, event.currentTarget)}
-          onEnquire={(event) => openPanel({ type: enquiryPanels[service.kind] }, event.currentTarget)}
-        />
+        <JourneyHeader />
         <div className={styles.canvas}>
           <div className={styles.backdrop} aria-hidden="true">
             <svg viewBox="0 0 1672 941">
@@ -459,8 +443,6 @@ export function ServicesGallery() {
       </div>
 
       <QuickContact />
-      <AssistantWidget hideTrigger />
-      {panel && <ServicePanel request={panel} onClose={closePanel} estimator={null} />}
 
       <section className={styles.contact} id="service-contact" aria-labelledby="service-contact-title">
         <h2 id="service-contact-title" tabIndex={-1}>Plan <span className={styles.script}>With Us</span></h2>
@@ -555,7 +537,11 @@ export function ServicesGallery() {
               <button type="button" className={styles.primary} onClick={() => enquire(service)}>
                 {service.kind === "PLAN" ? "Choose a service" : "Enquire now"} <ArrowUpRight size={16} aria-hidden="true" />
               </button>
-              <Link className={styles.catalogue} href={service.href} onClick={() => dialog.current?.close()}>{service.catalogueLabel} <ArrowRight size={16} aria-hidden="true" /></Link>
+              {service.kind === "VEHICLE" && (
+                <Link className={styles.catalogue} href="/fleet" onClick={() => dialog.current?.close()}>
+                  View the fleet <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              )}
             </div>
             <PhoneLinks />
           </div>

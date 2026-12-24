@@ -30,7 +30,7 @@ export async function loginAction(_: LoginState, fd: FormData): Promise<LoginSta
   }
   await setSessionCookie(r.token, r.expiresAt);
   const user = await db().adminUser.findUniqueOrThrow({ where: { id: r.userId } });
-  redirect(isStaff(user.role) && can(user.role, "dashboard.view") ? "/admin" : "/driver");
+  redirect(isStaff(user.role) && can(user.role, "dashboard.view") ? "/admin" : "/admin/driver");
 }
 
 export async function logoutAction() {

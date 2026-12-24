@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 export type Submit = { status: "idle" | "sending" } | { status: "done"; ref: string } | { status: "error"; message: string; fields: Record<string, string> };
 
@@ -19,5 +19,6 @@ export function useEnquiry() {
       setState({ status: "error", message: "We couldn't reach the server. Please check your connection, or call/WhatsApp us — nothing was submitted.", fields: {} });
     }
   }
-  return { state, submit, reset: () => setState({ status: "idle" }) };
+  const reset = useCallback(() => setState({ status: "idle" }), []);
+  return { state, submit, reset };
 }

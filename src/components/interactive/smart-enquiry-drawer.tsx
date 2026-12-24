@@ -62,7 +62,7 @@ export function SmartEnquiryDrawer() {
     if (enquiryPayload.destination) setDestination(enquiryPayload.destination);
     if (enquiryPayload.startDate) setStartDate(enquiryPayload.startDate);
     if (enquiryPayload.endDate) setEndDate(enquiryPayload.endDate);
-    if (enquiryPayload.passengers) setPassengers(String(enquiryPayload.passengers));
+    setPassengers(String(enquiryPayload.passengers ?? 2));
     if (enquiryPayload.guests) setGuests(String(enquiryPayload.guests));
     if (enquiryPayload.budgetRange) setBudgetRange(enquiryPayload.budgetRange);
     if (enquiryPayload.eventLocation) setEventLocation(enquiryPayload.eventLocation);
@@ -570,13 +570,7 @@ export function SmartEnquiryDrawer() {
 
                   <p className="flex items-start gap-2 pt-1 text-[11px] leading-relaxed text-navy/60">
                     <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" />
-                    <span>
-                      {t.enquiry.privacyPrefix}{" "}
-                      <a href="/privacy" onClick={closeEnquiry} className="font-semibold underline">
-                        {t.enquiry.privacyLink}
-                      </a>
-                      . {t.enquiry.notBookingNote}
-                    </span>
+                    <span>{t.enquiry.requestContactNote} {t.enquiry.notBookingNote}</span>
                   </p>
                 </form>
               )}

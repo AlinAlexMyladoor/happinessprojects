@@ -34,5 +34,5 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 };
 
 export const can = (role: Role, p: Permission) => ROLE_PERMISSIONS[role].includes(p);
-/** Roles allowed into the /admin area at all (drivers get /driver only). */
+/** Roles allowed into the staff panel. Drivers use /admin/driver. */
 export const isStaff = (role: Role) => role !== "DRIVER";

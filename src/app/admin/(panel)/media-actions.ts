@@ -22,12 +22,12 @@ const wrap = async (fn: () => Promise<OpState>): Promise<OpState> => {
   }
 };
 
-/** Sets the website photo for a package, vehicle, destination, event category, decoration, or hero experience. */
+/** Sets the website photo for a package, vehicle, destination, event category, or decoration. */
 export const imageAction = async (_: OpState, fd: FormData) =>
   wrap(async () => {
     const p = z
       .object({
-        kind: z.enum(["package", "vehicle", "destination", "eventCategory", "decoration", "heroExperience"]),
+        kind: z.enum(["package", "vehicle", "destination", "eventCategory", "decoration"]),
         id,
         alt: z.string().trim().min(3).max(140),
       })
@@ -38,9 +38,7 @@ export const imageAction = async (_: OpState, fd: FormData) =>
         ? "fleet.write"
         : p.kind === "eventCategory" || p.kind === "decoration"
           ? "events.write"
-          : p.kind === "heroExperience"
-            ? "settings.write"
-            : "packages.write";
+          : "packages.write";
 
     const u = await authorize(perm);
     const mediaId = await storeUpload(fd.get("file") as File, { allow: [...IMG], public: true, userId: u.id });
@@ -50,8 +48,7 @@ export const imageAction = async (_: OpState, fd: FormData) =>
     else if (p.kind === "vehicle") await db().vehicle.update({ where: { id: p.id }, data });
     else if (p.kind === "destination") await db().destination.update({ where: { id: p.id }, data });
     else if (p.kind === "eventCategory") await db().eventCategory.update({ where: { id: p.id }, data });
-    else if (p.kind === "decoration") await db().decoration.update({ where: { id: p.id }, data });
-    else await db().heroExperience.update({ where: { id: p.id }, data: { imageSrc: `/media/${mediaId}`, imageAlt: p.alt } });
+    else await db().decoration.update({ where: { id: p.id }, data });
 
     await db().auditLog.create({ data: { actorId: u.id, action: `${p.kind}.image`, entityType: p.kind, entityId: p.id, meta: { mediaId } } });
     revalidateTag(CONTENT_TAG);

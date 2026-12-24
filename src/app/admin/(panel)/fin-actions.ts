@@ -20,7 +20,7 @@ const wrap = async (fn: () => Promise<OpState>): Promise<OpState> => {
     console.error("finance/driver action failed", e); return { error: "Something went wrong. Nothing was changed." };
   }
 };
-const done = (ok: string): OpState => { revalidatePath("/admin", "layout"); revalidatePath("/driver"); return { ok }; };
+const done = (ok: string): OpState => { revalidatePath("/admin", "layout"); revalidatePath("/admin/driver"); return { ok }; };
 
 export const quoteAction = async (_: OpState, fd: FormData) => wrap(async () => { const u = await authorize("quotations.write");
   const p = z.object({ id, quoted: money, advance: z.string().trim().max(12), note: z.string().max(300) }).parse(Object.fromEntries(fd));

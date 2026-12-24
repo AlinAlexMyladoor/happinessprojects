@@ -26,16 +26,16 @@ ADMIN_EMAIL=you@example.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='12+ chars, Aa
 npm run dev
 ```
 
-The public site is at `/`, staff sign-in at `/admin`, and the driver portal at `/driver`. Set `DATABASE_URL` in `.env` to use Atlas, and include the database name in the URI. With no database URL, the public site can serve the demo content in read-only preview mode.
+The public site is at `/`, staff sign-in at `/admin`, and the driver portal at `/admin/driver`. Set `DATABASE_URL` in `.env` to use Atlas, and include the database name in the URI. With no database URL, the public site can serve the demo content in read-only preview mode.
 
 For an existing PostgreSQL installation, follow the [data import procedure](docs/OPERATIONS.md#importing-an-existing-postgresql-installation) before seeding.
 
 ## What's in it
-**Customer site** — 19-section homepage, packages, fleet, events, destinations, contact, custom itinerary builder, indicative trip estimator (server-side, configurable rules), SEO (sitemap, robots, JSON-LD), **Travel Assistant** (read-only, rule-based over published content — never states a price that isn't in the database, never confirms availability), WhatsApp deep links. Every form saves to MongoDB; an enquiry is never presented as a confirmed booking.
+**Customer site** — Home, Fleet, Services, and Contact share the same navigation. The Contact page includes direct contact options, directions, and an enquiry form. Staff sign in directly at `/admin`. The homepage includes the Golden Journey and trip estimator. Customers can explore vehicle and service options and send enquiries from those pages.
 
 **Admin (`/admin`)** — roles: Owner, Manager, Booking Staff, Fleet Manager, Event Manager, Driver (code-defined matrix in `src/lib/permissions.ts`, enforced on every page *and* every server action).
 Dashboard · enquiry inbox (search/filter/notes/status/trash) · booking state machine with history · vehicle + driver assignment with **transactional overlap protection** · fleet calendar (month / week / day / agenda) · packages & events editors with **photo upload** (publish/draft; website updates immediately) · customers · drivers (licence-expiry warnings, **document uploads** kept private) · follow-up tasks · **message templates** (one-click WhatsApp links, sent by a person) · finance (manual payments with receipts, expenses, margin, CSV export) · **reports** (vehicle utilisation, per-booking profitability) · PDFs (quotation, invoice, receipt, duty slip) · recycle bin · global search (permission-aware) · audit log · account (TOTP 2FA with encrypted secrets, password change) · installable PWA (no sensitive caching).
-**Driver (`/driver`)** — mobile view: only the driver's own trips; start/complete; own duty slip; change own password.
+**Driver (`/admin/driver`)** — mobile view: only the driver's own trips; start/complete; own duty slip; change own password.
 
 ## Verification
 
@@ -52,8 +52,8 @@ DATABASE_URL_TEST="$DATABASE_URL" npm test
 - **Email/WhatsApp delivery is not active.** Outbox jobs queue and retry, but no provider is configured; set `RESEND_API_KEY`/`EMAIL_FROM`/`ADMIN_NOTIFY_EMAIL` (email). WhatsApp Business Cloud API is **not integrated** (links to wa.me only; no unofficial automation).
 - **Google Maps** embed and **Unsplash photos** could not be loaded in the build sandbox (network allow-list); designed fallbacks show. Photos are temporary licensed Unsplash URLs with credits — replace with your own.
 - Never tested on Vercel/AWS, with real traffic, or on real phones/Safari. No load or penetration test has been done.
-- Demo content: prices, packages, pricing rules and testimonials are **labelled demo**; the street address, GST details and legal pages are placeholders. Replace before launch.
-- Not built: real Google Maps distance in the estimator (needs your API key + billing; the estimator uses configured distances), a language-model chatbot (deliberately rule-based so it can't invent prices), image editing/cropping, bulk import/export beyond finance CSV.
+- Demo content: prices, packages, pricing rules and testimonials are **labelled demo**; review the street address and GST details before launch. Replace before launch.
+- Not built: real Google Maps distance in the estimator (needs your API key + billing; the estimator uses configured distances), image editing/cropping, bulk import/export beyond finance CSV.
 - Known trade-offs: custom session auth (not Auth.js); roles are code-defined; in-memory rate limiter (use a shared store such as Redis/Upstash on multiple instances); uploads live in MongoDB (fine for a few hundred small photos; move to S3/R2 if you grow); **set `MFA_ENCRYPTION_KEY`** (production refuses to store a new 2FA secret without it; secrets created earlier without a key stay readable but unencrypted until re-enrolled).
 
 ## Docs
