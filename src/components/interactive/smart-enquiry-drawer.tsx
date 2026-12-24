@@ -215,7 +215,7 @@ export function SmartEnquiryDrawer() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-5 pb-safe sm:px-6">
+            <div className="flex-1 overflow-y-auto overscroll-y-contain px-5 py-5 pb-safe sm:px-6">
               {state.status === "done" ? (
                 <div role="status" className="rounded-2xl bg-white p-6 text-center shadow-soft ring-1 ring-navy/5">
                   <CheckCircle2 className="mx-auto h-12 w-12 text-teal" />

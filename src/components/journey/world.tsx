@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, memo, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CameraRig } from "./rig";
 import { type Control } from "./satin";
@@ -49,7 +49,7 @@ function Stage({ rig, loaded, failed, software }: WorldProps & { software: boole
     </>
   );
 }
-export default function World(props: WorldProps) {
+export default memo(function World(props: WorldProps) {
   const [hidden, setHidden] = useState(false);
   const [software, setSoftware] = useState<boolean | null>(null);
   const { failed } = props;
@@ -72,8 +72,10 @@ export default function World(props: WorldProps) {
     return () => document.removeEventListener("visibilitychange", changed);
   }, []);
   if (software === null) return null;
+  // The stage provides pointer input, so the canvas only needs to observe actual resizes.
   return (
     <Canvas
+      resize={{ scroll: false }}
       shadows="percentage"
       gl={{ antialias: !software, alpha: false }}
       camera={{ near: 0.065, far: 330, fov: 44 }}
@@ -86,4 +88,4 @@ export default function World(props: WorldProps) {
       </Suspense>
     </Canvas>
   );
-}
+});

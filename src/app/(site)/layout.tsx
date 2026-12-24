@@ -1,6 +1,7 @@
 import { content } from "@/lib/content";
 import { I18nProvider } from "@/lib/i18n/context";
 import { SiteStateProvider } from "@/components/providers/site-state";
+import { AssistantWidget } from "@/components/layout/assistant-widget";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SmartEnquiryDrawer } from "@/components/interactive/smart-enquiry-drawer";
 import { WhatsappPreviewModal } from "@/components/interactive/whatsapp-preview-modal";
@@ -49,6 +50,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </main>
         <SiteFooter settings={s} />
 
+        <AssistantWidget />
         <SmartEnquiryDrawer />
         <WhatsappPreviewModal />
 

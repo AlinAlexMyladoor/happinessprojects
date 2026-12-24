@@ -76,10 +76,13 @@ function arcade() {
 export function Veranda({ rig: _rig }: Control) {
   const aspect = useThree(({ size }) => size.width / size.height);
   const plaster = useTexture("/story/studio.webp");
-  plaster.colorSpace = T.SRGBColorSpace;
-  plaster.wrapS = plaster.wrapT = T.MirroredRepeatWrapping;
+  if (plaster.colorSpace !== T.SRGBColorSpace || plaster.wrapS !== T.MirroredRepeatWrapping) {
+    plaster.colorSpace = T.SRGBColorSpace;
+    plaster.wrapS = plaster.wrapT = T.MirroredRepeatWrapping;
+    plaster.needsUpdate = true;
+  }
+  // Address bar and orientation changes update the UV transform without re-uploading the texture.
   plaster.repeat.y = T.MathUtils.lerp(.57, 1, ease(.54, 1.28, aspect));
-  plaster.needsUpdate = true;
   const archTexList = useTexture(ARCH_TEX_URLS);
   const archGltf = useLoader(GLTFLoader, "/journey/opening-arch.glb");
   const archModel = useMemo(() => {

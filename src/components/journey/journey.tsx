@@ -93,7 +93,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   }, []);
   const [panel, setPanel] = useState<PanelRequest | null>(null);
   const ribbonFrame = useRef<Rig>({ progress: 0, paused: false, x: 0, y: 0, turn: 0 });
-  const drag = useRef({ x: 0, turn: 0 });
+  const drag = useRef<{ id: number; x: number; y: number; turn: number; rotating: boolean } | null>(null);
   const go = useCallback(
     (id: Chapter, behavior?: ScrollBehavior) => {
       const node = track.current;
@@ -386,12 +386,29 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
             aria-valuemax={40}
             aria-valuenow={Math.round((ribbonFrame.current.turn * 180) / Math.PI)}
             onPointerDown={(e) => {
-              drag.current = { x: e.clientX, turn: ribbonFrame.current.turn };
-              e.currentTarget.setPointerCapture(e.pointerId);
+              if (!e.isPrimary || e.button !== 0) return;
+              const rotating = e.pointerType !== "touch";
+              drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, turn: ribbonFrame.current.turn, rotating };
+              if (rotating) e.currentTarget.setPointerCapture(e.pointerId);
             }}
             onPointerMove={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId))
-                rotate(e.currentTarget, drag.current.turn + (e.clientX - drag.current.x) * 0.008);
+              const start = drag.current;
+              if (!start || start.id !== e.pointerId) return;
+              const dx = e.clientX - start.x;
+              if (!start.rotating) {
+                const dy = Math.abs(e.clientY - start.y);
+                if (dy >= 8 && dy >= Math.abs(dx)) {
+                  drag.current = null;
+                  return;
+                }
+                if (Math.abs(dx) < 8) return;
+                start.rotating = true;
+                if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId);
+              }
+              rotate(e.currentTarget, start.turn + dx * 0.008);
+            }}
+            onLostPointerCapture={(e) => {
+              if (drag.current?.id === e.pointerId) drag.current = null;
             }}
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
