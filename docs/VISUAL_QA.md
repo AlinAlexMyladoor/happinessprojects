@@ -1,5 +1,27 @@
 # The Golden Journey · real-time verification
 
+## Kerala Fleet and vehicle selector (2026-12-24)
+
+- [Compare all 11 vehicle views](qa/fleet/card-vehicles.jpg). This is a browser contact sheet for review. The live layout retains one vehicle card. Verified the restored Mini Coach wheels, sharper Grand Coach, isolated BharatBenz frames and soft light at the edge of the viewer.
+- Checked the vehicle bounds near the corners of the tilt area on all 11 selections at 1440 × 960, 390 × 844 and 320 × 568 in Chrome. All 33 checks kept the image inside the viewer and the platform stationary.
+- [Watch the local Fleet preview](qa/fleet/motion.webm). Two trails start on the arch and follow the road down to the foreground. The vehicles use separate image layers, perspective, headlight glows and shadows.
+- On the local production Fleet route at 1440 × 900, Chrome averaged 60 animation frame callbacks per second over 4.2 seconds with the road active. The 95th percentile frame interval was 17 ms. This sample does not measure physical phone performance.
+- In Chrome, pausing held the same canvas frame and resuming advanced it. Changing to reduced motion restored the complete still illustration. Blocking `empty-road.webp` also kept the still illustration, hid the pause control and left the Travellers link working.
+- In touch-enabled Chrome at 390 × 844 with 2× scaling, tapping the Innova opened its card. Swiping left selected Urbania and swiping right returned to Innova. A vertical swipe over the vehicle scrolled the page and kept the selection. This was browser emulation on a computer.
+- Increasing the passenger count from 17 to 18 selected Traveller 20. Browsing back to Traveller 17 preserved the count and offered a link to return to Traveller 20. The right arrow key then selected Mini Coach 26.
+- Restored the single “Find your ride” card and vehicle list. The second reference guided the vehicle images only. See the [desktop hero](qa/fleet/hero-1536.jpg), [desktop card](qa/fleet/cards-1648.jpg), [phone hero](qa/fleet/hero-390.jpg) and [phone card](qa/fleet/cards-390.jpg).
+- Chrome showed a single detail card without horizontal page overflow at 320 × 568, 360 × 800, 390 × 844, 768 × 1024, 1024 × 640, 1366 × 768, 1536 × 1024, 1648 × 916 and 1920 × 1080 with reduced motion.
+- Verified the road links, category arrows, keyboard navigation, mobile selector, passenger matching for all 11 vehicles, invalid input and the multiple-vehicle prompt for 54 passengers. Each selection displayed the corresponding image and opened an enquiry for that vehicle. The WhatsApp preview contained the selected BharatBenz 45. Closed the forms without sending anything.
+- Used the sample catalogue and [representative vehicle artwork](../assets/journey/source/fleet/manifest.json). No database changes.
+- TypeScript and the production build passed. Vitest reported 55 passed and 38 skipped. The local Journey checks ran with the screenshot matrix disabled. During the card retest the homepage drag assertion failed on the first run. The remaining flows passed on a targeted retry that waited for the homepage slider to accept pointer input before dragging. The homepage and the shared test script are unchanged.
+
+## Fleet page replacement (2026-12-24)
+
+- Replaced the previous `/fleet` page components and `public/fleet/*` artwork with the supplied `fleet-page.zip` design (`FleetPageClient`, `fleet-page.module.css`, self-hosted `Cormorant Garamond`, `Great Vibes`, and `Mulish` via `next/font/google`, and `public/fleet/{hero,sedan,innova,traveller,urbania,coach,mercedes,logo}.{jpg,png}`). Trimmed/inpainted the clipped `"Tr"` hero label edge off `public/fleet/traveller.jpg` while preserving the full van frame.
+- Connected vehicle inventory, specs (`seats`, `airConditioned`, `luggage`, `suitableFor`, `status`), and WhatsApp number to the existing catalogue provider (`useSiteState().catalog`) rather than hard-coding inventory, availability, or prices. Kept Next.js links (`/`, `/fleet`, `/services`, `/contact`), the official crisp `/brand/logo-full-800.png` lockup, keyboard arrow navigation, reduced-motion styling, and the shared `QuickContact` / Travel Concierge launcher.
+- Verified in local headless Chrome against `next start` at `1440 × 900` and `390 × 844` (2× DPR, `prefers-reduced-motion: reduce`): all 4 fonts loaded, all images loaded cleanly, `0` console/page/log errors, and `0` horizontal overflow on desktop and mobile. Tested passenger count matching (`16` → `Best fit: 17-Seater Traveller` with 4 smaller vehicles dimmed, `60` → multi-coach prompt), next-arrow cycling (`26-Seater Traveller`), active `Fleet` nav pill, WhatsApp prefilled enquiry `href` (no external message sent), and reduced-motion disabling animations. Centered the selector bar (`max-width: 1100px`) and added bottom padding to clear the floating `QuickContact` stack.
+- `npm run typecheck`, `npm test` (`55` passed, `38` DB-dependent skipped), and `npm run build` passed (`/fleet` static build: `5.77 kB`). Playwright was not installed locally for `scripts/verify-journey.cjs`.
+
 ## Mobile touch and rendering
 
 - Used touch-enabled Chrome at 390 × 844 and 360 × 844 with a 2× device scale. Vertical swipes over the homepage vehicle continued to scroll without rotating it. Horizontal swipes rotated the vehicle. Checked vertical scrolling and horizontal swipes in Services, its photo controls, Fleet filters and the enquiry drawer, and Contact chat. No enquiries were sent.

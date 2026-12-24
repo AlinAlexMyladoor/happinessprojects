@@ -146,27 +146,37 @@ export const packages: TourPackage[] = [
 ];
 
 export const vehicles: Vehicle[] = [
-  { slug: "traveller-12-seater", name: "12-Seater Traveller", category: "traveller", seats: 12, luggage: null, airConditioned: null, status: "active",
+  { slug: "traveller-14-seater", name: "Traveller 14", category: "traveller", seats: 14, luggage: null, airConditioned: null, status: "active",
     amenities: ["Pushback seats", "Music system"], suitableFor: ["Family trips", "Pilgrimages", "Weekend getaways"],
     summary: "Comfortable for family tours and small groups.", image: media.traveller, startingPrice: null },
-  { slug: "traveller-17-seater", name: "17-Seater Traveller", category: "traveller", seats: 17, luggage: null, airConditioned: null, status: "active",
+  { slug: "traveller-17-seater", name: "Traveller 17", category: "traveller", seats: 17, luggage: null, airConditioned: null, status: "active",
     amenities: ["Pushback seats", "Music system"], suitableFor: ["Group tours", "Wedding guests", "Corporate outings"],
     summary: "The all-rounder for mid-sized groups.", image: media.traveller, startingPrice: null },
-  { slug: "traveller-26-seater", name: "26-Seater Traveller", category: "traveller", seats: 26, luggage: null, airConditioned: null, status: "active",
+  { slug: "traveller-20-seater", name: "Traveller 20", category: "traveller", seats: 20, luggage: null, airConditioned: null, status: "active",
+    amenities: [], suitableFor: ["Family reunions", "Team outings", "Guest transfers"],
+    summary: "Keep the whole group together on day trips and longer tours.", image: media.traveller, startingPrice: null },
+  { slug: "traveller-26-seater", name: "Mini Coach 26", category: "bus", seats: 26, luggage: null, airConditioned: null, status: "active",
     amenities: ["Pushback seats", "Music system"], suitableFor: ["Large families", "School & college trips", "Event shuttles"],
     summary: "Room for larger groups without a full-size bus.", image: media.traveller, startingPrice: null },
-  { slug: "bus-49-seater", name: "49-Seater Bus", category: "bus", seats: 49, luggage: null, airConditioned: null, status: "active",
+  { slug: "bus-49-seater", name: "Grand Coach 49", category: "bus", seats: 49, luggage: null, airConditioned: null, status: "active",
     amenities: ["Luggage space", "Music system"], suitableFor: ["Institutional tours", "Wedding guest transport", "Long-distance groups"],
     summary: "For big groups travelling together.", image: media.bus, startingPrice: null },
-  { slug: "force-urbania", name: "Force Urbania", category: "van", seats: 13, luggage: null, airConditioned: null, status: "active",
+  { slug: "force-urbania", name: "Urbania Luxury Van", category: "van", seats: 12, luggage: null, airConditioned: null, status: "active",
     amenities: ["Premium cabin"], suitableFor: ["Premium family tours", "Airport transfers", "Corporate guests"],
     summary: "A premium cabin for smaller groups. Exact configuration confirmed on enquiry.", image: media.traveller, startingPrice: null },
-  { slug: "toyota-innova", name: "Toyota Innova", category: "muv", seats: 7, luggage: null, airConditioned: null, status: "active",
+  { slug: "toyota-innova", name: "Innova Crysta", category: "muv", seats: 7, luggage: null, airConditioned: null, status: "active",
     amenities: ["Spacious cabin"], suitableFor: ["Airport transfers", "Family travel", "Business travel"],
     summary: "Reliable comfort for families and airport runs.", image: media.muv, startingPrice: null },
-  { slug: "cars", name: "Sedans & Cars", category: "car", seats: 4, luggage: null, airConditioned: null, status: "active",
+  { slug: "cars", name: "Compact Sedan", category: "car", seats: 4, luggage: null, airConditioned: null, status: "active",
     amenities: [], suitableFor: ["City transfers", "Couples", "Bridal car on request"],
     summary: "Everyday comfort for couples and small families.", image: media.muv, startingPrice: null },
+  ...[35, 45, 53].map((seats): Vehicle => ({
+    slug: `bharatbenz-${seats}-seater`, name: `BharatBenz ${seats}`, category: "bus", seats,
+    luggage: null, airConditioned: null, status: "active", amenities: [],
+    suitableFor: ["Group tours", "Wedding guests", "Corporate outings"],
+    summary: "A touring coach for group journeys and event transfers across Kerala.",
+    image: media.bus, startingPrice: null,
+  })),
 ];
 
 export const eventCategories: EventCategory[] = [
@@ -212,7 +222,6 @@ export const faqs: Faq[] = [
 export const pricingRules: PricingRule[] = [
   { vehicleSlug: "cars", ratePerKm: 14, minKmPerDay: 250, driverAllowancePerDay: 700, nightChargePerNight: 300, demo: true },
   { vehicleSlug: "toyota-innova", ratePerKm: 19, minKmPerDay: 250, driverAllowancePerDay: 800, nightChargePerNight: 300, demo: true },
-  { vehicleSlug: "traveller-12-seater", ratePerKm: 24, minKmPerDay: 250, driverAllowancePerDay: 900, nightChargePerNight: 400, demo: true },
   { vehicleSlug: "force-urbania", ratePerKm: 30, minKmPerDay: 250, driverAllowancePerDay: 1000, nightChargePerNight: 400, demo: true },
   { vehicleSlug: "traveller-17-seater", ratePerKm: 27, minKmPerDay: 250, driverAllowancePerDay: 1000, nightChargePerNight: 400, demo: true },
   { vehicleSlug: "traveller-26-seater", ratePerKm: 34, minKmPerDay: 300, driverAllowancePerDay: 1100, nightChargePerNight: 500, demo: true },

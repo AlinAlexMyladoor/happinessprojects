@@ -1,0 +1,65 @@
+[
+  {
+    "source": "road.png",
+    "public": "/journey/fleet/road.webp",
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "prompts": [
+      "Edit this image into a clean edge-to-edge photographic background plate for a website about travel in Kerala, India. 1536x1024 landscape. Match the provided artwork's composition and positions as precisely as possible. REMOVE ALL text, ALL labels, dots and callouts, navigation, logo, tagline, all buttons and icons, list of thumbnails and ALL user interface elements entirely. Where the UI was, continue the warm creamy pale ivory and soft beige misty background. KEEP the decorative green and gold swoosh at the bottom left edge and the pale gold curved bottom right edge, and the softly blurred palm frond on left. KEEP the large sweeping gold sculptural circular loop behind the bus, glowing road edges, layered elevated winding asphalt switchback on the RIGHT, photorealistic white vehicles, birds, lighting, mist and warm gold haze. Introduce authentic Kerala details into this scene: soft mist over Munnar tea terraces in Western Ghats, coconut palms, a traditional red tiled Kerala temple roof tucked in the trees in the distance. All six vehicles should be NEW crisp detailed realistic Indian-market white chauffeur driven tourist vehicles with small golden yellow Kerala commercial registration plates. Keep EXACTLY the same sizes and positions, bus top right, white Mercedes luxury sedan upper left on bend, Force Traveller minibus middle right, Toyota Innova Crysta centre, Maruti Suzuki Dzire compact sedan lower left and Force Urbania luxury van lower right. Do not enlarge or move anything. All six fully visible, grounded on road, real reflections, distinct. Keep the left 39 percent of the canvas completely blank pale warm cream negative space, bottom 22 percent fades to blank light ivory mist for website overlays. Clean travel advertising photo montage, no typography or UI whatsoever.",
+      "Precise local edit. Keep this Kerala tourism road illustration pixel-identical everywhere except the one white Mercedes sedan in the UPPER LEFT on the bend beneath the red Kerala roof. Replace that one car with a small white Indian 26-seater tourist mini coach, front three-quarter view pointed to the LEFT, white body with a wide dark tinted side window band, clean squared front like an Indian Eicher Skyline minibus, small yellow Kerala tourist plate. No Mercedes badges. Its tyres must rest on the same bend, maintaining enough free space to the left of it for placing a label later. Do not alter any other vehicle or anything else. Keep the lower left compact white Suzuki Dzire sedan with yellow plate unchanged. Keep the large coach on the upper right, Force Traveller at centre-right, Toyota Innova at centre and white Urbania bottom right, Kerala tea terraces, golden sculptural ring, cream negative space, birds, light streaks and swooshes EXACTLY as provided. Same 1536 by 1024 composition. No lettering or UI."
+    ]
+  },
+  {
+    "source": "vehicles.png",
+    "public": "/journey/fleet/vehicles.webp",
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "prompts": [
+      "Create a high quality photorealistic vehicle sprite sheet on transparent background. Six separate studio product photographs, landscape 3:2 canvas. EXACT uniform grid of 2 columns by 3 rows. All vehicle centers aligned at 25% and 75% horizontally and at 16.7%, 50% and 83.3% vertically. Each vehicle must fit fully inside its own cell, centered, with generous consistent padding on all four sides, no overlaps. Clean side/front three-quarter view at headlight height of each white vehicle, naturally dark tinted glass, soft silver highlights, crisp headlamps and grilles, black wheels and very subtle soft contact shadows under tyres. Vehicles from Kerala India, small plain yellow commercial plates. Top-left a white Indian Maruti Suzuki Dzire compact sedan facing right. Top-right a white Toyota Innova Crysta MPV facing right. Middle-left a white Mercedes-Benz luxury E class sedan facing left. Middle-right a white Force Motors Tempo Traveller passenger minibus high roof with long side windows facing left. Bottom-left white modern full-size Indian luxury tourist coach bus with large black wraparound windows facing left. Bottom-right white Force Urbania luxury passenger van facing left. Beautiful clean realistic studio product photography. Six white vehicles only, no ground or scenery, transparent outside silhouettes, no labels, no numbers, no text, no cell boundaries, no graphic decorations.",
+      "Edit the attached transparent six vehicle sprite sheet. Exact surgical replacement of a SINGLE vehicle. Replace ONLY the white Mercedes sedan in the middle row LEFT column with a white Indian 26 seat Eicher Skyline tourist MINI COACH with black side window band. It should be a short boxy Indian small coach, wheels and tyres in full view, yellow Kerala tourist plate, pointed to the left in 3/4 view. Exactly centered at x=384, y=510 and no part outside the rectangle x=50 to 710, y=350 to 673. Keep the upper left Maruti Suzuki Dzire compact sedan intact. Other five vehicles all remain unchanged on the 1536x1024 canvas in exactly their current position. Keep 2 columns and 3 evenly spaced rows, no touching, all vehicles isolated, maintain an actually transparent background with alpha. No words, logos, Mercedes vehicles, grid lines or other elements."
+    ]
+  },
+  {
+    "source": "bharatbenz.png",
+    "public": "/journey/fleet/bharatbenz.webp",
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "prompts": [
+      "Product photography cutout sheet for a Kerala fleet rental website, portrait 2:3 canvas with actual transparency. A single vertical column of EXACTLY THREE separate photorealistic BharatBenz touring coaches in three equally sized rows. They are all real-life contemporary Kerala India white-bodied contract carriage buses with distinctive black tinted side windows and small yellow commercial Kerala number plates. Each pointing to the LEFT, with the FRONT AND RIGHT SIDE BOTH VISIBLE in a front three-quarter view, from natural headlight height. Front windscreen dark with a simple light curtain behind, black wipers, twin side mirror arms, realistic tyres, modern sculpted fascia and headlamps. Highly detailed clean premium product photography. Use small tasteful BHARATBENZ marque on front, no three point star. Top row centered at 16.67% height: 35 passenger shorter Indian BharatBenz touring coach, white with subtle gold and dark charcoal trim at the bottom. Middle row centered at 50% height: 45 passenger medium-long white BharatBenz tourist coach with a single thin green stripe at the bottom and panoramic windows. Bottom row centered at 83.33% height: 53 passenger long, modern luxury white BharatBenz intercity touring bus with black window band and a very thin silver swoosh along lower skirting. Keep vehicles completely separate, each vehicle must be fully visible with all mirrors and tyres and fit within its own third of the canvas vertically. Leave margin of transparent pixels on all sides of each coach. No cast shadows or ground, no gradient, no external writing or captions, no people, no background."
+    ]
+  },
+  {
+    "source": "Existing project vehicle cutouts from public/fleet",
+    "public": "/journey/fleet/cards/",
+    "representative": true
+  },
+  {
+    "source": "empty-road.png",
+    "public": "/journey/fleet/empty-road.webp",
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "prompts": [
+      "Precise background cleanup for a 1536 x 1024 layered Kerala travel website illustration. Remove the six white vehicles and their shadows ONLY. I need the exact same empty winding elevated road without vehicles. Inpaint the small spaces behind them with the now visible asphalt, continuation of the EXISTING road markings, railings, lush foliage and sky appropriate to each gap. Especially preserve the exact perspective and location of the elevated road, the golden light edging on each bend, and the existing gold arch. Everything outside the vehicles and their shadows must remain exactly unchanged and in the same pixels. Keep the original dimensions, composition, color grading and every curve. Do not add new road sections, do not change the shape or positions of the bends, do not add any new objects, no people, no text, no cars, no buses, no vans."
+    ]
+  },
+  {
+    "source": "mini-coach-26.png",
+    "public": "/journey/fleet/cards/mini-coach-26.webp",
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "reference": "/journey/fleet/cards/t26.webp",
+    "prompts": [
+      "Edit the attached mini coach vehicle cutout to repair the cropped lower edge. Keep this exact long white Indian Force Traveller mini coach with the same window layout, purple side graphic, roof air conditioning unit, shape, lighting and viewing angle, facing right as pictured. Complete the front tyre, the underbody, and the small missing bottom of the bumper. All wheels must be completely visible and touch a common ground plane in perspective. Produce one clean, sharp, photorealistic product photograph cutout of the entire vehicle, centered with a small safe transparent margin on every side including below the tyres. Genuine transparent background. No floor, cast shadow, glow, labels, added graphics, or other objects."
+    ]
+  },
+  {
+    "source": "grand-coach-49.png",
+    "public": "/journey/fleet/cards/grand-coach-49.webp",
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "reference": "/journey/fleet/cards/coach.webp",
+    "prompts": [
+      "Repair and sharpen the attached white 49 seat Grand Coach product image for a vehicle catalogue. Produce a clean, high-resolution photorealistic cutout of this exact coach from this same front three-quarter camera angle, with the front pointing LEFT, the long side receding to the right. Keep its plain white body, black tinted panoramic windows and windshield, front mirror arms, front grille, three axles including tandem rear wheels and same proportions. Complete any cropped edges and show all tyres with realistic contact on the same ground plane in perspective. Neutral photographic daylight. The entire bus must be visible, filling the width of the landscape frame with a narrow transparent margin on all sides. Genuine transparent background without floor, shadow or reflections. No other objects, new branding, graphics, or text."
+    ]
+  }
+]
