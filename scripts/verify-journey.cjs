@@ -160,7 +160,7 @@ async function monitor(page) {
       await scroll(page, pct / 100);
       await page.waitForFunction(
         (t) => Math.abs(+document.querySelector(".gj-stage").style.getPropertyValue("--gj-progress") - t) < 0.002,
-        pct === 100 ? 0 : pct / 100,
+        pct / 100,
       );
       await page.evaluate(
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
@@ -177,6 +177,13 @@ async function monitor(page) {
       console.log(width, pct, visible[0]);
       await shot(page, path + "/" + String(pct).padStart(3, "0") + ".jpg");
     }
+    const footer = page.getByRole("contentinfo");
+    await footer.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const footer = document.querySelector("footer");
+      return footer && footer.getBoundingClientRect().top < innerHeight;
+    });
+
     for (const p of [0.56, 0.3, 0.78, 0.03, 1, 0.3]) {
       await scroll(page, p);
       await page.waitForTimeout(70);

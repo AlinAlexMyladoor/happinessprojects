@@ -234,6 +234,14 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
   - Verified with `npm run typecheck`, `npm test` (`12` test files passed, `4` skipped; `63` tests passed, `38` skipped), and headless Chrome checks on desktop (`1440×900`) and mobile (`390×844`) across `p = 0`, `0.34`, `0.66`, `0.96`, `1.0`, footer, and dot click (`Show Event Management` → `scrollY 734` desktop / `602` mobile; `0` console/page errors, `overflowX: false`).
 - Fixed the `/services` card detail modal (`src/components/services/services.module.css`): restored the missing CSS module rules (`.album`, `.photoBar`, `.caption`, `.progress`, `.detailLabel`, `.emblem`), hid inactive `<Image fill>` slides via `.detailPhoto[aria-hidden="true"]`, added `z-index: 3` on `.close`, styled offering icon rows with flex alignment, and constrained mobile `.album` height (`min(34vh, 250px)`). Previously, missing `.album` positioning let the 3rd fill image cover the entire modal and hide the copy, controls, and close button. Verified `0` missing CSS classes, `npm run typecheck`, `npm test` (`63` passed, `38` skipped), and headless Chrome card-click checks (`Tour Packages` and `Vehicle Booking` modals + adjacent card navigation; `0` console/page errors).
 
+## Responsive public footer
+
+- Checked that the shared footer renders on Home, Fleet, Services and Contact. The supplied Emerald Waves and Golden Heritage Skyline PNG is served unchanged. The desktop footer shows the full image, and narrow layouts place its upper and lower artwork around the stacked content.
+- On Services, Chrome measured 390 px of footer height at 1440 px wide and 667 px at 390 px wide. The footer had no horizontal overflow at 320, 390, 768, 1121 or 1440 px.
+- Scrolled to the bottom of Home at 1440 px, confirmed the journey reached its final scroll position and opened the footer booking button.
+- The booking button opens the existing enquiry drawer. Airport Transfers opens the vehicle enquiry with the service name prefilled. Browser checks opened the forms without submitting.
+- The Journey smoke test passed at 768×1024, including the closing chapter and scrolling to the footer. The interaction and fallback checks also passed after applying the supplied artwork. TypeScript checks passed, and Vitest reported 55 passed and 38 skipped.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.
