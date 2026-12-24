@@ -242,6 +242,18 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - The booking button opens the existing enquiry drawer. Airport Transfers opens the vehicle enquiry with the service name prefilled. Browser checks opened the forms without submitting.
 - The Journey smoke test passed at 768×1024, including the closing chapter and scrolling to the footer. The interaction and fallback checks also passed after applying the supplied artwork. TypeScript checks passed, and Vitest reported 55 passed and 38 skipped.
 
+## Footer removal and Services carousel
+
+- Verified in local Chrome that Home, Fleet, Services, Contact and Admin sign-in have no footer. Home reached its closing scene with WebGL disabled.
+- At 1440 × 900, 390 × 844 and 320 × 568, checked the three Services cards, carousel wrapping, the Vehicle Booking details and the enquiry drawer. The carousel controls fit within the shortest viewport. No enquiries were submitted.
+- The full Journey smoke test timed out during the WebGL screenshot sequence. The targeted browser checks, TypeScript and unit tests passed. Vitest reported 55 passed and 38 skipped.
+
+## Golden Horizon Services hero
+
+- Compared the live layout with the supplied reference at 1672 × 941. Also inspected Chrome captures at 1440 × 900, 390 × 844 and 320 × 568. The wallpaper and foliage loaded, and the page had no horizontal overflow, footer, or scroll icon.
+- Checked all three carousel stops, keyboard wrapping, phone swipes, photo navigation, Escape, the fleet link, the vehicle enquiry drawer and the desktop concierge launcher. No enquiries were sent.
+- TypeScript and unit tests passed. The separate homepage smoke run timed out at the Vehicles button while the homepage preloader intercepted the click.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.

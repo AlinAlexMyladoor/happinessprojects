@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Mouse, Phone, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Phone, X } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import { services, servicePhones, type Service } from "./services-data";
@@ -16,13 +16,12 @@ const wrap = (index: number, size: number = services.length) => ((index % size) 
 const relativeSlot = (index: number, position: number) => wrap(index - position + copies.length / 2, copies.length) - copies.length / 2;
 
 const TRANSITION_BANDS = [
-  { holdEnd: 0.08, moveEnd: 0.28 },
-  { holdEnd: 0.4, moveEnd: 0.6 },
-  { holdEnd: 0.72, moveEnd: 0.9 },
+  { holdEnd: 0.12, moveEnd: 0.38 },
+  { holdEnd: 0.62, moveEnd: 0.88 },
 ] as const;
 
-// Scroll progress midpoints for each card's dwell plateau (0..3).
-const SLOT_PROGRESS = [0, 0.34, 0.66, 0.96] as const;
+// Scroll positions where each card is centered.
+const SLOT_PROGRESS = [0, 0.5, 0.94] as const;
 
 function smoothstep(t: number) {
   const c = Math.max(0, Math.min(1, t));
@@ -41,13 +40,13 @@ function progressToOffset(progress: number): number {
 
 // Corner coordinates in the supplied 1672 × 941 composition, from left to right.
 const corners = [
-  [166, 362, 195, 387, 335, 706, 317, 684],
-  [190, 372, 264, 436, 397, 754, 337, 701],
-  [288, 387, 594, 309, 698, 834, 414, 777],
-  [664, 250, 1127, 324, 975, 886, 528, 816],
-  [1105, 366, 1401, 350, 1299, 750, 989, 871],
-  [1423, 402, 1466, 369, 1342, 672, 1300, 712],
-  [1454, 389, 1484, 363, 1364, 647, 1332, 680],
+  [224, 363, 250, 393, 392, 648, 370, 616],
+  [261, 340, 324, 389, 451, 675, 390, 623],
+  [347, 347, 619, 278, 714, 766, 451, 692],
+  [680, 228, 1091, 290, 956, 792, 561, 731],
+  [1034, 333, 1336, 315, 1241, 664, 973, 772],
+  [1349, 373, 1387, 339, 1299, 594, 1266, 633],
+  [1389, 367, 1413, 337, 1331, 567, 1308, 609],
 ];
 
 function projectCard(slot: number) {
@@ -82,13 +81,13 @@ function ServiceCard({ service, index, position, step, onSelect }: {
   const transform = useTransform(slot, projectCard);
   const zIndex = useTransform(slot, (value) => 100 - Math.round(Math.abs(value) * 10));
   const distance = useTransform(slot, Math.abs);
-  const opacity = useTransform(distance, [2, 2.7], [1, 0]);
+  const opacity = useTransform(distance, [1.15, 2, 2.7], [1, .9, 0]);
   const visibility = useTransform(distance, (value) => value < 2.7 ? "visible" : "hidden");
   // Compensate for foreshortening so type stays clear as each poster turns.
   const copyTransform = useTransform(slot, [-1, 0, 1], [
     "translate(8px, 24px) skewY(-1deg) scale(.85, .77)",
     "translate(2px, -1px) skewY(-2deg) scale(1.014, 1)",
-    "translate(10px, 41px) skewY(3deg) scale(.91, .94)",
+    "translate(20px, 32px) skewY(3deg) scale(.91, .94)",
   ]);
   // Keep horizons near level while the printed frames slope up at the edges.
   const photoTransform = useTransform(slot, [-1, 0, 1], [
@@ -183,7 +182,7 @@ export function ServicesGallery() {
     if (CSS.supports("transform", "scale(calc(1px / 1px))")) return;
     const updateScale = () => {
       const width = document.documentElement.clientWidth;
-      const reserve = Math.max(0, Math.min(48, 105 - window.innerHeight * 0.1));
+      const reserve = Math.max(0, Math.min(48, 95 - window.innerHeight * 0.1));
       const height = Math.max(640, window.innerHeight) - reserve;
       const scale = width <= 1023 ? Math.min(width / 660, 0.9) : Math.min(width / 1672, height / 941);
       stage.current?.style.setProperty("--scale", String(scale));
@@ -319,12 +318,6 @@ export function ServicesGallery() {
   }
 
   function enquire(item: Service) {
-    if (item.kind === "PLAN") {
-      dialog.current?.close();
-      document.getElementById("service-contact")?.scrollIntoView();
-      document.getElementById("service-contact-title")?.focus({ preventScroll: true });
-      return;
-    }
     dialog.current?.close();
     openEnquiry({ kind: item.kind, prefillMessage: `I’d like to enquire about ${item.title.toLowerCase()}.` });
   }
@@ -333,7 +326,7 @@ export function ServicesGallery() {
     <div className={`gj-theme ${styles.page}`}>
       <div ref={track} className={styles.scrollTrack}>
         <div
-          className={`${styles.stage} grain`}
+          className={styles.stage}
           ref={stage}
           onPointerMove={(event) => {
             if (reduced || event.pointerType !== "mouse" || event.buttons) return;
@@ -346,19 +339,25 @@ export function ServicesGallery() {
           }}
         >
         <motion.div aria-hidden="true" className={styles.scenery} style={{ x: sceneryX, y: sceneryY }}>
-          <div className={styles.skyline} />
-          <img alt="" src="/journey/ui/leaf-tl.webp" className={styles.palmLeft} />
-          <img alt="" src="/journey/ui/leaf-tr.webp" className={styles.palmRight} />
-          <img alt="" src="/journey/ui/leaf-bl.webp" className={styles.foliage} />
+          <img alt="" src="/journey/services/foliage-top-left.webp" className={styles.palmLeft} />
+          <img alt="" src="/journey/services/foliage-top-right.webp" className={styles.palmRight} />
+          <img alt="" src="/journey/services/foliage-bottom-left.webp" className={styles.foliage} />
         </motion.div>
         <JourneyHeader />
         <div className={styles.canvas}>
           <div className={styles.backdrop} aria-hidden="true">
             <svg viewBox="0 0 1672 941">
-              <path d="M183 290Q170 250 343 196L433 462 276 523Z" />
-              <path d="M408 136Q510 108 597 96L631 457 487 493Z" />
-              <path d="M1159 113Q1247 124 1332 152L1233 415 1073 400Z" />
-              <path d="M1376 208Q1467 248 1470 289L1373 500 1287 422Z" />
+              <defs>
+                <linearGradient id="services-panel-gold" x2="100%" y2="100%">
+                  <stop stopColor="#c58d45" stopOpacity=".25" />
+                  <stop offset=".55" stopColor="#f8e3b1" stopOpacity=".52" />
+                  <stop offset="1" stopColor="#c7914e" stopOpacity=".32" />
+                </linearGradient>
+              </defs>
+              <path d="M255 268Q226 239 385 180Q397 175 401 186L488 421 332 490Z" />
+              <path d="M456 135Q454 128 462 125L612 93Q621 91 622 101L655 397 524 456Z" />
+              <path d="M1116 114Q1118 104 1128 106L1265 139Q1274 141 1271 150L1163 451 1050 390Z" />
+              <path d="M1309 199Q1314 189 1323 195Q1416 244 1395 272L1301 489 1222 425Z" />
             </svg>
           </div>
           <section
@@ -369,9 +368,9 @@ export function ServicesGallery() {
             <p className={styles.eyebrow}>Our Services</p>
             <h1><span>What We</span> <span className={styles.script}>Offer</span></h1>
             <svg className={styles.ornament} width="1672" height="260" aria-hidden="true" fill="none" stroke="#b08435">
-              <path className={styles.trail} pathLength="1" d="M681 197H822M854 197H935C985 197 1052 185 1096 135" />
-              <path className={styles.star} transform="translate(0 4)" d="M838 183Q840 191 848 193Q840 195 838 203Q836 195 828 193Q836 195 838 183Z" strokeWidth="2" />
-              <path className={styles.plane} d="M1108 116Q1106 114 1104 118L1100 123 1089 125 1087 128 1098 127 1094 135 1090 135 1089 137 1094 138 1097 141 1098 140 1096 136 1102 128 1108 137 1110 135 1105 125 1108 119Z" fill="#0d3226" stroke="none" />
+              <path className={styles.trail} pathLength="1" d="M697 182H821M850 182H937C984 182 1038 164 1062 127" />
+              <path className={styles.star} d="M836 173Q838 180 845 182Q838 184 836 191Q834 184 827 182Q834 180 836 173Z" strokeWidth="2" />
+              <path className={styles.plane} d="M1075 110Q1073 108 1071 112L1067 117 1057 118 1055 121 1065 121 1061 127 1057 127 1056 129 1061 130 1064 133 1066 132 1065 128 1069 122 1075 129 1077 127 1072 118 1076 113Z" fill="#0d3226" stroke="none" />
             </svg>
             <p className={styles.categories}><span>Travel</span> · <span>Transport</span> · <span>Events</span></p>
             <div
@@ -433,30 +432,12 @@ export function ServicesGallery() {
             <button type="button" className={`${styles.round} ${styles.next}`} onClick={() => move(1)} aria-label="Next service">
               <ArrowRight size={19} strokeWidth={1.5} aria-hidden="true" />
             </button>
-            <a className={styles.scroll} href="#service-contact" aria-label="Scroll to contact">
-              <span>Scroll</span><span><Mouse size={34} strokeWidth={1.35} aria-hidden="true" /><ChevronDown size={14} aria-hidden="true" /></span>
-            </a>
             <span className="sr-only" role="status">{service.title}, {selected + 1} of {services.length}</span>
           </section>
         </div>
+        <QuickContact />
         </div>
       </div>
-
-      <QuickContact />
-
-      <section className={styles.contact} id="service-contact" aria-labelledby="service-contact-title">
-        <h2 id="service-contact-title" tabIndex={-1}>Plan <span className={styles.script}>With Us</span></h2>
-        <div>
-          <div className={styles.detailActions}>
-            {services.filter((item) => item.kind !== "PLAN").map((item) => (
-              <button key={item.kind} type="button" className={styles.primary} onClick={() => enquire(item)}>
-                {item.title} <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-          <PhoneLinks />
-        </div>
-      </section>
 
       <dialog
         className={styles.dialog}
@@ -535,7 +516,7 @@ export function ServicesGallery() {
             </ul>
             <div className={styles.detailActions}>
               <button type="button" className={styles.primary} onClick={() => enquire(service)}>
-                {service.kind === "PLAN" ? "Choose a service" : "Enquire now"} <ArrowUpRight size={16} aria-hidden="true" />
+                Enquire now <ArrowUpRight size={16} aria-hidden="true" />
               </button>
               {service.kind === "VEHICLE" && (
                 <Link className={styles.catalogue} href="/fleet" onClick={() => dialog.current?.close()}>
