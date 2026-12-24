@@ -16,14 +16,12 @@ const pages = [
 ] as const;
 
 interface JourneyHeaderProps {
-  activeHref?: (typeof pages)[number]["href"] | null;
   onHome?: MouseEventHandler<HTMLAnchorElement>;
   standalone?: boolean;
 }
 
-export function JourneyHeader({ activeHref, onHome, standalone = false }: JourneyHeaderProps) {
+export function JourneyHeader({ onHome, standalone = false }: JourneyHeaderProps) {
   const pathname = usePathname();
-  const current = activeHref === undefined ? pathname : activeHref;
   return (
     <header className={standalone ? "gj-header gj-theme gj-header-standalone" : "gj-header"}>
       <Link className="gj-brand" href="/" onClick={onHome} aria-label="Happiness Project home">
@@ -34,7 +32,7 @@ export function JourneyHeader({ activeHref, onHome, standalone = false }: Journe
           <Link
             key={href}
             href={href}
-            aria-current={current === href ? "page" : undefined}
+            aria-current={pathname === href ? "page" : undefined}
             onClick={href === "/" ? onHome : undefined}
           >
             {label}
