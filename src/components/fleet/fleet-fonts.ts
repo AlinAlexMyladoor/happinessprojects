@@ -1,8 +1,15 @@
-import { Cormorant_Garamond, Manrope, Newsreader, Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 
-const serif = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--fleet-serif" });
-const body = Source_Sans_3({ subsets: ["latin"], variable: "--fleet-body" });
-const quote = Cormorant_Garamond({ subsets: ["latin"], weight: "500", variable: "--fleet-quote" });
-const ui = Manrope({ subsets: ["latin"], variable: "--fleet-ui" });
+export const fleetScript = localFont({
+  src: "../../../public/journey/fonts/birthstone-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--fleet-script",
+  display: "swap",
+});
 
-export const fleetFontVars = [serif, body, quote, ui].map((f) => f.variable).join(" ");
+export const fleetHeading = localFont({
+  src: "../../../public/journey/fonts/the-nautigal-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--fleet-heading",
+  display: "swap",
+});

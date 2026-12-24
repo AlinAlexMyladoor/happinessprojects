@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { FleetCatalogueClient } from "@/components/fleet/fleet-catalogue-client";
+import { FleetPageClient } from "@/components/fleet/fleet-page-client";
 
 export const metadata: Metadata = {
-  title: "Traveller, Bus, Urbania & Innova Rental in Thrissur",
+  title: "Our Fleet",
   description:
-    "Rent a 12, 17 or 26-seater Traveller, a 49-seater bus, Force Urbania, Toyota Innova or car with driver from Thrissur, Kerala, for tours, weddings and transfers.",
+    "From comfortable rides to luxury travel, explore chauffeur-driven compact sedans, Innova Crysta, Travellers, Urbania vans and BharatBenz coaches in Kerala.",
   alternates: { canonical: "/fleet" },
 };
 
 export default function FleetPage() {
-  return <FleetCatalogueClient />;
+  return <FleetPageClient />;
 }
