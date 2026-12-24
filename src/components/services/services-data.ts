@@ -24,8 +24,6 @@ export const services = [
       { src: "/landing/kerala-van-interior.jpg", caption: "Inside the cabin", alt: "Rows of cream seats beside panoramic windows in a passenger van" },
     ],
     icon: "M12 29H6V18Q6 16 9 16H14L23 6Q24 5 26 5H50L61 16H68Q74 16 76 22V29H70M24 29H57M14 16H61M37 10V22M33 25H36M11 29a6 6 0 1 0 12 0a6 6 0 1 0-12 0M58 29a6 6 0 1 0 12 0a6 6 0 1 0-12 0",
-    href: "/fleet",
-    catalogueLabel: "View the fleet",
   },
   {
     kind: "TOUR",
@@ -47,8 +45,6 @@ export const services = [
       { src: "/story/lagoon.webp", caption: "Backwater evenings", alt: "An illuminated houseboat on still water at dusk" },
     ],
     icon: "M3 37 21 19 26 23M3 37H68M17 37 42 5 56 25M43 29 60 16 77 37",
-    href: "/packages",
-    catalogueLabel: "View tour packages",
   },
   {
     kind: "EVENT",
@@ -69,8 +65,6 @@ export const services = [
       { src: "/story/wedding.webp", caption: "Evening receptions", alt: "A couple walking through a garden reception lit by chandeliers" },
     ],
     icon: "M24 6H56Q60 6 60 10V37Q60 39 57 39H23Q20 39 20 36V10Q20 6 24 6ZM20 15H60M30 2V10M50 2V10M40 19 42 24 48 24 43 28 45 34 40 30 35 34 37 28 32 24 38 24Z",
-    href: "/events",
-    catalogueLabel: "View event services",
   },
   {
     kind: "PLAN",
@@ -90,8 +84,6 @@ export const services = [
       { src: "/landing/kerala-event-beach.jpg", caption: "Coastal celebrations", alt: "A flower-covered arch facing the sea at sunset" },
     ],
     icon: "M11 3H69V37H11ZM11 4 40 26 69 4",
-    href: "/contact",
-    catalogueLabel: "Contact us",
   },
 ] as const;
 

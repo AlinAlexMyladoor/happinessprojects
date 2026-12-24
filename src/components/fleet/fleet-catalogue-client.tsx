@@ -1,10 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
@@ -59,20 +56,20 @@ function categoryLabelFor(v: Vehicle): string {
 
 function vehicleArtFor(v: Vehicle): string {
   const s = `${v.slug} ${v.name}`.toLowerCase();
-  if (s.includes("e53") || s.includes("e 53")) return "/fleet/e53.png";
-  if (s.includes("cla45") || s.includes("cla 45")) return "/fleet/cla45.png";
-  if (s.includes("a35") || s.includes("a 35")) return "/fleet/a35.png";
-  if (s.includes("urbania")) return "/fleet/urbania.png";
-  if (s.includes("innova")) return "/fleet/innova.png";
-  if (s.includes("26")) return "/fleet/t26.png";
-  if (s.includes("20")) return "/fleet/t20.png";
-  if (s.includes("17")) return "/fleet/t17.png";
-  if (s.includes("14") || s.includes("12")) return "/fleet/t14.png";
-  if (v.category === "bus") return "/fleet/coach.png";
-  if (v.category === "van") return "/fleet/urbania.png";
-  if (v.category === "traveller") return "/fleet/t17.png";
-  if (v.category === "muv") return "/fleet/innova.png";
-  return "/fleet/dzire.png";
+  if (s.includes("e53") || s.includes("e 53")) return "/fleet/e53.webp";
+  if (s.includes("cla45") || s.includes("cla 45")) return "/fleet/cla45.webp";
+  if (s.includes("a35") || s.includes("a 35")) return "/fleet/a35.webp";
+  if (s.includes("urbania")) return "/fleet/urbania.webp";
+  if (s.includes("innova")) return "/fleet/innova.webp";
+  if (s.includes("26")) return "/fleet/t26.webp";
+  if (s.includes("20")) return "/fleet/t20.webp";
+  if (s.includes("17")) return "/fleet/t17.webp";
+  if (s.includes("14") || s.includes("12")) return "/fleet/t14.webp";
+  if (v.category === "bus") return "/fleet/coach.webp";
+  if (v.category === "van") return "/fleet/urbania.webp";
+  if (v.category === "traveller") return "/fleet/t17.webp";
+  if (v.category === "muv") return "/fleet/innova.webp";
+  return "/fleet/dzire.webp";
 }
 
 // v4 card order and copy. An entry applies only when both photo and seat count match,
@@ -93,15 +90,14 @@ const V4_CARDS: [art: string, seats: number, name: string, desc: string][] = [
 
 function v4IndexFor(v: Vehicle): number {
   const art = vehicleArtFor(v);
-  const i = V4_CARDS.findIndex(([a, seats]) => art === `/fleet/${a}.png` && seats === v.seats);
+  const i = V4_CARDS.findIndex(([a, seats]) => art === `/fleet/${a}.webp` && seats === v.seats);
   return i === -1 ? V4_CARDS.length : i;
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
-  const router = useRouter();
-  const { openEnquiry } = useSiteState();
+export function FleetCatalogueClient() {
+  const { catalog: { vehicles }, openEnquiry } = useSiteState();
   const [filter, setFilter] = useState<FilterKey>("all");
 
   const activeFilter = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
@@ -117,12 +113,7 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className={cn("gj-theme", fleetFontVars, styles.page, "relative overflow-x-clip bg-[#EEE2D3] text-[#111C12]")}>
-        <JourneyHeader
-          active="vehicles"
-          onFleet={() => document.getElementById("fleet")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          onContact={() => router.push("/contact")}
-          onEnquire={() => openEnquiry({ kind: "VEHICLE" })}
-        />
+        <JourneyHeader />
         <FleetHero />
 
         {/* Fleet Filter Header & 3-Column Card Grid */}
@@ -221,11 +212,14 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
 
                       <p className={styles.cat}>{categoryLabelFor(v)}</p>
                       <h2 className={styles.title}>{V4_CARDS[v4IndexFor(v)]?.[2] ?? v.name}</h2>
-                      <p className={styles.desc}>{V4_CARDS[v4IndexFor(v)]?.[3] ?? v.summary}</p>
+                      <p className={styles.desc}>
+                        {v.status === "maintenance" ? "Scheduled maintenance. Ask about alternatives." : V4_CARDS[v4IndexFor(v)]?.[3] ?? v.summary}
+                      </p>
 
                       <img
                         src={vehicleArtFor(v)}
                         alt={v.name}
+                        decoding="async"
                         className={styles.img}
                       />
 
@@ -235,17 +229,22 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
                             <path d="M8 7a3 3 0 100-6 3 3 0 000 6zm9 0a3 3 0 100-6 3 3 0 000 6zM1 15c0-8 14-8 14 0zm15 0c0-3-1-5-2-6 4-2 9 0 9 6z" />
                           </svg>
                           {v.seats} SEATER
-                          <i className={styles.barDot}>•</i>
-                          {v.airConditioned === false ? "NON-AC" : "❄ AC"}
+                          {v.airConditioned !== null && (
+                            <>
+                              <i className={styles.barDot}>•</i>
+                              {v.airConditioned ? "❄ AC" : "NON-AC"}
+                            </>
+                          )}
                         </span>
 
-                        <Link
-                          href={`/fleet/${v.slug}`}
-                          aria-label={`View details of ${v.name}`}
+                        <button
+                          type="button"
+                          onClick={() => openEnquiry({ kind: "VEHICLE", vehicleSlug: v.slug, passengers: v.seats })}
+                          aria-label={`Enquire about ${v.name}`}
                           className={styles.viewLink}
                         >
-                          View Details <b className={styles.viewArrow}>→</b>
-                        </Link>
+                          Enquire <b className={styles.viewArrow}>→</b>
+                        </button>
                       </div>
                     </div>
                   </motion.article>
@@ -256,7 +255,7 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
         </section>
 
         {/* Custom Fleet Quote Section (#quote) */}
-        <section id="quote" className="mx-auto mt-5 max-w-[1400px] px-7 text-center">
+        <section id="quote" className="mx-auto my-10 max-w-[1400px] px-7 text-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -282,20 +281,9 @@ export function FleetCatalogueClient({ vehicles }: { vehicles: Vehicle[] }) {
               >
                 ◯&nbsp; GET CUSTOM QUOTE
               </button>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-[40px] border border-[#D6C29A] px-[30px] py-[15px] text-[15px] text-[#111C12] transition duration-300 hover:-translate-y-[3px] hover:shadow-[0_10px_20px_rgba(0,0,0,0.12)]"
-              >
-                <span>Standard Booking Form</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
             </div>
           </motion.div>
         </section>
-
-        <p className="px-5 py-11 text-center text-[13px] tracking-[4px] text-[#3A3A2C]">
-          TRAVEL &nbsp;•&nbsp; EXPLORE &nbsp;•&nbsp; CELEBRATE
-        </p>
 
         <QuickContact />
       </div>

@@ -1,5 +1,20 @@
 # The Golden Journey · real-time verification
 
+## Rendering and loading optimization
+
+- Compared reduced-motion Chrome screenshots before and after at 1440 × 900 and 390 × 844. The captures matched pixel for pixel on Home, Fleet, Services, Contact, and Admin sign-in.
+- Fleet artwork transferred about 30% fewer bytes in the local browser. Each converted image decodes to the original RGBA pixels. The largest homepage model finished transferring in about 55 ms from the local precompressed response and about 330 ms from the original response with on-demand gzip. The decoded model bytes matched.
+- The browser uses the same homepage timeline and service gallery spring settings. Scroll handling now reuses measurements between layout changes. The homepage requests reception assets together and updates foliage buffers only where the visible instances have changed.
+
+- The isolated production build passed. Checked navigation and enquiry controls at 1440, 390, and 360 pixels wide. Checked the Services carousel and photo controls and the Fleet filters on desktop and mobile. The journey script passed with the screenshot matrix disabled, including scroll, drag, reduced-motion, and WebGL fallback checks.
+- This environment renders WebGL through SwiftShader. The full 3D scene still drops frames under software rendering. Hardware-accelerated frame rates and database-backed Admin workflows were outside the local test setup.
+
+## Shared site navigation
+
+- Checked Home, Fleet, Services, Contact, and direct access to Admin sign-in in local Chrome at 1440 × 900, 390 × 844, and 360 × 800. The cream pill navbar contains Home, Fleet, Services, and Contact. The Contact link opens the full contact page across the site.
+- Checked Fleet’s preselected vehicle enquiry, the Services enquiry panel, and a successful Contact submission using an intercepted API response. Checked the Call, WhatsApp, Email, and Get directions links on Contact. Verified that removed routes return HTTP 404, the sitemap lists Home, Fleet, Services, and Contact, and that the driver portal redirects signed-out users to Admin sign-in.
+- Ran `scripts/verify-journey.cjs` with the screenshot matrix disabled. The interaction and fallback checks passed. The script intercepted enquiry submissions.
+
 ## Services page
 
 [Desktop](qa/services/desktop.jpg) · [Phone](qa/services/phone.jpg)

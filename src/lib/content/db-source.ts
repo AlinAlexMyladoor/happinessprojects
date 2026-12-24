@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { db, nullOrMissing } from "@/server/db";
 import type { ContentSource } from "./index";
@@ -11,7 +12,7 @@ const img = (r: ImgRow): MediaAsset => ({ src: r.imageSrc, alt: r.imageAlt, tone
 const money = (amount: number | null, illustrative: boolean): Money | null => (amount == null ? null : { amount, currency: "INR", illustrative });
 
 /** Every read is cached under CONTENT_TAG; admin writes call revalidateTag(CONTENT_TAG) after the DB commit. */
-const cached = <T>(key: string, fn: () => Promise<T>) => unstable_cache(fn, ["content", key], { tags: [CONTENT_TAG], revalidate: 3600 });
+const cached = <T>(key: string, fn: () => Promise<T>) => cache(unstable_cache(fn, ["content", key], { tags: [CONTENT_TAG], revalidate: 3600 }));
 
 const live = nullOrMissing("deletedAt");
 

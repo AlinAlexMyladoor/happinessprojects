@@ -32,6 +32,14 @@ const config: NextConfig = {
   },
   experimental: { serverActions: { bodySizeLimit: "4mb" } }, // image uploads are capped at 3 MB in the app
   images: { remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }] },
-  async headers() { return [{ source: "/(.*)", headers: securityHeaders }]; },
+  async headers() {
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      {
+        source: "/journey/compressed/:path*",
+        headers: [{ key: "Content-Encoding", value: "gzip" }],
+      },
+    ];
+  },
 };
 export default config;

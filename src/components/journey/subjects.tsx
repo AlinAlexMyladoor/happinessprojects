@@ -10,7 +10,7 @@ import { Shade } from "./landscape";
 import { AisleButterflies } from "./butterflies";
 
 export function Coach({ rig }: Control) {
-  const { scene } = useLoader(GLTFLoader, "/journey/zedone.glb");
+  const { scene } = useLoader(GLTFLoader, "/journey/compressed/zedone.glb");
   const palms = useTexture("/journey/grove.webp");
   const pivot = useRef<T.Group>(null!);
   const heading = useRef<T.Group>(null!);
@@ -1429,50 +1429,65 @@ function assembleGrassLawn(source: T.Group, rows: [number, number, number, numbe
   return batch;
 }
 
+const receptionModels = [
+  "/journey/compressed/kerala/reception.glb",
+  "/journey/compressed/kerala/centerpiece.glb",
+  "/journey/kerala/chair.glb",
+  "/journey/compressed/kerala/flower_pot.glb",
+  "/journey/compressed/kerala/stage.glb",
+  "/journey/compressed/kerala/stage_flowers.glb",
+  "/journey/kerala/grass_clump.glb",
+  "/journey/compressed/kerala/canopy.glb",
+];
+
+const receptionLayouts = [
+  "/journey/kerala/reception.json",
+  "/journey/kerala/stage_flowers.json",
+  "/journey/kerala/grass_lawn.json",
+];
+
+const receptionTextures = [
+  "/journey/kerala/blades.webp",
+  "/journey/kerala/grass_blade_1.webp",
+  "/journey/kerala/carpet/albedo.webp",
+  "/journey/kerala/carpet/normal.webp",
+  "/journey/kerala/carpet/rough.webp",
+  "/journey/kerala/stage/center_normal.webp",
+  "/journey/kerala/stage/center_rough.webp",
+  "/journey/kerala/stage/wing_normal.webp",
+  "/journey/kerala/stage/wing_rough.webp",
+  "/journey/kerala/stage/marble_normal.webp",
+  "/journey/kerala/stage/marble_rough.webp",
+  "/journey/kerala/stage/flower_white.webp",
+  "/journey/kerala/stage/flower_rose.webp",
+  "/journey/kerala/stage/flower_leaf.webp",
+  "/journey/kerala/stage/flower_leaf_spec.webp",
+  "/journey/kerala/stage/flower_stem.webp",
+];
+
+export function preloadReception() {
+  useLoader.preload(GLTFLoader, receptionModels);
+  useLoader.preload(T.FileLoader, receptionLayouts);
+  useTexture.preload(receptionTextures);
+}
+
 export function Reception({ rig }: Control) {
-  const { scene } = useLoader(GLTFLoader, "/journey/kerala/reception.glb");
-  const { scene: centerpieceScene } = useLoader(GLTFLoader, "/journey/kerala/centerpiece.glb");
-  const { scene: chairScene } = useLoader(GLTFLoader, "/journey/kerala/chair.glb");
-  const { scene: flowerPotScene } = useLoader(GLTFLoader, "/journey/kerala/flower_pot.glb");
-  const { scene: stageScene } = useLoader(GLTFLoader, "/journey/kerala/stage.glb");
-  const { scene: stageFlowerScene } = useLoader(GLTFLoader, "/journey/kerala/stage_flowers.glb");
-  const { scene: grassClumpScene } = useLoader(GLTFLoader, "/journey/kerala/grass_clump.glb");
-  const { scene: canopyScene } = useLoader(GLTFLoader, "/journey/kerala/canopy.glb");
-  const raw = useLoader(T.FileLoader, "/journey/kerala/reception.json") as string;
-  const rawFlowers = useLoader(T.FileLoader, "/journey/kerala/stage_flowers.json") as string;
-  const rawGrass = useLoader(T.FileLoader, "/journey/kerala/grass_lawn.json") as string;
-  const grass = useTexture("/journey/kerala/blades.webp");
-  const grassBlade = useTexture("/journey/kerala/grass_blade_1.webp");
-  const [carpetAlbedo, carpetNormal, carpetRough] = useTexture([
-    "/journey/kerala/carpet/albedo.webp",
-    "/journey/kerala/carpet/normal.webp",
-    "/journey/kerala/carpet/rough.webp",
-  ]);
   const [
-    centerNormal,
-    centerRough,
-    wingNormal,
-    wingRough,
-    marbleNormal,
-    marbleRough,
-    flowerWhite,
-    flowerRose,
-    flowerLeaf,
-    flowerLeafSpec,
-    flowerStem,
-  ] = useTexture([
-    "/journey/kerala/stage/center_normal.webp",
-    "/journey/kerala/stage/center_rough.webp",
-    "/journey/kerala/stage/wing_normal.webp",
-    "/journey/kerala/stage/wing_rough.webp",
-    "/journey/kerala/stage/marble_normal.webp",
-    "/journey/kerala/stage/marble_rough.webp",
-    "/journey/kerala/stage/flower_white.webp",
-    "/journey/kerala/stage/flower_rose.webp",
-    "/journey/kerala/stage/flower_leaf.webp",
-    "/journey/kerala/stage/flower_leaf_spec.webp",
-    "/journey/kerala/stage/flower_stem.webp",
-  ]);
+    { scene },
+    { scene: centerpieceScene },
+    { scene: chairScene },
+    { scene: flowerPotScene },
+    { scene: stageScene },
+    { scene: stageFlowerScene },
+    { scene: grassClumpScene },
+    { scene: canopyScene },
+  ] = useLoader(GLTFLoader, receptionModels);
+  const [raw, rawFlowers, rawGrass] = useLoader(T.FileLoader, receptionLayouts) as string[];
+  const [
+    grass, grassBlade, carpetAlbedo, carpetNormal, carpetRough,
+    centerNormal, centerRough, wingNormal, wingRough, marbleNormal, marbleRough,
+    flowerWhite, flowerRose, flowerLeaf, flowerLeafSpec, flowerStem,
+  ] = useTexture(receptionTextures);
   const stageTextures = useMemo<StageTextures>(() => ({
     centerNormal,
     centerRough,

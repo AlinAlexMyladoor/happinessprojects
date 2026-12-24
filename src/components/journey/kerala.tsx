@@ -114,7 +114,7 @@ function forest(near: T.Group, low: T.Group, layout: string, atlas: T.Texture, c
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       mesh.frustumCulled = false; // Each instance is tested against the current frustum below.
       group.add(mesh);
-      return mesh;
+      return { mesh, slots: new Int32Array(rows.length).fill(-1), first: rows.length, last: -1 };
     }
     const high = batch(near, name);
     const far = transition ? batch(low, name + "Low") : null;
@@ -132,8 +132,8 @@ function forest(near: T.Group, low: T.Group, layout: string, atlas: T.Texture, c
       dummy.scale.set(scale, scale * stretch, scale);
       dummy.updateMatrix();
       const matrix = dummy.matrix.clone();
-      const bounds = high.geometry.boundingSphere!.clone();
-      if (far) bounds.union(far.geometry.boundingSphere!);
+      const bounds = high.mesh.geometry.boundingSphere!.clone();
+      if (far) bounds.union(far.mesh.geometry.boundingSphere!);
       bounds.radius += .2;
       bounds.applyMatrix4(matrix);
       return { matrix, bounds, tint: new T.Color(value * .74, value * .8, .69 * value) };
@@ -148,20 +148,38 @@ function forest(near: T.Group, low: T.Group, layout: string, atlas: T.Texture, c
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const { items, high, far, limit, transition } of batches) {
-      high.count = 0;
-      if (far) far.count = 0;
-      for (const { matrix, bounds, tint } of items) {
+      high.mesh.count = 0;
+      if (far) far.mesh.count = 0;
+      const limitSquared = limit * limit;
+      const transitionSquared = transition === undefined ? Infinity : transition * transition * (software ? .4 : 1);
+      for (let id = 0; id < items.length; id++) {
+        const { matrix, bounds, tint } = items[id];
         const distance = bounds.center.distanceToSquared(camera.position);
-        if (distance > limit * limit || !frustum.intersectsSphere(bounds)) continue;
-        const mesh = far && transition && distance > transition * transition * (software ? .4 : 1) ? far : high;
-        mesh.setMatrixAt(mesh.count, matrix);
-        mesh.setColorAt(mesh.count++, tint);
+        if (distance > limitSquared || !frustum.intersectsSphere(bounds)) continue;
+        const batch = far && distance > transitionSquared ? far : high;
+        const slot = batch.mesh.count++;
+        if (batch.slots[slot] === id) continue;
+        batch.slots[slot] = id;
+        batch.mesh.setMatrixAt(slot, matrix);
+        batch.mesh.setColorAt(slot, tint);
+        batch.first = Math.min(batch.first, slot);
+        batch.last = slot;
       }
-      for (const mesh of [high, far]) {
-        if (!mesh) continue;
-        mesh.visible = !!mesh.count;
+      for (const batch of [high, far]) {
+        if (!batch) continue;
+        const { mesh, first, last } = batch;
+        mesh.visible = mesh.count !== 0;
+        if (last < first) continue;
+        // The compacted draw order stays the same. Upload only rewritten slots.
+        const count = last - first + 1;
+        mesh.instanceMatrix.addUpdateRange(first * 16, count * 16);
         mesh.instanceMatrix.needsUpdate = true;
-        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        if (mesh.instanceColor) {
+          mesh.instanceColor.addUpdateRange(first * 3, count * 3);
+          mesh.instanceColor.needsUpdate = true;
+        }
+        batch.first = batch.slots.length;
+        batch.last = -1;
       }
     }
   }

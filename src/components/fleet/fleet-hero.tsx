@@ -16,32 +16,37 @@ export function FleetHero() {
     if (!el) return;
     let active = true;
     const mq = window.matchMedia("(min-width: 1024px)");
+    const lines = [...el.querySelectorAll<HTMLElement>(`.${styles.t}`)];
+    let raf = 0;
 
     const fit = () => {
+      raf = 0;
       if (!active) return;
       const desktop = mq.matches;
       const unit = el.clientWidth / 1672;
-      el.querySelectorAll<HTMLElement>(`.${styles.t}`).forEach((t) => {
-        t.style.transform = "none";
-        if (!desktop) return;
-        const w = Number(t.style.getPropertyValue("--w"));
-        if (w > 0 && t.offsetWidth > 0) {
-          t.style.transform = `scaleX(${(w * unit) / t.offsetWidth})`;
-        }
+      // offsetWidth already ignores transforms, so measure every line before writing styles.
+      const widths = desktop ? lines.map((line) => line.offsetWidth) : [];
+      lines.forEach((line, index) => {
+        const width = widths[index];
+        const target = Number(line.style.getPropertyValue("--w"));
+        const transform = width && target > 0 ? `scaleX(${(target * unit) / width})` : "none";
+        if (line.style.transform !== transform) line.style.transform = transform;
       });
     };
 
+    const schedule = () => {
+      if (active && !raf) raf = requestAnimationFrame(fit);
+    };
     fit();
-    document.fonts.ready.then(fit);
-    const ro = new ResizeObserver(fit);
+    document.fonts.ready.then(schedule);
+    const ro = new ResizeObserver(schedule);
     ro.observe(el);
-    mq.addEventListener("change", fit);
-    window.addEventListener("resize", fit);
+    mq.addEventListener("change", schedule);
     return () => {
       active = false;
       ro.disconnect();
-      mq.removeEventListener("change", fit);
-      window.removeEventListener("resize", fit);
+      cancelAnimationFrame(raf);
+      mq.removeEventListener("change", schedule);
     };
   }, []);
 

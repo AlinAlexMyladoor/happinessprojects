@@ -25,7 +25,7 @@ export async function requireUser() {
 /** Page guard: staff only, with permission. Drivers are sent to their own interface. */
 export async function requirePermission(p: Permission) {
   const user = await requireUser();
-  if (!isStaff(user.role)) redirect("/driver");
+  if (!isStaff(user.role)) redirect("/admin/driver");
   if (!can(user.role, p)) redirect("/admin/forbidden");
   return user;
 }

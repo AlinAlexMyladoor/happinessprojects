@@ -1,15 +1,9 @@
-import { SiteChrome } from "@/components/layout/site-chrome";
 import { content } from "@/lib/content";
 import { I18nProvider } from "@/lib/i18n/context";
 import { SiteStateProvider } from "@/components/providers/site-state";
-import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SmartEnquiryDrawer } from "@/components/interactive/smart-enquiry-drawer";
 import { WhatsappPreviewModal } from "@/components/interactive/whatsapp-preview-modal";
-import { GlobalSearchModal } from "@/components/interactive/global-search-modal";
-import { WishlistDrawer } from "@/components/interactive/wishlist-drawer";
-import { ComparePackagesOverlay } from "@/components/interactive/compare-packages";
-import { whatsappLink, waMessages } from "@/lib/whatsapp";
 import { siteUrl } from "@/lib/utils";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -21,7 +15,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     content.listEventCategories(),
   ]);
 
-  const wa = whatsappLink(s.whatsappE164, waMessages.general());
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": ["TravelAgency", "LocalBusiness"],
@@ -51,18 +44,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <SiteChrome hideOnServices><SiteHeader phoneE164={s.phoneE164} whatsappHref={wa} /></SiteChrome>
-        <main id="main" className="pb-[58px] lg:pb-0">
+        <main id="main">
           {children}
         </main>
-        <SiteChrome><SiteFooter s={s} /></SiteChrome>
+        <SiteFooter settings={s} />
 
-        {/* Global Interactive Concierge Drawers & Overlays */}
         <SmartEnquiryDrawer />
         <WhatsappPreviewModal />
-        <GlobalSearchModal />
-        <WishlistDrawer />
-        <ComparePackagesOverlay />
 
         <script
           type="application/ld+json"

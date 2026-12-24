@@ -1,60 +1,3 @@
-@font-face {
-  font-family: "Jost";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/journey/fonts/jost-400-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Jost";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/journey/fonts/jost-500-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Playfair Display";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/journey/fonts/playfair-display-500-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Playfair Display";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/journey/fonts/playfair-display-700-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Playfair Display";
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url("/journey/fonts/playfair-display-800-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Yellowtail";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/journey/fonts/yellowtail-400-normal.woff2") format("woff2");
-}
-
-.gj, .gj-theme {
-  --green: #0b4a22;
-  --green2: #07381a;
-  --gj-ivory: #fbf0dc;
-  --gj-forest: #0c3d1d;
-  --gj-gold: #d9a52b;
-  --gj-sage: #839486;
-  --gj-ink: #0c3d1d;
-  --gj-serif: "Playfair Display", "Cormorant Garamond Variable", Georgia, serif;
-  --gj-script: "Yellowtail", cursive;
-  --gj-sans: "Jost", "Manrope Variable", sans-serif;
-  --gj-gutter: clamp(2rem, 5.7vw, 8rem);
-}
-
 .gj {
   position: relative;
   min-height: 740svh;
@@ -175,98 +118,13 @@
   opacity: 1;
   filter: sepia(0.16) contrast(1.42) saturate(1.18) brightness(0.81) drop-shadow(0 1px 1.5px rgba(110, 74, 24, 0.16));
 }
-
-.gj-header {
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  z-index: 4;
-  padding: max(1.1rem, env(safe-area-inset-top)) clamp(1.5rem, 4.2vw, 5.2rem) 0;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 3rem);
-  color: #122d22;
-}
 .gj button, .gj a { -webkit-tap-highlight-color: transparent; }
 .gj :where(button, a, input, select, textarea):focus-visible {
   outline: 2px solid #b1802d;
   outline-offset: 4px;
 }
-.gj-brand {
-  position: absolute;
-  top: max(1.1rem, env(safe-area-inset-top));
-  left: clamp(1.5rem, 4.2vw, 5.2rem);
-  z-index: 2;
-  text-align: left;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  padding: 0;
-  margin: 0;
-}
-.gj-top-nav {
-  grid-column: 2;
-  justify-self: center;
-}
-.gj-enquire {
-  grid-column: 3;
-}
-.gj-brand img {
-  height: auto;
-  width: clamp(8.6rem, 12.2vw, 12.4rem) !important;
-}
 
 /* Floating cream pill primary navbar matching reference design */
-.gj-top-nav {
-  display: flex;
-  align-items: center;
-  height: 54px;
-  padding: 0 8px;
-  border-radius: 40px;
-  background: rgba(255, 252, 244, 0.94);
-  box-shadow: 0 4px 16px rgba(140, 100, 30, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
-  color: var(--gj-ink);
-}
-.gj-top-nav :is(button, a) {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 clamp(0.95rem, 1.45vw, 1.45rem);
-  border-radius: 30px;
-  font: 500 clamp(.92rem, 1.15vw, 1.12rem)/1 var(--gj-serif);
-  color: var(--gj-ink);
-  text-decoration: none;
-}
-.gj-top-nav :is(button, a) + :is(button, a)::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: 18px;
-  width: 1px;
-  background: #dec07a;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.gj-top-nav :is(button, a)[aria-current="page"]::before,
-.gj-top-nav :is(button, a)[aria-current="page"] + :is(button, a)::before {
-  display: none;
-}
-.gj-top-nav :is(button, a)[aria-current="page"] {
-  background: linear-gradient(#0f5a2a, #073a1a);
-  background-color: #0b4a22;
-  color: #fff;
-  height: 42px;
-  padding-inline: clamp(1.3rem, 1.85vw, 1.85rem);
-  box-shadow: 0 0 0 1.5px #d4a334, 0 3px 8px rgba(0, 50, 20, 0.35);
-  margin-inline: 2px;
-}
-.gj-top-nav :is(button, a):not([aria-current="page"]):hover {
-  color: #a67418;
-}
 
 /* Signature emerald + gold metallic button from HTML reference */
 .gj-button {
@@ -289,7 +147,6 @@
 .gj-button svg { width: 22px; height: 14px; flex: none; }
 .gj-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .gj-button:disabled { opacity: .6; cursor: wait; }
-.gj-enquire { justify-self: end; min-height: 54px; padding-inline: 32px; font-size: 1.25rem; }
 
 .gj-copy {
   position: absolute;
@@ -963,33 +820,6 @@
 .gj-hotspot:hover { background: #2b4933; }
 
 /* Right-side vertical floating contact icon stack (exact HTML reference) */
-.gj-float-stack {
-  position: fixed;
-  right: clamp(1rem, 2.2vw, 2rem);
-  bottom: max(1.1rem, env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  z-index: 35;
-}
-.gj-float-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #fffaf0;
-  color: var(--gj-ink);
-  border: 0;
-  box-shadow: 0 4px 12px rgba(100, 80, 20, 0.25);
-  transition: transform .18s, background-color .18s, color .18s;
-}
-.gj-float-btn:hover {
-  transform: translateY(-2px);
-  background: var(--green);
-  color: #fffaf0;
-}
 
 /* Bottom-center floating cream pill progress bar (exact HTML reference: 3 separate tracks beside each item!) */
 .gj-bottom {
@@ -1222,36 +1052,6 @@
 
 @media (max-aspect-ratio: 3/4) {
   .gj { min-height: 650svh; }
-  .gj, .gj-theme { --gj-gutter: clamp(.85rem, 5vw, 1.8rem); }
-}
-
-@media (max-aspect-ratio: 3/4), (max-width: 820px) {
-  .gj-header {
-    padding-top: max(.75rem, env(safe-area-inset-top));
-    padding-inline: var(--gj-gutter);
-    grid-template-columns: 1fr auto;
-    column-gap: .5rem;
-    row-gap: .5rem;
-  }
-  .gj-brand { position: static; grid-area: 1 / 1; justify-self: start; }
-  .gj-brand img { width: clamp(5.8rem, 27vw, 7.6rem) !important; }
-  .gj-top-nav {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    justify-self: center;
-    padding: 3px;
-  }
-  .gj-top-nav :is(button, a) {
-    min-height: 36px;
-    padding: 0 .85rem;
-    font-size: .88rem;
-  }
-  .gj-enquire { grid-row: 1; grid-column: 2; min-height: 40px; padding-inline: 1.1rem; font-size: .92rem; }
-}
-
-@media (max-width: 450px) {
-  .gj-top-nav button,
-  .gj-top-nav button[aria-current="page"] { padding-inline: clamp(.5rem, 3vw, .85rem); }
 }
 
 @media (max-aspect-ratio: 3/4) {
@@ -1280,8 +1080,6 @@
   .gj-rail-seg button { flex: 1; }
   .gj-rail-sep { height: 18px; }
   .gj-motion { width: 42px; height: 42px; }
-  .gj-float-btn { width: 42px; height: 42px; }
-  .gj-float-btn svg { width: 20px; height: 20px; }
   .gj-stage[data-chapter="tours"] .gj-copy,
   .gj-stage[data-chapter="vehicles"] .gj-copy,
   .gj-stage[data-chapter="events"] .gj-copy,
@@ -1318,8 +1116,6 @@
   .gj-actions::before { top: -.47rem; width: 2.3rem; }
   .gj-leaf-tl, .gj-leaf-tr { width: 58px; opacity: 0.8; }
   .gj-leaf-bl, .gj-skyline { display: none; }
-  .gj-float-stack { right: .65rem; bottom: 5.1rem; gap: .45rem; }
-  .gj-float-btn { width: 40px; height: 40px; }
   .gj-hotspots { left: var(--gj-gutter); right: var(--gj-gutter); bottom: max(5.2rem, calc(env(safe-area-inset-bottom) + 4.3rem)); justify-content: start; }
   .gj-grade::after {
     background: linear-gradient(105deg, #0a2217eb, #13271da1 40%, #14251a25 85%);
@@ -1337,7 +1133,6 @@
 
 @media (orientation: landscape) and (max-height: 575px) {
   .gj { --gj-gutter: 4vw; }
-  .gj-header { padding-top: .35rem; }
   .gj-copy { top: 49%; }
   .gj-copy h1 { font-size: clamp(2.6rem, 12.5vh, 4.4rem); margin-bottom: .3rem; }
   .gj-description { margin-top: .15rem; font-size: .75rem; }
@@ -1353,8 +1148,6 @@
   .gj-preloader-bird-perch { opacity: 1 !important; }
 }
 
-.gj-contact-nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .7rem; }
-.gj-contact-nav a { display: inline-flex; align-items: center; min-height: 36px; font-size: .8rem; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 
 .gj-copy:focus-within :is(.gj-kicker, h1, .gj-description, .gj-actions) { opacity: 1; transform: none; }
 .gj-copy:focus-within h1 span { clip-path: none; }
