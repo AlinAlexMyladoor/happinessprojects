@@ -206,11 +206,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       paintedProgress = p;
       paintedStill = still;
       paintedLocked = locked.current;
-      if (!locked.current && !looping.current && p >= 0.992) {
-        wrapToOpening();
-      }
-      const pClamped = progress.current;
-      const idx = segment(pClamped);
+      const idx = segment(p);
       if (idx !== active.current) {
         active.current = idx;
         setChapter(idx);
@@ -304,7 +300,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.removeEventListener("pointermove", pointer);
       host.removeEventListener("pointerleave", resetPointer);
     };
-  }, [paused, wrapToOpening]);
+  }, [paused]);
 
   const initialGo = useRef(go);
   useEffect(() => {
