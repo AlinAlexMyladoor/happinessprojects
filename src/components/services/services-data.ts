@@ -1,5 +1,5 @@
 import {
-  Armchair, Bus, Calendar, Car, Compass, Globe, Heart, MapPin, MapPinned,
+  Armchair, Bus, Car, Globe, Heart, MapPin, MapPinned,
   Mountain, PartyPopper, Route, Sparkles, Users,
 } from "lucide-react";
 
@@ -65,25 +65,6 @@ export const services = [
       { src: "/story/wedding.webp", caption: "Evening receptions", alt: "A couple walking through a garden reception lit by chandeliers" },
     ],
     icon: "M24 6H56Q60 6 60 10V37Q60 39 57 39H23Q20 39 20 36V10Q20 6 24 6ZM20 15H60M30 2V10M50 2V10M40 19 42 24 48 24 43 28 45 34 40 30 35 34 37 28 32 24 38 24Z",
-  },
-  {
-    kind: "PLAN",
-    title: "Plan With Us",
-    lines: ["Plan", "With Us"],
-    category: "Enquiries",
-    summary: ["Bring your trip, transport", "and event plans together"],
-    description: "Planning a celebration away from home? Share the dates and location so we can coordinate guest travel with the event.",
-    offerings: [
-      { label: "Tour packages", icon: Compass },
-      { label: "Vehicle booking", icon: Car },
-      { label: "Event management", icon: Calendar },
-    ],
-    photos: [
-      { src: "/journey/services/backwaters.webp", caption: "The backwaters", alt: "A houseboat on the Kerala backwaters at sunset" },
-      { src: "/story/hills.webp", caption: "Tea garden walks", alt: "A path through tea gardens in the early morning mist" },
-      { src: "/landing/kerala-event-beach.jpg", caption: "Coastal celebrations", alt: "A flower-covered arch facing the sea at sunset" },
-    ],
-    icon: "M11 3H69V37H11ZM11 4 40 26 69 4",
   },
 ] as const;
 

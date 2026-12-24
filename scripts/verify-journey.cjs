@@ -177,12 +177,7 @@ async function monitor(page) {
       console.log(width, pct, visible[0]);
       await shot(page, path + "/" + String(pct).padStart(3, "0") + ".jpg");
     }
-    const footer = page.getByRole("contentinfo");
-    await footer.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => {
-      const footer = document.querySelector("footer");
-      return footer && footer.getBoundingClientRect().top < innerHeight;
-    });
+    assert.equal(await page.getByRole("contentinfo").count(), 0);
 
     for (const p of [0.56, 0.3, 0.78, 0.03, 1, 0.3]) {
       await scroll(page, p);

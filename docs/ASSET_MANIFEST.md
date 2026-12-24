@@ -51,7 +51,12 @@ Runtime derivatives use 1672 × 941 desktop plates and 540–690 px-wide portrai
 
 ## Services page reference assets
 
-The shared homepage header uses the official logo in `public/brand/logo-full-800.png`. Services shares the homepage’s Playfair Display, Yellowtail and Jost fonts. The backdrop uses the plaster detail from `public/journey/opening.webp` and the existing palm leaves and heritage illustration in `public/journey/ui/`.
+The shared homepage header uses the official logo in `public/brand/logo-full-800.png`. Services shares the homepage’s Playfair Display, Yellowtail and Jost fonts.
+
+| Runtime | Source and purpose |
+| --- | --- |
+| `/journey/services/golden-horizon.webp` | User-supplied Creamy Golden Horizon Wallpaper, stored as `assets/journey/source/services/golden-horizon.png`. The full-width image includes the houseboat, landmarks and gold-edged waves. |
+| `/journey/services/foliage-top-left.webp`, `foliage-top-right.webp`, `foliage-bottom-left.webp` | Corner clusters from the user-supplied Premium Tropical Corner Foliage sheet. The source directory includes the original `tropical-foliage.png` and the ImageGen background removal `tropical-foliage-alpha.png`. |
 
 The built-in ImageGen tool used `Happiness Projects Service Carousel.png` to complete the partly hidden scenes in the reference. The original generated sheet is `assets/journey/source/service-photography.png`. Its four representative photographs are served from `public/journey/services/` as `tours.webp`, `vehicles.webp`, `events.webp` and `backwaters.webp`. The page renders the lettering, controls, illustrations and poster geometry independently.
 
