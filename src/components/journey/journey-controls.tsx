@@ -43,7 +43,7 @@ export function JourneyHeader({ onHome, standalone = false }: JourneyHeaderProps
   );
 }
 
-function WhatsAppIcon() {
+export function WhatsAppIcon() {
   return (
     <svg width="26" height="26" viewBox="280 84 840 840" fill="currentColor" aria-hidden="true">
       <path fillRule="evenodd" d="M713 116c210 0 380 169 380 377S923 870 713 870c-65 0-125-16-178-49l-230 69 78-209c-33-57-50-121-50-188 0-208 170-377 380-377Zm0 63c-174 0-316 140-316 314 0 65 19 125 60 180l-46 118 132-39c50 34 107 54 170 54 173 0 314-140 314-313S886 179 713 179Z" />
