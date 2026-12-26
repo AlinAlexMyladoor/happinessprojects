@@ -424,17 +424,34 @@
   overscroll-behavior: contain;
   color: var(--ink);
   text-align: center;
-  background: #fffaf1;
-  border: 1px solid #d8bd83;
+  border: 1px solid transparent;
   border-radius: clamp(22px, 4vw, 38px);
-  box-shadow: 0 22px 64px #10191164;
+  background:
+    linear-gradient(#fffcf5, #f5ecdb) padding-box,
+    linear-gradient(135deg, #f5e5c3, #b38d4c 52%, #e9c88c 78%, #92733e) border-box;
+  box-shadow: 0 24px 72px #10191170, 0 4px 14px #121c1528;
 }
-.explore::backdrop { background: #15231c85; backdrop-filter: blur(5px); }
+.explore::backdrop { background: #14271f91; backdrop-filter: blur(6px); }
 .dialogInner {
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(#fffdf7, #fcf6ea);
+  background:
+    radial-gradient(ellipse at 50% 88%, #fffaf0 0%, transparent 66%),
+    radial-gradient(ellipse at 8% 62%, #cfb28129, transparent 51%),
+    linear-gradient(158deg, #fffdf6, #f2e7d4);
+}
+.dialogInner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: clamp(225px, 42vw, 445px);
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #fff9ec70, transparent 32%),
+    url("/journey/fleet/studio/misty-valley.webp") center top / cover no-repeat;
+  mask-image: linear-gradient(#000 58%, #0009 78%, transparent);
 }
 .dialogHeader {
   position: relative;

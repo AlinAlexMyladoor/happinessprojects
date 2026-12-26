@@ -181,5 +181,15 @@
     "prompts": [
       "Precision asset preparation for two attached images. Reproduce the artwork from the attachments as faithfully as possible, using them as the edit targets. Put the first attachment, the WhatsApp logo, in the LEFT square, and the second attachment, the A/C logo, in the RIGHT square, on a 2:1 transparent sprite sheet. Preserve the WhatsApp original light-to-dark green vertical gradient, exact white handset and curved speech-bubble shape, broad white outline, and soft grey external shadow. Keep the shadow on transparent background. Do not add an extra circular container. Preserve A/C original dark forest-green circular outline, raised A, lowered C, and long rounded diagonal green slash, including the warm cream fill INSIDE the circle. Remove only the square ivory field OUTSIDE that circle. No changes to weights, colors, shapes, spacing or arrangement within either logo. No other elements. Center each logo with equal safe margin in its own square. Use real alpha outside each logo."
     ]
+  },
+  {
+    "source": "card-misty-valley.png",
+    "public": "/journey/fleet/studio/misty-valley.webp",
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "reference": "User-provided misty sunrise landscape",
+    "prompts": [
+      "Prepare the most recent attached landscape as the full-bleed Fleet vehicle card background. Treat that image as the direct edit target. Faithfully preserve the original 3:2 composition: light blue sky in the upper fifth, morning sun at left, distant blue Kerala ridges, lush green forest slopes at both edges, a quiet misty valley in the middle, and the lower 40% smoothly faded to unobstructed warm ivory fog. Preserve the left and right peaks, authentic foliage texture, angle, natural soft morning exposure, and cream fade. Keep the center free of any objects so a separate vehicle image can be placed there later. No vehicles, roads, text, UI, logos, frames, gradients drawn on top, or added objects. Full color opaque photographic background."
+    ]
   }
 ]

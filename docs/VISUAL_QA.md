@@ -1,5 +1,10 @@
 ## Home journey loop
 
+## Fleet card misty valley background
+
+- Checked the full-bleed landscape and cream fade behind all 12 Fleet vehicles at 1440 pixels and the first four at 390 and 360 pixels. The vehicle silhouettes, heading, navigation arrows, and specification tiles remain clear.
+- Verified that the optimized backdrop loads and that the WhatsApp preview retains the selected vehicle. No enquiry or message was sent.
+
 ## Fleet card copy
 
 - Checked 12 distinct local catalogue descriptions and their trip suggestions at 1440 pixels. At 390 and 360 pixels, checked the first four vehicles for readable spec text, wrapping, and horizontal overflow.
