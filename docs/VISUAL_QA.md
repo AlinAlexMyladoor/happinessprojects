@@ -1,5 +1,9 @@
 # The Golden Journey · real-time verification
 
+## Home journey loop
+
+- The browser check verifies that the fade fully covers the Events-to-Opening swap and clears with the same canvas mounted.
+
 ## Services page
 
 [Desktop](qa/services/desktop.jpg) · [Phone](qa/services/phone.jpg)

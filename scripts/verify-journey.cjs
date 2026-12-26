@@ -155,6 +155,17 @@ async function monitor(page) {
     await page.evaluate(() => (window.initialCanvas = document.querySelector("canvas")));
     const shots = [];
     for (const pct of width === 768 ? [0, 17, 30, 43, 56, 70, 78, 84, 100] : positions) {
+      if (pct === 100) {
+        await page.evaluate(() => {
+          const stage = document.querySelector(".gj-stage");
+          const observer = new MutationObserver(() => {
+            if (stage.dataset.chapter !== "opening") return;
+            window.loopSwapOpacity = Number(getComputedStyle(stage.querySelector(".gj-loop-veil")).opacity);
+            observer.disconnect();
+          });
+          observer.observe(stage, { attributes: true, attributeFilter: ["data-chapter"] });
+        });
+      }
       await scroll(page, pct / 100);
       await page.waitForFunction(
         (t) => Math.abs(+document.querySelector(".gj-stage").style.getPropertyValue("--gj-progress") - t) < 0.002,
@@ -168,9 +179,18 @@ async function monitor(page) {
           () => window.initialCanvas === document.querySelector("canvas") && !!window.initialCanvas,
         ),
       );
-      await page.waitForTimeout(380);
+      if (pct === 100) {
+        await waitChapter(page, "opening");
+        assert.ok(await page.evaluate(() => window.loopSwapOpacity >= 0.99));
+        await page.waitForFunction(() =>
+          Number(getComputedStyle(document.querySelector(".gj-loop-veil")).opacity) === 0,
+        );
+      } else {
+        await page.waitForTimeout(380);
+      }
       const visible = await seen(page);
       assert.ok(visible[0], `No visible scene at ${width}×${height}, ${pct}%`);
+      if (pct === 100) assert.equal(visible[0], "opening");
       shots.push([pct, visible[0]]);
       console.log(width, pct, visible[0]);
       await shot(page, path + "/" + String(pct).padStart(3, "0") + ".jpg");
