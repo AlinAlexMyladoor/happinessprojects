@@ -102,7 +102,6 @@
   inset: 0;
 }
 
-.catalogue:hover,
 .phones a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .backdrop {
@@ -170,6 +169,7 @@
 
 .cards {
   z-index: 1;
+  top: 28px;
   bottom: 54px;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -406,6 +406,32 @@
 .phones a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 8px; font-size: .92rem; font-weight: 600; }
 .primary { padding: 0 16px; border-radius: 99px; color: white; background: linear-gradient(#105d2c, #063517); box-shadow: 0 0 0 1.5px var(--gj-gold); font: 500 1rem/1 var(--gj-serif); }
 .primary:hover { background: #16513b; }
+.catalogue {
+  gap: 9px;
+  padding: 0 13px 0 6px;
+  border: 1px solid #bc9555;
+  border-radius: 999px;
+  color: var(--forest);
+  background: linear-gradient(135deg, #fffdf7, #f8ebce);
+  box-shadow: inset 0 1px #fff, 0 2px 5px #67450f1a;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.catalogue:hover {
+  border-color: #936021;
+  box-shadow: inset 0 1px #fff, 0 4px 10px #67450f30;
+}
+.catalogueIcon {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  color: #ffda81;
+  background: var(--forest);
+}
+.catalogueArrow { color: #805418; }
 
 .dialog {
   position: fixed;
@@ -459,8 +485,8 @@ body:has(.dialog[open]) { overflow: hidden; }
 .photoBar button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  flex: 0 0 38px;
+  height: 38px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .45);
   background: rgba(7, 29, 20, .48);
@@ -469,6 +495,7 @@ body:has(.dialog[open]) { overflow: hidden; }
   transition: background-color .2s ease, border-color .2s ease;
 }
 .photoBar button:hover { background: var(--forest); border-color: var(--gj-gold); }
+.photoBar button:focus-visible { outline-color: #ffda81; outline-offset: 2px; }
 .progress {
   position: absolute;
   inset-inline: 14px;
@@ -547,7 +574,7 @@ body:has(.dialog[open]) { overflow: hidden; }
   .eyebrow, .categories, .ornament, .gallery h1 { margin-top: max(calc(156px / var(--scale) - 103px), calc(110px + var(--space) * .22)); }
   .eyebrow, .categories { font-size: 20px; }
   .gallery h1 { font-size: 62px; }
-  .cards { top: max(calc(164px / var(--scale) - 103px), calc(112px + var(--space) * .52)); bottom: 0; }
+  .cards { top: calc(max(calc(164px / var(--scale) - 103px), calc(112px + var(--space) * .52)) + 24px); bottom: 0; }
   .backdrop { translate: 0 calc(120px + var(--space) * .52); }
   .explore { left: 945px; top: 505px; width: 124px; height: 124px; font-size: 23px; }
   .round, .dots { top: calc(974px + var(--space) * .84); }
@@ -614,11 +641,12 @@ body:has(.dialog[open]) { overflow: hidden; }
 
   .explore { animation: pop .56s var(--ease) .5s backwards; transition: transform .32s var(--ease); }
   .explore span, .counter span:first-child { animation: reveal .4s var(--ease) backwards; }
-  .explore svg, .primary svg, .catalogue svg, .round svg { transition: translate .28s var(--ease); }
+  .explore svg, .primary svg, .catalogueArrow, .round svg { transition: translate .28s var(--ease); }
   .explore:hover { transform: translateY(-4px) rotate(-8deg) scale(1.06); }
   .explore:hover svg, .next:hover svg { translate: 4px 0; }
   .previous:hover svg { translate: -4px 0; }
-  .primary:hover svg, .catalogue:hover svg { translate: 2px -2px; }
+  .primary:hover svg { translate: 2px -2px; }
+  .catalogue:hover .catalogueArrow { translate: 2px 0; }
   .round, .dots, .counter { animation: rise .6s var(--ease) .4s backwards; }
   .round::before { transition: background-color .25s, scale .25s; }
   .round:hover::before { scale: 1.1; }
