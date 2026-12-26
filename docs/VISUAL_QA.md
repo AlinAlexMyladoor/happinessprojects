@@ -1,5 +1,19 @@
 ## Home journey loop
 
+## Fleet vehicle cards
+
+- Chrome at 1440, 390, and 360 pixels verified that the selector and Explore Our Vehicles open a card without moving the page. Escape closes the card and restores focus to the trigger.
+- Checked vehicle browsing, the traveller count, and the enquiry drawer receiving the selected Innova Crysta. No enquiry was submitted. The direct Fleet catalogue link opens the dialog, and the Mercedes road label opens an availability card with a Contact link.
+
+## Fleet hero typography
+
+- Inspected the title in Chrome at widths of 1536, 1440, 390, and 360 pixels. Checked that the gold script and flourishes fit, the heading has a single accessible name, and the mobile layout has no horizontal overflow.
+- Verified the staged entrance on desktop and the static title with reduced motion at both mobile widths. Rechecked the wider serif line, gold script, and tapered flourishes against the supplied close-up on localhost port 3000. Rechecked the smaller text and the tighter spacing between “for Your” and “Journey” at the same four widths. The flourish appears only beneath “Journey.”
+
+## Fleet hover and tagline
+
+- Local Chrome at 1536 × 1024 verified the gold vehicle hover, green selection with its persistent marker, and gold sheen on Explore Our Vehicles. At 390 × 844 with reduced motion, keyboard focus retained the color treatments without movement. Checked that the tagline sits below the selector with no horizontal overflow and that the button still opens the catalogue section.
+
 ## Shared navbar and contact shortcuts
 
 - Chrome at 1440, 390, and 360 pixels verified matching navbar and shortcut dimensions on Home, Fleet, Services, and Contact. Each route highlighted its own tab.

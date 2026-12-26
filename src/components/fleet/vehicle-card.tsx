@@ -1,6 +1,6 @@
 import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
-import { useRef, type PointerEvent } from "react";
+import { useRef, type PointerEvent, type ReactNode } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { waMessages } from "@/lib/whatsapp";
 import page from "./fleet-page.module.css";
@@ -52,6 +52,8 @@ interface VehicleCardProps {
   paused: boolean;
   recommended: Vehicle | null;
   onSelect: (vehicle: Vehicle) => void;
+  onContact: () => void;
+  controls: ReactNode;
 }
 
 function VehicleStage({ vehicle, browse, paused }: Pick<VehicleCardProps, "vehicle" | "browse" | "paused">) {
@@ -110,17 +112,17 @@ function VehicleStage({ vehicle, browse, paused }: Pick<VehicleCardProps, "vehic
   );
 }
 
-export function VehicleCard({ vehicle, passengers, invalidParty, browse, paused, recommended, onSelect }: VehicleCardProps) {
+export function VehicleCard({ vehicle, passengers, invalidParty, browse, paused, recommended, onSelect, onContact, controls }: VehicleCardProps) {
   const { catalog, openEnquiry, openWhatsappPreview } = useSiteState();
   const { name, seats, slug, status, summary, airConditioned, luggage, suitableFor } = vehicle;
   const tooMany = passengers && passengers > seats;
   const available = status === "active" && !tooMany;
 
   return (
-    <article id="ride-details" className={styles.detail} aria-live="polite">
+    <article className={styles.detail}>
       <VehicleStage vehicle={vehicle} browse={browse} paused={paused} />
       <p className={page.kicker}>{recommended === vehicle && "Best fit · "}{seats} Seater</p>
-      <h3>{name}</h3>
+      <h3 aria-live="polite">{name}</h3>
       <p>{tooMany && recommended ? <>For {passengers} travellers,{" "}
           <button className={styles.suggestion} onClick={() => onSelect(recommended)}>view {recommended.name}</button>.</>
         : tooMany ? "Your group needs more than one vehicle. Ask us to arrange a combination."
@@ -133,14 +135,19 @@ export function VehicleCard({ vehicle, passengers, invalidParty, browse, paused,
           {!!suitableFor.length && <><dt>Ideal for</dt><dd>{suitableFor.join(", ")}</dd></>}
         </dl>
       )}
+      {controls}
       <div className={styles.actions}>
-        <button className={page.btn} disabled={invalidParty} onClick={() => openEnquiry({
-          kind: "VEHICLE", vehicleSlug: available ? slug : undefined, passengers,
-        })}>
+        <button className={page.btn} disabled={invalidParty} onClick={() => {
+          onContact();
+          openEnquiry({ kind: "VEHICLE", vehicleSlug: available ? slug : undefined, passengers });
+        }}>
           {available ? "Enquire now" : "Ask about options"} <span><ArrowRight aria-hidden="true" /></span>
         </button>
         {available && catalog.settings.whatsappE164 && (
-          <button disabled={invalidParty} onClick={() => openWhatsappPreview(waMessages.vehicle(name) + (passengers ? " " + passengers : ""), name)}>
+          <button disabled={invalidParty} onClick={() => {
+            onContact();
+            openWhatsappPreview(waMessages.vehicle(name) + (passengers ? " " + passengers : ""), name);
+          }}>
             WhatsApp
           </button>
         )}
