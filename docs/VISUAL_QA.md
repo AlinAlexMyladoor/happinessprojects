@@ -42,6 +42,7 @@
 
 ## Shared navbar and contact shortcuts
 
+- Verified the revised floating WhatsApp mark at 1440, 390, and 360 pixels across Home, Fleet, Services, and Contact. Its preview opens alongside the existing Call and Travel Concierge shortcuts.
 - Chrome at 1440, 390, and 360 pixels verified matching navbar and shortcut dimensions on Home, Fleet, Services, and Contact. Each route highlighted its own tab.
 - Opened WhatsApp preview and Travel Concierge and checked the telephone link on all four routes. Ran the local journey regression with the 1440 × 900 matrix and intercepted enquiries.
 
