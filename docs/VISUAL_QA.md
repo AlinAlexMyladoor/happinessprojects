@@ -1,5 +1,12 @@
 # The Golden Journey · real-time verification
 
+## Home enquiry panels
+
+- Checked the animated headings and reduced-motion setting in each panel. Expanded and collapsed preview details, checked the phone format indicator and personalized note, and toggled a suggestion while preserving typed notes. Confirmed the full phone number fits at 320 pixels after stacking contact fields.
+- Opened Tours, Vehicles and Events from the local homepage in Chrome at 1440 × 900. Checked their scenic headers and preview cards at 390 pixels and verified all three panels fit at 320 pixels with reduced motion enabled.
+- Checked that the quantity buttons update the summary, a three-day tour starting on 12 May shows 12–14 May, and a group exceeding the selected vehicle’s capacity sees the extra seats needed.
+- Journey verification passed with the screenshot matrix disabled, including intercepted submissions, validation retry, Escape, and restoration of focus and scroll position.
+
 ## Home journey loop
 
 - The browser check verifies that the fade fully covers the Events-to-Opening swap and clears with the same canvas mounted.
