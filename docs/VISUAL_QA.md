@@ -108,3 +108,17 @@
 - Checked Home, Fleet, Services, Contact, and direct access to Admin sign-in in local Chrome at 1440 × 900, 390 × 844, and 360 × 800. The cream pill navbar contains Home, Fleet, Services, and Contact. The Contact link opens the full contact page across the site.
 - Checked Fleet’s preselected vehicle enquiry, the Services enquiry panel, and a successful Contact submission using an intercepted API response. Checked the Call, WhatsApp, Email, and Get directions links on Contact. Verified that removed routes return HTTP 404, the sitemap lists Home, Fleet, Services, and Contact, and that the driver portal redirects signed-out users to Admin sign-in.
 - Ran `scripts/verify-journey.cjs` with the screenshot matrix disabled. The interaction and fallback checks passed. The script intercepted enquiry submissions.
+
+## Vehicle booking page
+
+- Checked Home’s Book Now link and Fleet’s Book Now link in local Chrome. Fleet carried the selected vehicle into the booking page. Catalogue photos loaded for the eligible vehicles, including the BharatBenz Glider.
+- Inspected the scenic header, progress indicator, form, vehicle cards, and review at 1440 × 1000 and 390 × 844. Checked the review for horizontal overflow at 320 × 568.
+- Exercised keyboard selection, step heading focus, missing fields, an invalid return date and mobile number, back navigation, and the vehicle recommendation option for a group larger than the catalogue’s vehicles.
+- Intercepted estimate and enquiry requests. Verified the indicative price breakdown, quote-on-request fallback, retry with the original idempotency key, and printable acknowledgement with the request reference. Checked the prefilled WhatsApp preview and phone link. No production enquiries, messages, or calls were sent.
+- The Journey interaction and fallback checks passed. TypeScript passed, and Vitest reported 55 tests passed and 38 database-dependent tests skipped.
+
+### Booking viewport fit
+
+- In local Chrome, checked the booking stages at 1440 × 900 and 1280 × 720, the trip and review layouts at 390 × 844, and the complete flow through review at 320 × 568. For the tested entries, the document stayed at scroll position zero, the form content fit within its panel, and the main action and support links stayed in view.
+- Browsed all catalogue pages in the vehicle picker, confirmed that a Fleet selection survived paging and back navigation, and used all three review sections on the short mobile layout.
+- Checked the price breakdown, quote-on-request result, acknowledgement, and print action with intercepted requests. TypeScript, unit tests, and the Journey interaction and fallback checks passed.

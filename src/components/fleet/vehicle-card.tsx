@@ -1,3 +1,5 @@
+import { VehiclePhoto } from "./vehicle-photo";
+import Link from "next/link";
 import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
 import { useRef, type ReactNode } from "react";
@@ -5,52 +7,6 @@ import { ArrowRight, Briefcase, ChevronLeft, ChevronRight, Star, Users } from "l
 import { waMessages } from "@/lib/whatsapp";
 import page from "./fleet-page.module.css";
 import styles from "./vehicle-card.module.css";
-
-const studioVehicles = new Set([
-  "cars",
-  "toyota-innova",
-  "force-urbania",
-  "force-urbania-16",
-  "traveller-14-seater",
-  "traveller-17-seater",
-  "traveller-20-seater",
-  "traveller-26-seater",
-  "bus-49-seater",
-  "bharatbenz-35-seater",
-  "bharatbenz-45-seater",
-  "bharatbenz-53-seater",
-]);
-
-const studioByCategory = {
-  car: "cars",
-  muv: "toyota-innova",
-  traveller: "traveller-17-seater",
-  van: "force-urbania",
-  bus: "bus-49-seater",
-};
-
-const referencePhotos: Partial<Record<string, string>> = {
-  "force-urbania": "urbania-12-reference",
-  "traveller-26-seater": "traveller-26-reference",
-  "bharatbenz-53-seater": "glider-53-reference",
-  "traveller-12-seater": "traveller-14-seater",
-  "traveller-19-seater": "traveller-20-seater",
-};
-
-function CardImage({ vehicle }: { vehicle: Vehicle }) {
-  const { image, category, slug } = vehicle;
-  const uploaded = image.src?.startsWith("/media/") ? image.src : undefined;
-  const file = referencePhotos[slug] ?? (studioVehicles.has(slug) ? slug : studioByCategory[category]);
-  const studio = `/journey/fleet/studio/${file}.webp`;
-
-  return (
-    <img key={slug} src={uploaded ?? studio} alt="" className={styles.image}
-      onError={(event) => {
-        const photo = event.currentTarget;
-        if (uploaded && photo.getAttribute("src") === uploaded) photo.src = studio;
-      }} />
-  );
-}
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -85,7 +41,7 @@ function VehicleGallery({ vehicle, browse }: Pick<VehicleCardProps, "vehicle" | 
           if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.4) browse(dx > 0 ? -1 : 1);
         }}>
         <div className={styles.shadow} aria-hidden="true" />
-        <CardImage vehicle={vehicle} />
+        <VehiclePhoto vehicle={vehicle} className={styles.image} />
       </div>
       <button type="button" aria-label="Next vehicle" onClick={() => browse(1)}><ChevronRight /></button>
     </div>
@@ -124,12 +80,18 @@ export function VehicleCard({ vehicle, browse, onContact }: VehicleCardProps) {
         </dl>
       )}
       <div className={styles.actions}>
-        <button type="button" className={`${page.btn} ${styles.book}`} onClick={() => {
-          onContact();
-          openEnquiry({ kind: "VEHICLE", vehicleSlug: available ? slug : undefined });
-        }}>
-          {available ? "Book Now" : "Ask about options"} <span><ArrowRight aria-hidden="true" /></span>
-        </button>
+        {available ? (
+          <Link className={`${page.btn} ${styles.book}`} href={`/booking?vehicle=${encodeURIComponent(slug)}`}>
+            Book Now <span><ArrowRight aria-hidden="true" /></span>
+          </Link>
+        ) : (
+          <button type="button" className={`${page.btn} ${styles.book}`} onClick={() => {
+            onContact();
+            openEnquiry({ kind: "VEHICLE", vehicleSlug: available ? slug : undefined });
+          }}>
+            Ask about options <span><ArrowRight aria-hidden="true" /></span>
+          </button>
+        )}
         {available && catalog.settings.whatsappE164 && (
           <button type="button" className={styles.whatsapp} aria-label="Chat on WhatsApp" title="Chat on WhatsApp"
             onClick={() => {

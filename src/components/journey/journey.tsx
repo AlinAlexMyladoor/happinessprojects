@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
@@ -505,14 +507,14 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
               )}
               {scene.id === "opening" ? (
                 <div className="gj-actions">
-                  <button className="gj-book-btn" type="button" onClick={request}>
+                  <Link className="gj-book-btn" href="/booking">
                     <span className="gj-book-label">{scene.action}</span>
                     <span className="gj-book-arrow" aria-hidden="true">
                       <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M1 7h21M16 1l6 6-6 6" />
                       </svg>
                     </span>
-                  </button>
+                  </Link>
                 </div>
               ) : (
                 <div className="gj-actions">
