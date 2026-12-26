@@ -2,15 +2,32 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Minus, Pause, Play, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
-import { suggestVehicle } from "@/server/estimate";
 import { groups, layers, mountRoad, type Group } from "./road-scene";
 import { VehicleCard } from "./vehicle-card";
 import { fleetHeading, fleetScript } from "./fleet-fonts";
 import styles from "./fleet-page.module.css";
+
+// Ordered by the Fleet display lineup, independently of seat count or catalogue status.
+const fleetOrder = new Map([
+  ["cars", 0],
+  ["toyota-innova", 1],
+  ["force-urbania", 2],
+  ["force-urbania-16", 3],
+  ["traveller-12-seater", 4],
+  ["traveller-14-seater", 4],
+  ["traveller-17-seater", 5],
+  ["traveller-19-seater", 6],
+  ["traveller-20-seater", 6],
+  ["traveller-26-seater", 7],
+  ["bus-49-seater", 8],
+  ["bharatbenz-35-seater", 9],
+  ["bharatbenz-45-seater", 10],
+  ["bharatbenz-53-seater", 11],
+]);
 
 function position(group: Group) {
   const [x,y,w,h] = layers[group].box;
@@ -24,9 +41,9 @@ function position(group: Group) {
 
 function groupFor(vehicle: Vehicle): Group {
   const model = vehicle.slug + " " + vehicle.name;
-  if (/mercedes/i.test(model)) return "Mercedes";
+  if (/glider/i.test(model) || (vehicle.seats === 53 && /bharat\s*benz/i.test(model))) return "BharatBenz Glider";
   if (/urbania/i.test(model)) return "Urbania";
-  if (/coach|bharatbenz/i.test(model)) return "Bus";
+  if (vehicle.slug === "traveller-26-seater") return "Travellers";
   switch (vehicle.category) {
     case "muv": return "Innova";
     case "bus": return "Bus";
@@ -73,22 +90,20 @@ function Benefits() {
   );
 }
 
-function passengerCount(value: string) {
-  const n = Number(value);
-  return Number.isInteger(n) && n >= 1 && n <= 200 ? n : undefined;
-}
-
 function VehicleArt({ group }: { group: Group }) {
-  return <img className={styles.art} src={`/journey/fleet/reference/${layers[group].image}.webp`} alt="" />;
+  return <img className={styles.art} src={`/journey/fleet/${layers[group].image}`} alt="" />;
 }
 
 export function FleetPageClient() {
   const { catalog } = useSiteState();
-  const vehicles = catalog.vehicles.filter((v) => v.status !== "archived").sort((a, b) => a.seats - b.seats);
-  const categories = groups.map((group) => ({
-    group,
-    entries: vehicles.filter((vehicle) => groupFor(vehicle) === group),
-  })).filter(({ group, entries }) => entries.length > 0 || group === "Mercedes");
+  const vehicles = catalog.vehicles.filter((vehicle) => vehicle.status !== "archived")
+    .sort((a, b) => (fleetOrder.get(a.slug) ?? fleetOrder.size) - (fleetOrder.get(b.slug) ?? fleetOrder.size) || a.seats - b.seats);
+  const categories = groups.flatMap((group) => {
+    const entries = vehicles.filter((vehicle) => groupFor(vehicle) === group);
+    const featured = group === "Bus" ? entries.find((vehicle) => vehicle.slug === "bus-49-seater") : undefined;
+    const vehicle = featured ?? entries[0];
+    return vehicle ? [{ group, vehicle }] : [];
+  });
 
   const [hovered, setHovered] = useState<Group | null>(null);
   const [paused, setPaused] = useState(false);
@@ -114,17 +129,12 @@ export function FleetPageClient() {
   useEffect(() => { animation.current?.pause(paused); }, [paused, reduced]);
 
   const [slug, setSlug] = useState("");
-  const [party, setParty] = useState("");
   const strip = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
-  const passengers = passengerCount(party);
-  const invalidParty = party !== "" && !passengers;
   const current = vehicles.find((v) => v.slug === slug) ?? vehicles[0];
-  const recommended = passengers ? suggestVehicle(vehicles, passengers) : null;
-  const [featured, setFeatured] = useState<Group | null>(null);
-  const active = featured ?? (current && groupFor(current));
+  const active = current && groupFor(current);
   const activeIndex = categories.findIndex(({ group }) => group === active);
 
   useEffect(() => {
@@ -134,14 +144,11 @@ export function FleetPageClient() {
   }, [activeIndex]);
 
   function select(vehicle: Vehicle) {
-    if (invalidParty) setParty("");
-    setFeatured(null);
     setSlug(vehicle.slug);
   }
 
-  function openDetails(opener: HTMLElement, group?: Group, vehicle?: Vehicle) {
+  function openDetails(opener: HTMLElement, vehicle?: Vehicle) {
     if (vehicle) select(vehicle);
-    else if (group) setFeatured(group);
     trigger.current = opener;
     dialog.current?.showModal();
     closeButton.current?.focus({ preventScroll: true });
@@ -160,16 +167,6 @@ export function FleetPageClient() {
     }
   }, []);
 
-  function findRide(value: string) {
-    setFeatured(null);
-    setParty(value);
-    const size = passengerCount(value);
-    if (!size) return;
-    const match = suggestVehicle(vehicles, size);
-    const largest = vehicles.filter((v) => v.status === "active").at(-1);
-    setSlug(match?.slug ?? largest?.slug ?? "");
-  }
-
   function browse(step: number) {
     const index = vehicles.indexOf(current);
     select(vehicles[(index + step + vehicles.length) % vehicles.length]);
@@ -186,9 +183,7 @@ export function FleetPageClient() {
 
   function changeGroup(step: number, focus = false) {
     const index = (Math.max(0, activeIndex) + step + categories.length) % categories.length;
-    const vehicle = categories[index].entries[0];
-    if (vehicle) select(vehicle);
-    else setFeatured(categories[index].group);
+    select(categories[index].vehicle);
     if (focus) (strip.current?.children[index] as HTMLButtonElement)?.focus({ preventScroll: true });
   }
 
@@ -233,11 +228,10 @@ export function FleetPageClient() {
         <div className={styles.road} role="group" aria-label="Explore vehicles on the Kerala hill road"
           data-highlight={hovered ?? (slug ? active : undefined)}>
           <canvas className={styles.light} ref={canvas} aria-hidden="true" />
-          {categories.map(({ group, entries }) => (
+          {categories.map(({ group, vehicle }) => (
             <button key={group} type="button" data-group={group} style={position(group)}
               aria-haspopup="dialog" aria-controls="explore"
-              aria-label={entries.length ? group : `Ask about ${group} availability`}
-              {...highlight(group)} onClick={(event) => openDetails(event.currentTarget, group, entries[0])}>
+              {...highlight(group)} onClick={(event) => openDetails(event.currentTarget, vehicle)}>
               <VehicleArt group={group} />
               <span className={styles.badge}>{group}</span>
             </button>
@@ -250,11 +244,10 @@ export function FleetPageClient() {
               <ChevronLeft aria-hidden="true" />
             </button>
             <div className={styles.strip} ref={strip}>
-              {categories.map(({ group, entries }) => (
+              {categories.map(({ group, vehicle }) => (
                 <button key={group} type="button" data-group={group} aria-pressed={group === active}
                   aria-haspopup="dialog" aria-controls="explore"
-                  aria-label={entries.length ? undefined : `Ask about ${group} availability`}
-                  {...highlight(group)} onClick={(event) => openDetails(event.currentTarget, group, entries[0])}>
+                  {...highlight(group)} onClick={(event) => openDetails(event.currentTarget, vehicle)}>
                   <VehicleArt group={group} />
                   <span>{group}</span>
                 </button>
@@ -275,50 +268,12 @@ export function FleetPageClient() {
         onClick={(event) => { if (event.currentTarget === event.target) closeDetails(); }}>
         <div className={styles.dialogInner}>
           <div className={styles.dialogHeader}>
-            <h2 id="explore-title" className={styles.kicker}>Explore our vehicles</h2>
+            <h2 id="explore-title">Explore our <strong>vehicles</strong></h2>
             <button className={styles.dialogClose} ref={closeButton} type="button"
               onClick={closeDetails} aria-label="Close vehicle card"><X aria-hidden="true" /></button>
           </div>
-          {featured === "Mercedes" ? (
-            <div className={styles.requestedVehicle}>
-              <VehicleArt group="Mercedes" />
-              <h3>Mercedes</h3>
-              <p>Ask our team about availability for your trip.</p>
-              <Link href="/contact" className={styles.btn}>Contact us <span><ChevronRight aria-hidden="true" /></span></Link>
-            </div>
-          ) : current ? (
-            <VehicleCard vehicle={current} passengers={passengers} invalidParty={invalidParty}
-              browse={browse} paused={paused || reduced} recommended={recommended} onSelect={select}
-              onContact={closeDetails}
-              controls={
-                <div className={styles.dialogControls}>
-                  <div className={styles.vehiclePicker}>
-                    <label htmlFor="fleet-vehicle">Vehicle</label>
-                    <select id="fleet-vehicle" value={current.slug} onChange={(event) => {
-                      const vehicle = vehicles.find((entry) => entry.slug === event.target.value);
-                      if (vehicle) select(vehicle);
-                    }}>
-                      {vehicles.map((vehicle) => (
-                        <option key={vehicle.slug} value={vehicle.slug}>{vehicle.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className={styles.party}>
-                    <label htmlFor="fleet-passengers">Travellers</label>
-                    <div className={styles.stepper}>
-                      <button type="button" aria-label="One fewer traveller" disabled={!passengers || passengers <= 1}
-                        onClick={() => findRide(String((passengers ?? 2) - 1))}><Minus aria-hidden="true" /></button>
-                      <input id="fleet-passengers" type="number" min={1} max={200} inputMode="numeric" placeholder="e.g. 16"
-                        value={party} aria-invalid={invalidParty} aria-describedby={invalidParty ? "party-error" : undefined}
-                        onChange={(event) => findRide(event.target.value)} />
-                      <button type="button" aria-label="One more traveller" disabled={passengers === 200}
-                        onClick={() => findRide(String((passengers ?? 0) + 1))}><Plus aria-hidden="true" /></button>
-                    </div>
-                  </div>
-                  {invalidParty && <p id="party-error" role="alert">Enter a whole number between 1 and 200.</p>}
-                </div>
-              }
-            />
+          {current ? (
+            <VehicleCard vehicle={current} browse={browse} onContact={closeDetails} />
           ) : (
             <p className={styles.requestedVehicle}>Our fleet catalogue is being updated. <Link href="/contact">Contact us for availability.</Link></p>
           )}

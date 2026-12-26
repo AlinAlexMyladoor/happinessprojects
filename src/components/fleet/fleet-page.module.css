@@ -274,9 +274,9 @@
 }
 .road [data-group="Cars"] { --lx: 64.3cqw; --ly: 65.85cqh; }
 .road [data-group="Innova"] { --lx: 51.1cqw; --ly: 48cqh; }
-.road [data-group="Mercedes"] { --lx: 45.8cqw; --ly: 29.3cqh; }
+.road [data-group="Bus"] { --lx: 45.8cqw; --ly: 29.3cqh; }
 .road [data-group="Travellers"] { --lx: 91.6cqw; --ly: 37.8cqh; }
-.road [data-group="Bus"] { --lx: 86.2cqw; --ly: 21cqh; }
+.road [data-group="BharatBenz Glider"] { --lx: 89.1cqw; --ly: 20.8cqh; }
 .road [data-group="Urbania"] { --lx: 91.2cqw; --ly: 61.1cqh; }
 .road button:is(:hover, :focus-visible) .badge, .arrow:hover { color: white; background: var(--forest); }
 .road .art {
@@ -286,14 +286,13 @@
   filter: drop-shadow(0 .48em .3em #1d130fde);
   transition: transform .25s ease, filter .25s ease;
 }
-[data-group="Bus"] .art { scale: -1 1; }
 .road button:is(:hover, :focus-visible) .art,
 .road[data-highlight="Cars"] [data-group="Cars"] .art,
 .road[data-highlight="Innova"] [data-group="Innova"] .art,
-.road[data-highlight="Mercedes"] [data-group="Mercedes"] .art,
+.road[data-highlight="Bus"] [data-group="Bus"] .art,
 .road[data-highlight="Urbania"] [data-group="Urbania"] .art,
 .road[data-highlight="Travellers"] [data-group="Travellers"] .art,
-.road[data-highlight="Bus"] [data-group="Bus"] .art { transform: scale(1.04); }
+.road[data-highlight="BharatBenz Glider"] [data-group="BharatBenz Glider"] .art { transform: scale(1.04); }
 
 .selector {
   position: absolute;
@@ -410,6 +409,7 @@
   filter: drop-shadow(0 4px 3px #593c2255);
 }
 .strip .art { margin-bottom: .42em; }
+.strip button[data-group="BharatBenz Glider"] > span { max-width: 85%; text-wrap: balance; }
 
 :global(html):has(.explore[open]) { overflow: hidden; }
 
@@ -418,96 +418,57 @@
   inset: 0;
   margin: auto;
   padding: 0;
-  width: min(640px, calc(100% - 24px));
-  max-height: calc(100dvh - 24px);
+  width: min(920px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--ink);
   text-align: center;
   background: #fffaf1;
-  border: 1px solid #f7d894;
-  border-radius: clamp(20px, 4vw, 32px);
-  box-shadow: 0 24px 85px #1a281b70, inset 0 0 0 4px #ffffff70;
+  border: 1px solid #d8bd83;
+  border-radius: clamp(22px, 4vw, 38px);
+  box-shadow: 0 22px 64px #10191164;
 }
-.explore::backdrop { background: #10291d85; backdrop-filter: blur(5px); }
+.explore::backdrop { background: #15231c85; backdrop-filter: blur(5px); }
 .dialogInner {
-  background: radial-gradient(ellipse at top, #f8e0af, #fffaf1 58%);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#fffdf7, #fcf6ea);
 }
 .dialogHeader {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 56px;
-  padding: .5rem 54px;
+  padding: clamp(.8rem, 1.5vw, 1.3rem) 58px .7rem;
 }
-.dialogHeader .kicker {
-  font-size: .75rem;
-  width: auto;
-  margin: 0;
+.dialogHeader h2 {
+  font: 800 clamp(.75rem, 1.65vw, 1.35rem)/1.03 var(--gj-sans);
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: #09341f;
 }
-.dialogHeader .kicker::before, .dialogHeader .kicker::after { flex: 0 1 2.5rem; }
+.dialogHeader strong {
+  display: block;
+  font-size: 1.9em;
+  letter-spacing: .035em;
+}
 .dialogClose {
   position: absolute;
-  right: .75rem;
-  top: .55rem;
+  right: clamp(.55rem, 1.5vw, 1.2rem);
+  top: clamp(.55rem, 1.5vw, 1.2rem);
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: clamp(39px, 5vw, 60px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid #d9b572;
-  background: #fff8e8;
+  border: 1px solid #d9bf85;
+  background: #fffdf7;
   color: var(--forest);
 }
 .dialogClose:is(:hover, :focus-visible) { background: var(--forest); color: var(--paper); }
-.dialogClose svg { width: 18px; height: 18px; }
+.dialogClose svg { width: 54%; height: 54%; stroke-width: 2; }
 .requestedVehicle { padding: 1.2rem 1rem 2.2rem; }
-.requestedVehicle .art { margin: auto; max-width: 340px; }
-.requestedVehicle h3 { font: 400 clamp(30px, 6vw, 44px)/1.1 var(--serif); margin: .35rem 0; }
-.requestedVehicle .btn { margin-top: 1.25rem; }
-.dialogControls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: .7rem;
-  margin: 1.35rem 0 0;
-  text-align: left;
-}
-.vehiclePicker, .party { display: grid; gap: .25rem; min-width: 0; font-size: .87rem; font-weight: 650; }
-.vehiclePicker select {
-  width: 100%;
-  min-height: 44px;
-  border: 1px solid #d6b987;
-  border-radius: 16px;
-  padding: .4rem .65rem;
-  color: var(--forest);
-  background: var(--paper);
-}
-.stepper {
-  display: flex;
-  align-items: center;
-  padding: 4px;
-  border: 1px solid #d6b987;
-  border-radius: 50px;
-  background: var(--paper);
-  box-shadow: 0 4px 15px #70481512;
-}
-.stepper button {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  color: var(--forest);
-  background: #f5e9d2;
-}
-.stepper button:hover:not(:disabled) { background: var(--forest); color: var(--paper); }
-.stepper button:disabled { opacity: .45; }
-.stepper svg { width: 16px; }
-.party input { width: 4.1em; background: transparent; text-align: center; appearance: textfield; }
-.party input::-webkit-inner-spin-button, .party input::-webkit-outer-spin-button { appearance: none; }
-.party input::placeholder { color: #716752; font-weight: 500; }
-.explore [role="alert"] { grid-column: 1 / -1; color: #922816; }
 .page :is(a, button, input, select):focus-visible { outline: 3px solid #bf8213; outline-offset: 3px; }
 .strip button:focus-visible { outline-offset: -4px; border-radius: 45px; }
 @media (prefers-reduced-motion: reduce) {
@@ -563,22 +524,22 @@
     background: var(--road) center / cover no-repeat;
     mask-image: linear-gradient(transparent,#000 9% 77%,transparent 84%);
   }
-  .badge, .road [data-group="Mercedes"] .badge {
+  .badge, .road [data-group="Bus"] .badge {
     font-size: clamp(10.5px, 2.7vw, 16px);
     padding: .42em .68em;
   }
-  .road [data-group="Mercedes"] { --lx: 41cqw; --ly: 24cqh; }
+  .road [data-group="Bus"] { --lx: 41cqw; --ly: 24cqh; }
   .road [data-group="Cars"] .badge { width: auto; white-space: nowrap; }
   .road [data-group="Cars"] { --lx: 65cqw; --ly: 73.3cqh; }
   .road [data-group="Innova"] { --lx: 49cqw; }
   .road [data-group="Travellers"] { --lx: 92cqw; --ly: 34cqh; }
   .road [data-group="Urbania"] { --lx: 93cqw; }
-  .road [data-group="Bus"] { --ly: 17cqh; --lx: 87cqw; }
+  .road [data-group="BharatBenz Glider"] { --ly: 17cqh; --lx: 86cqw; }
   .selector {
     position: relative;
     inset: auto;
-    margin: 0 auto;
-    width: 86%;
+    margin: 0 auto 0 max(24px, calc(7% - 18px));
+    width: min(86%, calc(100% - 96px));
     height: clamp(96px,22vw,120px);
     font-size: 14px;
     padding: 0 11px;
@@ -595,7 +556,6 @@
   .strip button > span:last-child { font-size: .95em; max-width: 92%; }
   .strip .art { max-width: 137px; }
   .arrow { width: 39px; }
-  .party input { font-size: 16px; }
 }
 
 @media (max-width: 570px) {
@@ -605,7 +565,7 @@
 }
 @media (max-width: 360px) {
   .strip button { flex-basis: 50%; }
-  .badge, .road [data-group="Mercedes"] .badge { font-size: 10px; padding-inline: .5em; }
+  .badge, .road [data-group="Bus"] .badge { font-size: 10px; padding-inline: .5em; }
 }
 
 .page[data-paused="true"] *, .page[data-paused="true"] *::before,
