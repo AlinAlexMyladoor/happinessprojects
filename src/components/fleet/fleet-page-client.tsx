@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Minus, Pause, Play, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from "lucide-react";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
@@ -24,15 +25,15 @@ function position(group: Group) {
 
 function groupFor(vehicle: Vehicle): Group {
   const model = vehicle.slug + " " + vehicle.name;
-  if (/benz/i.test(model)) return "BharatBenz";
+  if (/mercedes/i.test(model)) return "Mercedes";
   if (/urbania/i.test(model)) return "Urbania";
-  if (/coach/i.test(model)) return "Bus";
+  if (/coach|bharatbenz/i.test(model)) return "Bus";
   switch (vehicle.category) {
     case "muv": return "Innova";
     case "bus": return "Bus";
     case "traveller": return "Travellers";
     case "van": return "Urbania";
-    default: return "Compact Sedan";
+    default: return "Cars";
   }
 }
 
@@ -79,18 +80,17 @@ function passengerCount(value: string) {
 }
 
 function VehicleArt({ group }: { group: Group }) {
-  return <span className={styles.art} data-group={group} aria-hidden="true" />;
+  return <img className={styles.art} src={`/journey/fleet/reference/${layers[group].image}.webp`} alt="" />;
 }
 
 export function FleetPageClient() {
   const { catalog } = useSiteState();
   const vehicles = catalog.vehicles.filter((v) => v.status !== "archived").sort((a, b) => a.seats - b.seats);
-  const categories = groups.flatMap((group) => {
-    const entries = vehicles.filter((v) => groupFor(v) === group);
-    if (!entries.length) return [];
-    const subtitle = group === "BharatBenz" ? "(" + entries.map((v) => v.seats).join(" / ") + ")" : "";
-    return [{ group, entries, subtitle }];
-  });
+  const router = useRouter();
+  const categories = groups.map((group) => ({
+    group,
+    entries: vehicles.filter((vehicle) => groupFor(vehicle) === group),
+  })).filter(({ group, entries }) => entries.length > 0 || group === "Mercedes");
 
   const [hovered, setHovered] = useState<Group | null>(null);
   const [paused, setPaused] = useState(false);
@@ -120,9 +120,10 @@ export function FleetPageClient() {
   const strip = useRef<HTMLDivElement>(null);
   const passengers = passengerCount(party);
   const invalidParty = party !== "" && !passengers;
-  const current = vehicles.find((v) => v.slug === slug) ?? categories[0]?.entries[0];
+  const current = vehicles.find((v) => v.slug === slug) ?? vehicles[0];
   const recommended = passengers ? suggestVehicle(vehicles, passengers) : null;
-  const active = current && groupFor(current);
+  const [featured, setFeatured] = useState<Group | null>(null);
+  const active = featured ?? (current && groupFor(current));
   const activeIndex = categories.findIndex(({ group }) => group === active);
 
   useEffect(() => {
@@ -133,6 +134,7 @@ export function FleetPageClient() {
 
   function select(vehicle: Vehicle) {
     if (invalidParty) setParty("");
+    setFeatured(null);
     setSlug(vehicle.slug);
   }
 
@@ -144,6 +146,7 @@ export function FleetPageClient() {
   }
 
   function findRide(value: string) {
+    setFeatured(null);
     setParty(value);
     const size = passengerCount(value);
     if (!size) return;
@@ -167,8 +170,10 @@ export function FleetPageClient() {
   }
 
   function changeGroup(step: number, focus = false) {
-    const index = (activeIndex + step + categories.length) % categories.length;
-    select(categories[index].entries[0]);
+    const index = (Math.max(0, activeIndex) + step + categories.length) % categories.length;
+    const vehicle = categories[index].entries[0];
+    if (vehicle) select(vehicle);
+    else setFeatured(categories[index].group);
     if (focus) (strip.current?.children[index] as HTMLButtonElement)?.focus({ preventScroll: true });
   }
 
@@ -195,7 +200,7 @@ export function FleetPageClient() {
           <Benefits />
           <div className={styles.heroActions}>
             <a className={styles.btn} href="#explore">
-              Explore Our Vehicles <span><ArrowRight aria-hidden="true" /></span>
+              Explore Our Vehicles <span><ChevronRight aria-hidden="true" /></span>
             </a>
             <button className={styles.motion} type="button" onClick={() => setPaused(!paused)}
               aria-label={paused ? "Resume fleet animation" : "Pause fleet animation"}
@@ -208,10 +213,12 @@ export function FleetPageClient() {
         <div className={styles.road} role="group" aria-label="Explore vehicles on the Kerala hill road"
           data-highlight={hovered ?? (slug ? active : undefined)}>
           <canvas className={styles.light} ref={canvas} aria-hidden="true" />
-          {categories.map(({ group, entries, subtitle }) => (
-            <a key={group} href="#explore" data-group={group} style={position(group)}
-              {...highlight(group)} onClick={() => select(entries[0])}>
-              <span className={styles.badge}>{group}{subtitle && <small>{subtitle}</small>}</span>
+          {categories.map(({ group, entries }) => (
+            <a key={group} href={entries.length ? "#explore" : "/contact"} data-group={group} style={position(group)}
+              aria-label={entries.length ? group : `Ask about ${group} availability`}
+              {...highlight(group)} onClick={() => entries[0] && select(entries[0])}>
+              <VehicleArt group={group} />
+              <span className={styles.badge}>{group}</span>
             </a>
           ))}
         </div>
@@ -219,31 +226,34 @@ export function FleetPageClient() {
         {categories.length > 0 && (
           <div className={styles.selector} role="group" aria-label="Vehicle categories" onKeyDown={onKey}>
             <button className={styles.arrow} aria-label="Previous category" onClick={() => changeGroup(-1)}>
-              <ArrowLeft aria-hidden="true" />
+              <ChevronLeft aria-hidden="true" />
             </button>
             <div className={styles.strip} ref={strip}>
-              {categories.map(({ group, entries, subtitle }) => (
-                <button key={group} aria-pressed={group === active} aria-controls="explore" {...highlight(group)}
+              {categories.map(({ group, entries }) => (
+                <button key={group} data-group={group} aria-pressed={group === active} aria-controls={entries.length ? "explore" : undefined}
+                  aria-label={entries.length ? undefined : `Ask about ${group} availability`} {...highlight(group)}
                   onClick={() => {
+                    if (!entries[0]) {
+                      router.push("/contact");
+                      return;
+                    }
                     select(entries[0]);
                     document.getElementById("explore")?.scrollIntoView();
                   }}
                 >
                   <VehicleArt group={group} />
-                  <span>{group}{subtitle && <small>{subtitle}</small>}</span>
+                  <span>{group}</span>
                 </button>
               ))}
             </div>
             <button className={styles.arrow} aria-label="Next category" onClick={() => changeGroup(1)}>
-              <ArrowRight aria-hidden="true" />
+              <ChevronRight aria-hidden="true" />
             </button>
           </div>
         )}
-        <a className={styles.tagline} href="#explore" aria-live="polite">
-          {slug && current ? `${current.name} · ${current.seats} seats` : "The right ride for every journey"}
-        </a>
-        <QuickContact />
       </section>
+
+      <QuickContact />
 
       <section className={styles.explore} id="explore" aria-labelledby="explore-title">
         <h2 id="explore-title">Find your ride</h2>

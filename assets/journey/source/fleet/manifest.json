@@ -61,5 +61,22 @@
     "prompts": [
       "Repair and sharpen the attached white 49 seat Grand Coach product image for a vehicle catalogue. Produce a clean, high-resolution photorealistic cutout of this exact coach from this same front three-quarter camera angle, with the front pointing LEFT, the long side receding to the right. Keep its plain white body, black tinted panoramic windows and windshield, front mirror arms, front grille, three axles including tandem rear wheels and same proportions. Complete any cropped edges and show all tyres with realistic contact on the same ground plane in perspective. Neutral photographic daylight. The entire bus must be visible, filling the width of the landscape frame with a narrow transparent margin on all sides. Genuine transparent background without floor, shadow or reflections. No other objects, new branding, graphics, or text."
     ]
+  },
+  {
+    "source": "reference-vehicles.png",
+    "public": "/journey/fleet/reference/",
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "prompts": [
+      "Create a transparent 2 × 2 sprite sheet based on the latest Fleet mockup. Show a deep blue Mercedes sedan, a black Innova Crysta, a white Tempo Traveller with a subtle purple side graphic, and a graphite Urbania. Each vehicle faces left in three-quarter view with all wheels and mirrors visible. Use warm neutral daylight and isolate each vehicle without a floor, text, or a backdrop."
+    ]
+  },
+  {
+    "source": "vehicles.png",
+    "public": [
+      "/journey/fleet/reference/cars.webp",
+      "/journey/fleet/reference/bus.webp"
+    ],
+    "representative": true
   }
 ]

@@ -19,7 +19,7 @@
 }
 .road {
   container-type: size;
-  --road: url("/journey/fleet/road.webp");
+  --road: url("/journey/fleet/empty-road.webp");
   position: absolute;
   inset: 0;
   background:
@@ -27,7 +27,6 @@
     var(--road) center / 100% 100% no-repeat;
   z-index: -1;
 }
-.road[data-ready] { --road: url("/journey/fleet/empty-road.webp"); }
 .light {
   position: absolute;
   right: 0;
@@ -38,31 +37,6 @@
 }
 .road:not([data-ready]) .light { visibility: hidden; }
 .hero:not(:has(.road[data-ready])) .motion { visibility: hidden; }
-.hero :global(.gj-header) { padding: 1.76vw 0 0; grid-template-columns: 1fr auto 1fr; }
-.hero :global(.gj-brand) { position: absolute; top: 1.48vw; left: 3.5%; }
-.hero :global(.gj-brand) img { width: 14.45vw !important; height: 7.35vw; }
-.hero :global(.gj-top-nav) {
-  grid-area: 1 / 2;
-  height: max(44px, 3.58vw);
-  padding: 0 .65vw;
-  background: #fffaf0eb;
-  box-shadow: 0 5px 16px #60441f2b;
-}
-.hero :global(.gj-top-nav) a {
-  justify-content: center;
-  min-height: 36px;
-  height: 2.8vw;
-  font: 400 max(16px, 1.34vw)/1 var(--serif);
-  padding: 0 1.42vw;
-  color: var(--ink);
-}
-.hero :global(.gj-top-nav) a[aria-current] {
-  background: linear-gradient(#124329,#0a351f);
-  color: #fffaf0;
-  padding-inline: 1.75vw;
-  box-shadow: 0 0 0 1.5px #d2a344, 0 2px 8px #80552268;
-}
-.hero :global(.gj-top-nav) a:not([aria-current]):hover { color: #946221; }
 .motto {
   position: absolute;
   right: 2.5%;
@@ -85,22 +59,22 @@
   transform: rotate(3deg);
 }
 .copy { position: absolute; left: 5.52%; top: 19.6%; }
-.kicker, .tagline {
+.kicker {
   display: flex;
   align-items: center;
   gap: 1em;
   font-size: .94em;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: .18em;
+  letter-spacing: .05em;
 }
-.kicker::before, .kicker::after, .tagline::before, .tagline::after {
+.kicker::before, .kicker::after {
   content: "";
   width: 4.4em;
   height: 1.5px;
   background: linear-gradient(90deg, #c891290f, #bd8423 20%, #bd8423);
 }
-.kicker::after, .tagline::after { transform: rotate(180deg); }
+.kicker::after { transform: rotate(180deg); }
 .copy h1 {
   margin-top: .12em;
   font: 400 4.65em/.86 var(--serif);
@@ -191,8 +165,8 @@
   width: 2.05em;
   height: 2.05em;
   border-radius: 50%;
-  color: var(--ink);
-  background: linear-gradient(135deg,#e7ae50,#fff1bc);
+  color: white;
+  background: linear-gradient(135deg, #f7c95c, #cb861a);
 }
 .btn svg { width: 1.12em; height: auto; stroke-width: 1.65; }
 .btn:hover, .arrow:hover { transform: translateY(-2px); }
@@ -218,42 +192,35 @@
   background: #fffaf1f7;
   box-shadow: 0 .16em .8em #4f310b3d;
 }
-.badge::before, .badge::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  translate: -50% 0;
-  width: 1px;
-  height: 1.35em;
-  background: #ffdd82a8;
-}
-.badge::after {
-  top: calc(100% + 1.13em);
-  width: .52em;
-  height: .52em;
-  background: #e9b84e;
-  box-shadow: 0 0 5px #cc902a;
-  border-radius: 100%;
-}
-.road [data-group="Compact Sedan"] { --lx: 65.4cqw; --ly: 65.85cqh; }
-.road [data-group="Compact Sedan"] .badge { width: 6.35em; white-space: normal; }
-.road [data-group="Compact Sedan"] .badge::before, .road [data-group="Compact Sedan"] .badge::after { display: none; }
-.road [data-group="Innova"] { --lx: 51.5cqw; --ly: 47.7cqh; }
-.road [data-group="BharatBenz"] { --lx: 43.75cqw; --ly: 27.9cqh; }
-.road [data-group="Travellers"] { --lx: 90.8cqw; --ly: 37.7cqh; }
-.road [data-group="Bus"] { --lx: 85.4cqw; --ly: 19.2cqh; }
-.road [data-group="Urbania"] { --lx: 90.4cqw; --ly: 60.8cqh; }
-.road [data-group="BharatBenz"] .badge { font-size: 1.15em; }
+.road [data-group="Cars"] { --lx: 64.3cqw; --ly: 65.85cqh; }
+.road [data-group="Innova"] { --lx: 51.1cqw; --ly: 48cqh; }
+.road [data-group="Mercedes"] { --lx: 45.8cqw; --ly: 29.3cqh; }
+.road [data-group="Travellers"] { --lx: 91.6cqw; --ly: 37.8cqh; }
+.road [data-group="Bus"] { --lx: 86.2cqw; --ly: 21cqh; }
+.road [data-group="Urbania"] { --lx: 91.2cqw; --ly: 61.1cqh; }
 .road a:is(:hover, :focus-visible) .badge, .arrow:hover { color: white; background: var(--forest); }
-.hero small { display: block; font-size: .9em; margin-top: .12em; }
+.road .art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 .48em .3em #1d130fde);
+  transition: transform .25s ease, filter .25s ease;
+}
+[data-group="Bus"] .art { scale: -1 1; }
+.road a:is(:hover, :focus-visible) .art,
+.road[data-highlight="Cars"] [data-group="Cars"] .art,
+.road[data-highlight="Innova"] [data-group="Innova"] .art,
+.road[data-highlight="Mercedes"] [data-group="Mercedes"] .art,
+.road[data-highlight="Urbania"] [data-group="Urbania"] .art,
+.road[data-highlight="Travellers"] [data-group="Travellers"] .art,
+.road[data-highlight="Bus"] [data-group="Bus"] .art { transform: scale(1.04); }
 
 .selector {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 77.15%;
-  height: 13.4%;
+  left: 11.1%;
+  right: 11.1%;
+  top: 77.35%;
+  height: 14.1%;
   border-radius: 8em;
   background: linear-gradient(#fff8efed,#f9eddbf7);
   box-shadow: inset 0 1px 2px #fff8, 0 .7em 1.65em #79501c40;
@@ -298,7 +265,7 @@
   align-items: center;
   justify-content: center;
   font-size: 1.08em;
-  font-weight: 680;
+  font-weight: 650;
   line-height: 1.1;
   padding-top: .45em;
 }
@@ -306,18 +273,17 @@
 .strip button::after {
   content: "";
   position: absolute;
-  width: 75%;
-  top: 5%;
-  bottom: 0;
-  border-radius: 50% 50% 29% 48% / 55% 55% 38% 45%;
+  width: 88%;
+  top: 4%;
+  bottom: 4%;
+  border-radius: 2.3em;
   z-index: -1;
 }
 .strip button:hover::after { background: #f0dbaf99; }
 .strip button[aria-pressed="true"] { color: var(--paper); }
-.strip button:first-child span:last-child { max-width: 86%; font-size: .9em; }
 .strip button[aria-pressed="true"]::after {
-  background: linear-gradient(160deg,#12522c,#0b331f);
-  box-shadow: 0 0 .7em #59361041, inset 0 0 0 1px #e3b562;
+  background: linear-gradient(160deg,#174532,#092b19);
+  box-shadow: 0 0 .75em #ffc834c7, inset 0 0 0 2px #fff0ad, inset 0 0 1.1em #deb02d99;
 }
 .strip button[aria-pressed="true"] span:last-child::after {
   content: "";
@@ -330,33 +296,12 @@
 }
 .art {
   display: block;
-  width: 74%;
-  aspect-ratio: 9 / 4;
-  background: url("/journey/fleet/vehicles.webp") 0 0 / 200% 300% no-repeat;
-  filter: drop-shadow(0 4px 3px #593c2229);
+  width: 75%;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 3px #593c2255);
 }
-.art[data-group="Innova"] { background-position: 100% 0; }
-.art[data-group="BharatBenz"] { background-position: 0 50%; }
-.art[data-group="Travellers"] { background-position: 100% 50%; }
-.art[data-group="Bus"] { background-position: 0 100%; }
-.art[data-group="Urbania"] { background-position: 100% 100%; }
 .strip .art { margin-bottom: .42em; }
-.strip button[aria-pressed="true"] .art { width: 66%; }
-.tagline {
-  position: absolute;
-  top: 95.1%;
-  left: 50%;
-  translate: -50% -50%;
-  font: 400 2.4em/1 var(--fleet-script), cursive;
-  letter-spacing: .01em;
-  white-space: nowrap;
-  text-transform: none;
-  gap: .42em;
-}
-.tagline::before, .tagline::after { width: 1.85em; }
-.hero :global(.gj-float-stack) { position: absolute; right: 2.1%; bottom: 4%; gap: .82em; }
-.hero :global(.gj-float-btn) { width: max(40px,3.75em); height: max(40px,3.75em); }
-.hero :global(.gj-float-btn) svg { width: 46%; height: 46%; }
 
 .explore {
   text-align: center;
@@ -430,9 +375,6 @@
   .strip button { font-size: 1.01em; }
   .strip .art { margin-bottom: .25em; width: 68%; }
   .strip button[aria-pressed="true"] .art { width: 60%; }
-  .tagline { font-size: 2.22em; }
-  .hero :global(.gj-float-stack) { gap: .65em; bottom: 3%; }
-  .hero :global(.gj-float-btn) { width: max(38px, 3.3em); height: max(38px, 3.3em); }
 }
 @media (min-width: 961px) and (max-width: 1199px) {
   .features li { font-size: 1.04em; }
@@ -452,23 +394,7 @@
     padding: 0 0 1.6em;
     background: linear-gradient(145deg,#ffefda,#f9ebde 30%,#ffeeda);
   }
-  .hero :global(.gj-header) {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 1.1em 5% 0;
-    gap: 1em;
-  }
-  .hero :global(.gj-brand) { position: static; align-self: flex-start; margin-left: -.65em; }
-  .hero :global(.gj-brand) img { width: 10.1em !important; height: auto; }
-  .hero :global(.gj-top-nav) { padding: 4px; height: auto; width: min(100%, 430px); }
-  .hero :global(.gj-top-nav) a,
-  .hero :global(.gj-top-nav) a[aria-current] {
-    padding: 0;
-    height: 38px;
-    flex: 1;
-    font-size: clamp(15px,4.4vw,19px);
-  }
+  .hero :global(.gj-header) { position: relative; }
   .motto { top: 1.02em; right: 6%; transform: rotate(-8deg); font-size: 1.82em; }
   .copy { position: relative; inset: auto; text-align: center; margin: 1.9em auto 0; }
   .kicker { font-size: 1em; justify-content: center; }
@@ -490,13 +416,13 @@
     background: var(--road) center / cover no-repeat;
     mask-image: linear-gradient(transparent,#000 9% 77%,transparent 84%);
   }
-  .badge, .road [data-group="BharatBenz"] .badge {
+  .badge, .road [data-group="Mercedes"] .badge {
     font-size: clamp(10.5px, 2.7vw, 16px);
     padding: .42em .68em;
   }
-  .road [data-group="BharatBenz"] { --lx: 41cqw; --ly: 24cqh; }
-  .road [data-group="Compact Sedan"] .badge { width: auto; white-space: nowrap; }
-  .road [data-group="Compact Sedan"] { --lx: 65cqw; --ly: 73.3cqh; }
+  .road [data-group="Mercedes"] { --lx: 41cqw; --ly: 24cqh; }
+  .road [data-group="Cars"] .badge { width: auto; white-space: nowrap; }
+  .road [data-group="Cars"] { --lx: 65cqw; --ly: 73.3cqh; }
   .road [data-group="Innova"] { --lx: 49cqw; }
   .road [data-group="Travellers"] { --lx: 92cqw; --ly: 34cqh; }
   .road [data-group="Urbania"] { --lx: 93cqw; }
@@ -517,10 +443,6 @@
   .strip button > span:last-child { font-size: .95em; max-width: 92%; }
   .strip .art { max-width: 137px; }
   .arrow { width: 39px; }
-  .tagline { position: static; translate: none; justify-content: center; margin: .85em auto; font-size: 2em; }
-  .tagline::before, .tagline::after { width: 1.15em; }
-  .hero :global(.gj-float-stack) { position: static; flex-direction: row; justify-content: center; gap: 1.15em; }
-  .hero :global(.gj-float-btn) { width: 44px; height: 44px; }
   .explore { scroll-margin-top: 0; padding-inline: 4%; }
   .catalogue { grid-template-columns: 1fr; gap: 24px; max-width: 620px; }
   .options { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; }
@@ -532,7 +454,6 @@
 @media (max-width: 570px) {
   .strip button { flex-basis: 33.3333%; font-size: clamp(12px,3.5vw,15px); }
   .strip button::after { width: 98%; }
-  .strip button:has(small) > span:last-child { font-size: .9em; }
   .arrow { width: 36px; }
   .features { width: 92%; }
 }
@@ -540,7 +461,7 @@
   .strip button { flex-basis: 50%; }
   .options button { font-size: 13px; }
   .party { flex-direction: column; }
-  .badge, .road [data-group="BharatBenz"] .badge { font-size: 10px; padding-inline: .5em; }
+  .badge, .road [data-group="Mercedes"] .badge { font-size: 10px; padding-inline: .5em; }
 }
 
 .page[data-paused="true"] *, .page[data-paused="true"] *::before,

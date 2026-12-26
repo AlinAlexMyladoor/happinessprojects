@@ -1,5 +1,16 @@
 ## Home journey loop
 
+## Shared navbar and contact shortcuts
+
+- Chrome at 1440, 390, and 360 pixels verified matching navbar and shortcut dimensions on Home, Fleet, Services, and Contact. Each route highlighted its own tab.
+- Opened WhatsApp preview and Travel Concierge and checked the telephone link on all four routes. Ran the local journey regression with the 1440 × 900 matrix and intercepted enquiries.
+
+## Fleet reference update
+
+- Compared the Fleet hero in local Chrome at 1536 × 1024 and 390 × 844. Checked the six vehicle images, keyboard selection, the mobile layout for horizontal overflow, and the directions link.
+- Verified that the Mercedes tile opens Contact when the catalogue has no Mercedes listing. The road illustration and vehicle images are representative.
+- Ran the local journey verification script with the 1440 × 900 matrix and intercepted enquiries.
+
 - The browser check verifies that the fade fully covers the Events-to-Opening swap and clears with the same canvas mounted.
 
 ## Kerala Fleet and vehicle selector (2026-12-24)

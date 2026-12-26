@@ -435,9 +435,9 @@ export function ServicesGallery() {
             <span className="sr-only" role="status">{service.title}, {selected + 1} of {services.length}</span>
           </section>
         </div>
-        <QuickContact />
         </div>
       </div>
+      <QuickContact />
 
       <dialog
         className={styles.dialog}
