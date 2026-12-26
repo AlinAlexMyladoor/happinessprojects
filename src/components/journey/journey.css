@@ -6,6 +6,10 @@
   font-family: var(--gj-sans);
 }
 
+.gj .gj-top-nav :is(button, a):not([aria-current]):is(:hover, :focus-visible) {
+  color: #946221;
+}
+
 .gj-stage {
   --gj-light: 1;
   --gj-progress: 0;
@@ -2120,13 +2124,6 @@
   pointer-events: none;
   opacity: var(--gj-veil, 0);
   background: radial-gradient(circle at 50% 48%, #fffdf8 0%, #faf0db 58%, #f3e4c8 100%);
-}
-.gj-stage[data-loop-fade="true"] .gj-loop-veil {
-  animation: gj-loop-clear 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes gj-loop-clear {
-  from { opacity: 1; }
-  to { opacity: 0; }
 }
 .gj-stage[data-copy-visible="false"] .gj-copy {
   visibility: hidden;
