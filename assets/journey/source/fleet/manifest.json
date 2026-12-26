@@ -78,5 +78,108 @@
       "/journey/fleet/reference/bus.webp"
     ],
     "representative": true
+  },
+  {
+    "source": "card-icons.png",
+    "public": [
+      "/journey/fleet/studio/ac.webp",
+      "/journey/fleet/studio/whatsapp.webp"
+    ],
+    "representative": false,
+    "tool": "Built-in imagegen",
+    "reference": "User-provided A/C and WhatsApp artwork",
+    "prompts": [
+      "Precise image edit for production UI icons. The two most recent attached images are the edit targets: circular black-and-white A/C medallion and bright-green WhatsApp speech-bubble handset. Preserve their exact lettering, recognizable outline and proportions, colors, orientation and visual weight. Remove only the gray outer backdrop around the white A/C disk and the entire checkerboard around and inside the WhatsApp outline. Both backgrounds must be genuine transparent alpha, outside the white A/C disk and everywhere that was checkerboard. Place the resulting two cleaned icons in a single wide 2:1 transparent canvas, centered in their own equal square cells with 12 percent clear margin. A/C badge left, WhatsApp logo right. No redraw, extra objects, text, backdrop or shadows."
+    ]
+  },
+  {
+    "source": "card-touring.png",
+    "public": [
+      "/journey/fleet/studio/cars.webp",
+      "/journey/fleet/studio/toyota-innova.webp",
+      "/journey/fleet/studio/force-urbania.webp",
+      "/journey/fleet/studio/traveller-14-seater.webp"
+    ],
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "reference": "docs/qa/fleet/card-vehicles.jpg",
+    "prompts": [
+      "Photorealistic luxury fleet website product photography, transparent cutout sprite sheet. The supplied contact sheet is a reference for the actual existing vehicles and their colors. Make a 1536×1024 landscape PNG with four crisp standalone photographs in four equal cells, two columns and two rows, each complete vehicle within its cell with generous margins and no overlap. In order, top left blue metallic Maruti Suzuki Dzire compact sedan (reference row 1 left), top right black Toyota Innova Crysta (row 1 middle), bottom left graphite Force Urbania passenger van (row 1 right), bottom right white short Force Traveller 14 with subdued purple/orange side graphics (row 2 left). Preserve each vehicle’s distinct body, grille, windows, and proportions. All facing left in a consistent front three-quarter camera angle and soft neutral studio daylight. Realistic tires, clear natural reflections, well-resolved headlamps, sharp alpha edges. No floor, no platform, no scene, no shadows outside silhouettes, no text or captions, no sticker decoration, and genuinely transparent space."
+    ]
+  },
+  {
+    "source": "card-shuttles.png",
+    "public": [
+      "/journey/fleet/studio/traveller-17-seater.webp",
+      "/journey/fleet/studio/traveller-20-seater.webp",
+      "/journey/fleet/studio/traveller-26-seater.webp",
+      "/journey/fleet/studio/bus-49-seater.webp"
+    ],
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "reference": "docs/qa/fleet/card-vehicles.jpg",
+    "prompts": [
+      "Photorealistic commercial fleet product photography, 1536×1024 transparent cutout sheet, two columns and two rows. Use the supplied contact sheet specifically to preserve the following four distinct models. Top left white medium Force Traveller 17 (reference row 2 middle), top right white extended Force Traveller 20 (row 2 right), bottom left long white Mini Coach 26 with its roof A/C unit and subtle purple line graphics (row 3 left), bottom right long modern full-size white Grand Coach 49 with a black wraparound window band and three axles (row 4 left). Camera at grille height and vehicles facing left in a consistent front three-quarter view. Respect model length, proportion, windows, and reference silhouettes. Make sharp realistic vehicle photos with subtle studio reflections, precise edges, realistic rubber and complete tires and mirrors. Center one in each equal quadrant with generous transparent margin. No base, floor, road, scenery, outside shadows, extraneous text or graphics, no CGI styling."
+    ]
+  },
+  {
+    "source": "card-coaches.png",
+    "public": [
+      "/journey/fleet/studio/bharatbenz-35-seater.webp",
+      "/journey/fleet/studio/bharatbenz-45-seater.webp",
+      "/journey/fleet/studio/bharatbenz-53-seater.webp"
+    ],
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "reference": "docs/qa/fleet/card-vehicles.jpg",
+    "prompts": [
+      "Photorealistic product photography cutout sheet of three premium white BharatBenz touring coaches. Attached contact sheet is the model reference, use row 3 middle, row 3 right and row 4 middle in that order. Portrait sheet with exactly one coach per equal horizontal third, centered with generous side and vertical margins. Top coach is shorter 35 seat white touring coach, middle is longer 45 seat coach with subtle forest green lower sill, bottom is the longest 53 seat coach with the large panoramic window band and understated silver details. Each vehicle must be visually distinct but recognizably in the same BharatBenz family. Face LEFT in a consistent natural front three-quarter angle, camera near headlight height. Diffuse neutral studio daylight, crisp black glazing, mirrors and tires entirely visible, full buses within each third, natural reflections. Genuinely transparent background, no floor or cast shadow outside silhouette, no labels or text over the image."
+    ]
+  },
+  {
+    "source": "card-lineup.png",
+    "public": [
+      "/journey/fleet/studio/urbania-12-reference.webp",
+      "/journey/fleet/studio/force-urbania-16.webp",
+      "/journey/fleet/studio/glider-53-reference.webp"
+    ],
+    "representative": true,
+    "tool": "Built-in imagegen",
+    "reference": "User-provided Urbania and BharatBenz Glider photos",
+    "prompts": [
+      "Precise background removal from three user-provided vehicle photography references. Produce a 1536×1024 transparent sprite sheet with two columns by two rows. Top left: supplied silver-gray Force Urbania pictured in front of a blue glass building, facing left. Top right: supplied dark gray Force Urbania on a white background facing left, keep its longer window layout and darker body. Bottom left: supplied white BharatBenz GLIDER coach with yellow side stripe and black window band, facing RIGHT, perfectly preserve the GLIDER badge and actual bus geometry. Bottom right quadrant empty and transparent. Preserve the vehicles' source design, color, exact angle, wheels, headlights, trim, realistic photographic lighting, body details and aspect ratio. Remove only backgrounds and ground shadows, keeping each full vehicle including mirrors and tyres isolated on true alpha. Center each inside its own equal quadrant with generous clear margins, no overlap, no new markings, no text, no floor, no logos other than those on actual vehicles. Transparent outside all vehicle silhouettes. Do not 3D render."
+    ]
+  },
+  {
+    "source": "card-lineup-icons.png",
+    "public": [
+      "/journey/fleet/studio/ac-green.webp",
+      "/journey/fleet/studio/whatsapp-filled.webp"
+    ],
+    "representative": false,
+    "tool": "Built-in imagegen",
+    "reference": "User-provided green A/C badge and filled WhatsApp logo",
+    "prompts": [
+      "Precise raster asset cleanup. Use the supplied latest green circular A/C logo (green A and C separated by an elongated diagonal slash on cream, within a thin dark green circle) and latest solid green WhatsApp speech bubble with white handset and white outline as the two edit targets. Output just those TWO logos side by side on a wide 2:1 transparent sheet, A/C LEFT and WhatsApp RIGHT, each centered within its half with equal clear margin. Preserve the supplied logo shape, letter layout and colors. Remove the pale cream field behind and inside the A/C circle to transparent while preserving the dark green strokes, and remove the background outside the white outline of the WhatsApp bubble and omit the heavy gray exterior shadow. Keep the white handset and white crisp border fully opaque. No additional text, badge, border, gradients beyond those in the input logo, or any vehicles. Real alpha outside both marks."
+    ]
+  },
+  {
+    "source": "mini-coach-26.png",
+    "public": "/journey/fleet/studio/traveller-26-reference.webp",
+    "representative": true,
+    "reference": "Existing restored cutout of the matching right-facing white Force Traveller with blue-purple side graphics"
+  },
+  {
+    "source": "card-attachment-icons.png",
+    "public": [
+      "/journey/fleet/studio/whatsapp-white-rim.webp",
+      "/journey/fleet/studio/ac-cream-badge.webp"
+    ],
+    "representative": false,
+    "tool": "Built-in imagegen",
+    "reference": "Latest user-supplied WhatsApp and cream A/C logos",
+    "prompts": [
+      "Precision asset preparation for two attached images. Reproduce the artwork from the attachments as faithfully as possible, using them as the edit targets. Put the first attachment, the WhatsApp logo, in the LEFT square, and the second attachment, the A/C logo, in the RIGHT square, on a 2:1 transparent sprite sheet. Preserve the WhatsApp original light-to-dark green vertical gradient, exact white handset and curved speech-bubble shape, broad white outline, and soft grey external shadow. Keep the shadow on transparent background. Do not add an extra circular container. Preserve A/C original dark forest-green circular outline, raised A, lowered C, and long rounded diagonal green slash, including the warm cream fill INSIDE the circle. Remove only the square ivory field OUTSIDE that circle. No changes to weights, colors, shapes, spacing or arrangement within either logo. No other elements. Center each logo with equal safe margin in its own square. Use real alpha outside each logo."
+    ]
   }
 ]

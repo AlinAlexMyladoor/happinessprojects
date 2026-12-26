@@ -1,5 +1,31 @@
 ## Home journey loop
 
+## Fleet card copy
+
+- Checked 12 distinct local catalogue descriptions and their trip suggestions at 1440 pixels. At 390 and 360 pixels, checked the first four vehicles for readable spec text, wrapping, and horizontal overflow.
+- Confirmed that the cards ask customers to confirm air conditioning and share their bag count when those specs are missing. Published catalogue descriptions remain editable in the existing catalogue.
+
+## Fleet road and selector buses
+
+- Verified the selector order and next-arrow wraparound at 1440, 390, and 360 pixels. On mobile, the selector leaves room for the floating contact buttons beside its next arrow.
+- Checked at 1440, 390, and 360 pixels that Bus replaces Mercedes and BharatBenz Glider occupies the previous Bus slot on the road and in the selector. Both use their matching vehicle artwork and open Bus 49 or BharatBenz Glider 53 without moving the page.
+
+## Fleet vehicle order and reference artwork
+
+- On the local seed catalogue, Chrome verified all 12 cards in the requested order at 1440 pixels and the opening four cards at 390 and 360 pixels. Checked the Urbania 12 and 16, Traveller 26, and BharatBenz Glider image sources.
+- Checked that the A/C mark and luggage icon use the same dark green. The smaller white-rimmed WhatsApp logo remains aligned beside Book Now and keeps a tap target of at least 44 pixels. The WhatsApp preview retained the selected vehicle. No message or enquiry was sent.
+- The local catalogue keeps the existing booking identifiers for Traveller 12 and 19. Shared production catalogue records were not edited.
+
+## Fleet studio photos and specification tiles
+
+- Checked all 11 catalogue photos in the desktop carousel at 1440 pixels and sampled compact cars and vans at 390 and 360 pixels. The photos remain static and fully in frame. Catalogue-uploaded photos still take priority over representative artwork.
+- Checked the quieter border, icon dividers, and the adapted A/C and WhatsApp artwork on desktop and mobile. The WhatsApp preview retained the selected vehicle. No message or enquiry was sent.
+
+## Fleet vehicle card styling
+
+- Checked the thinner gold frame, smaller typography, and static vehicle cutouts against the softened mountain backdrop at 1440, 390, and 360 pixels. Verified that hovering no longer tilts the vehicle and that the WhatsApp logo beside Book Now opens the preview with the vehicle name.
+- Checked the circular A/C mark and the left-aligned specification text with icon dividers. All three specs share a row on desktop. On narrow screens, Ideal for takes the full second row. The options toggle is gone, and Book Now still opens the enquiry drawer with the selected vehicle. Checked Escape, focus restoration, scroll position, and the direct card link. No enquiry was submitted.
+
 ## Fleet vehicle cards
 
 - Chrome at 1440, 390, and 360 pixels verified that the selector and Explore Our Vehicles open a card without moving the page. Escape closes the card and restores focus to the trigger.

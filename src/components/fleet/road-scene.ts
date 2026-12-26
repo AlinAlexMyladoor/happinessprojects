@@ -1,14 +1,14 @@
 // Coordinates map to the original 1536 × 1024 road artwork.
-export const groups = ["Cars", "Innova", "Mercedes", "Urbania", "Travellers", "Bus"] as const;
+export const groups = ["Cars", "Innova", "Urbania", "Travellers", "Bus", "BharatBenz Glider"] as const;
 export type Group = (typeof groups)[number];
 
 export const layers: Record<Group, { box: [number, number, number, number]; image: string }> = {
-  Cars: { box: [728, 611, 216, 119], image: "cars" },
-  Innova: { box: [829, 432, 245, 125], image: "innova" },
-  Mercedes: { box: [735, 276, 224, 114], image: "mercedes" },
-  Urbania: { box: [1073, 548, 270, 181], image: "urbania" },
-  Travellers: { box: [1101, 350, 249, 138], image: "travellers" },
-  Bus: { box: [1027, 185, 256, 139], image: "bus" },
+  Cars: { box: [728, 611, 216, 119], image: "reference/cars.webp" },
+  Innova: { box: [829, 432, 245, 125], image: "reference/innova.webp" },
+  Bus: { box: [721, 262, 252, 128], image: "studio/bus-49-seater.webp" },
+  Urbania: { box: [1073, 548, 270, 181], image: "reference/urbania.webp" },
+  Travellers: { box: [1101, 350, 249, 138], image: "reference/travellers.webp" },
+  "BharatBenz Glider": { box: [1027, 185, 256, 139], image: "studio/glider-53-reference.webp" },
 };
 
 // Two continuous rails, from the crown of the arch through the hairpins.
