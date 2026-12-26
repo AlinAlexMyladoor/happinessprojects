@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Phone, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Car, Pause, Phone, Play, X } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import { services, servicePhones, type Service } from "./services-data";
 import styles from "./services.module.css";
 
 const initialIndex = 1;
+const photoDelay = 5000;
 const copies = [...services, ...services];
 const wrap = (index: number, size: number = services.length) => ((index % size) + size) % size;
 const relativeSlot = (index: number, position: number) => wrap(index - position + copies.length / 2, copies.length) - copies.length / 2;
@@ -171,6 +172,9 @@ export function ServicesGallery() {
   const stepRef = useRef(initialIndex);
   const dialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState<number | null>(null);
+  const [photosPaused, setPhotosPaused] = useState(false);
+  const photoCount = service.photos.length;
+  const photosPlaying = !reduced && !photosPaused && photoCount > 1;
   const swipeStart = useRef<number | null>(null);
   const explore = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; position: number; captured: boolean } | null>(null);
@@ -192,6 +196,16 @@ export function ServicesGallery() {
     window.addEventListener("resize", updateScale);
     return () => window.removeEventListener("resize", updateScale);
   }, []);
+
+  useEffect(() => {
+    if (photo === null || !photosPlaying || !dialog.current?.open) return;
+    const timer = window.setTimeout(() => {
+      if (dialog.current?.open) {
+        setPhoto((current) => current === photo ? wrap(current + 1, photoCount) : current);
+      }
+    }, photoDelay);
+    return () => window.clearTimeout(timer);
+  }, [photo, photoCount, photosPlaying]);
 
   const scrollToSlot = useCallback((slotIndex: number) => {
     const clampedSlot = wrap(slotIndex);
@@ -309,12 +323,13 @@ export function ServicesGallery() {
   function showDetails() {
     explore.current?.focus({ preventScroll: true });
     setPhoto(0);
+    setPhotosPaused(false);
     dialog.current?.showModal();
     if (dialog.current) dialog.current.scrollTop = 0;
   }
 
   function changePhoto(direction: number) {
-    setPhoto((current) => current === null ? null : wrap(current + direction, service.photos.length));
+    setPhoto((current) => current === null ? null : wrap(current + direction, photoCount));
   }
 
   function enquire(item: Service) {
@@ -444,7 +459,10 @@ export function ServicesGallery() {
         ref={dialog}
         aria-labelledby="service-detail-title"
         aria-describedby="service-detail-description"
-        onClose={() => setPhoto(null)}
+        onClose={() => {
+          swipeStart.current = null;
+          setPhoto(null);
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
@@ -492,12 +510,21 @@ export function ServicesGallery() {
                   />
                 ))}
                 <div className={styles.photoBar}>
-                  <span aria-live="polite" aria-atomic="true" key={service.kind}>
-                    <span className="sr-only">Photo {photo + 1} of {service.photos.length}. </span>
+                  <span aria-live={photosPlaying ? "off" : "polite"} aria-atomic="true" key={service.kind}>
+                    <span className="sr-only">Photo {photo + 1} of {photoCount}. </span>
                     <span className={styles.caption} key={photo}>{service.photos[photo].caption}</span>
                   </span>
-                  <button type="button" aria-label="Previous photo" onClick={() => changePhoto(-1)}><ArrowLeft size={20} /></button>
-                  <button type="button" aria-label="Next photo" onClick={() => changePhoto(1)}><ArrowRight size={20} /></button>
+                  {!reduced && photoCount > 1 && (
+                    <button
+                      type="button"
+                      aria-label={photosPlaying ? "Pause photo rotation" : "Resume photo rotation"}
+                      onClick={() => setPhotosPaused((paused) => !paused)}
+                    >
+                      {photosPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                    </button>
+                  )}
+                  <button type="button" aria-label="Previous photo" onClick={() => changePhoto(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
+                  <button type="button" aria-label="Next photo" onClick={() => changePhoto(1)}><ArrowRight size={20} aria-hidden="true" /></button>
                   <div className={styles.progress} aria-hidden="true">
                     {service.photos.map((item, index) => <span key={item.src} data-current={photo === index} />)}
                   </div>
@@ -520,7 +547,8 @@ export function ServicesGallery() {
               </button>
               {service.kind === "VEHICLE" && (
                 <Link className={styles.catalogue} href="/fleet" onClick={() => dialog.current?.close()}>
-                  View the fleet <ArrowRight size={16} aria-hidden="true" />
+                  <span className={styles.catalogueIcon}><Car size={17} aria-hidden="true" /></span>
+                  View the fleet <ArrowRight className={styles.catalogueArrow} size={16} aria-hidden="true" />
                 </Link>
               )}
             </div>
