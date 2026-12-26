@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Minus, Pause, Play, Plus, X } from "lucide-react";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
@@ -86,7 +85,6 @@ function VehicleArt({ group }: { group: Group }) {
 export function FleetPageClient() {
   const { catalog } = useSiteState();
   const vehicles = catalog.vehicles.filter((v) => v.status !== "archived").sort((a, b) => a.seats - b.seats);
-  const router = useRouter();
   const categories = groups.map((group) => ({
     group,
     entries: vehicles.filter((vehicle) => groupFor(vehicle) === group),
@@ -118,6 +116,9 @@ export function FleetPageClient() {
   const [slug, setSlug] = useState("");
   const [party, setParty] = useState("");
   const strip = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
   const passengers = passengerCount(party);
   const invalidParty = party !== "" && !passengers;
   const current = vehicles.find((v) => v.slug === slug) ?? vehicles[0];
@@ -138,12 +139,26 @@ export function FleetPageClient() {
     setSlug(vehicle.slug);
   }
 
-  function showDetails(vehicle: Vehicle) {
-    select(vehicle);
-    if (window.matchMedia("(max-width: 960px)").matches) {
-      document.getElementById("ride-details")?.scrollIntoView({ block: "nearest" });
-    }
+  function openDetails(opener: HTMLElement, group?: Group, vehicle?: Vehicle) {
+    if (vehicle) select(vehicle);
+    else if (group) setFeatured(group);
+    trigger.current = opener;
+    dialog.current?.showModal();
+    closeButton.current?.focus({ preventScroll: true });
   }
+
+  function closeDetails() {
+    dialog.current?.close();
+    trigger.current?.focus({ preventScroll: true });
+    trigger.current = null;
+  }
+
+  useEffect(() => {
+    if (window.location.hash === "#explore") {
+      dialog.current?.showModal();
+      closeButton.current?.focus({ preventScroll: true });
+    }
+  }, []);
 
   function findRide(value: string) {
     setFeatured(null);
@@ -190,18 +205,23 @@ export function FleetPageClient() {
         <p className={styles.motto}>Travel Together...<br /><span>Create Memories...</span></p>
         <div className={styles.copy}>
           <p className={styles.kicker}>Our Fleet</p>
-          <h1 id="fleet-title">
-            Premium Fleet<br />
-            <span>for Your <em>Journey</em></span>
+          <h1 id="fleet-title" className={styles.title}>
+            <span className={styles.titleMain}>Premium Fleet</span>{" "}
+            <span className={styles.titleLine}>
+              <span className={styles.titleItalic}>for Your</span>{" "}
+              <span className={styles.titleScript}>Journey</span>
+              <span className={styles.flourish} aria-hidden="true" />
+            </span>
           </h1>
           <p className={styles.lead}>
             From comfortable rides to luxury travel,<br />we have the perfect fleet for every occasion.
           </p>
           <Benefits />
           <div className={styles.heroActions}>
-            <a className={styles.btn} href="#explore">
+            <button className={styles.btn} type="button" aria-haspopup="dialog" aria-controls="explore"
+              onClick={(event) => openDetails(event.currentTarget)}>
               Explore Our Vehicles <span><ChevronRight aria-hidden="true" /></span>
-            </a>
+            </button>
             <button className={styles.motion} type="button" onClick={() => setPaused(!paused)}
               aria-label={paused ? "Resume fleet animation" : "Pause fleet animation"}
               title={paused ? "Resume motion" : "Pause motion"}>
@@ -214,12 +234,13 @@ export function FleetPageClient() {
           data-highlight={hovered ?? (slug ? active : undefined)}>
           <canvas className={styles.light} ref={canvas} aria-hidden="true" />
           {categories.map(({ group, entries }) => (
-            <a key={group} href={entries.length ? "#explore" : "/contact"} data-group={group} style={position(group)}
+            <button key={group} type="button" data-group={group} style={position(group)}
+              aria-haspopup="dialog" aria-controls="explore"
               aria-label={entries.length ? group : `Ask about ${group} availability`}
-              {...highlight(group)} onClick={() => entries[0] && select(entries[0])}>
+              {...highlight(group)} onClick={(event) => openDetails(event.currentTarget, group, entries[0])}>
               <VehicleArt group={group} />
               <span className={styles.badge}>{group}</span>
-            </a>
+            </button>
           ))}
         </div>
 
@@ -230,17 +251,10 @@ export function FleetPageClient() {
             </button>
             <div className={styles.strip} ref={strip}>
               {categories.map(({ group, entries }) => (
-                <button key={group} data-group={group} aria-pressed={group === active} aria-controls={entries.length ? "explore" : undefined}
-                  aria-label={entries.length ? undefined : `Ask about ${group} availability`} {...highlight(group)}
-                  onClick={() => {
-                    if (!entries[0]) {
-                      router.push("/contact");
-                      return;
-                    }
-                    select(entries[0]);
-                    document.getElementById("explore")?.scrollIntoView();
-                  }}
-                >
+                <button key={group} type="button" data-group={group} aria-pressed={group === active}
+                  aria-haspopup="dialog" aria-controls="explore"
+                  aria-label={entries.length ? undefined : `Ask about ${group} availability`}
+                  {...highlight(group)} onClick={(event) => openDetails(event.currentTarget, group, entries[0])}>
                   <VehicleArt group={group} />
                   <span>{group}</span>
                 </button>
@@ -251,43 +265,65 @@ export function FleetPageClient() {
             </button>
           </div>
         )}
+        <p className={styles.tagline}>The right ride for every journey</p>
       </section>
 
       <QuickContact />
 
-      <section className={styles.explore} id="explore" aria-labelledby="explore-title">
-        <h2 id="explore-title">Find your ride</h2>
-        {current ? (
-          <>
-            <div className={styles.party}>
-              <label htmlFor="fleet-passengers">How many travellers?</label>
-              <div className={styles.stepper}>
-                <button aria-label="One fewer traveller" disabled={!passengers || passengers <= 1}
-                  onClick={() => findRide(String((passengers ?? 2) - 1))}><Minus /></button>
-                <input id="fleet-passengers" type="number" min={1} max={200} inputMode="numeric" placeholder="e.g. 16" value={party}
-                  aria-invalid={invalidParty} aria-describedby={invalidParty ? "party-error" : undefined}
-                  onChange={(event) => findRide(event.target.value)} />
-                <button aria-label="One more traveller" disabled={passengers === 200}
-                  onClick={() => findRide(String((passengers ?? 0) + 1))}><Plus /></button>
-              </div>
+      <dialog className={styles.explore} id="explore" ref={dialog} aria-labelledby="explore-title"
+        onCancel={(event) => { event.preventDefault(); closeDetails(); }}
+        onClick={(event) => { if (event.currentTarget === event.target) closeDetails(); }}>
+        <div className={styles.dialogInner}>
+          <div className={styles.dialogHeader}>
+            <h2 id="explore-title" className={styles.kicker}>Explore our vehicles</h2>
+            <button className={styles.dialogClose} ref={closeButton} type="button"
+              onClick={closeDetails} aria-label="Close vehicle card"><X aria-hidden="true" /></button>
+          </div>
+          {featured === "Mercedes" ? (
+            <div className={styles.requestedVehicle}>
+              <VehicleArt group="Mercedes" />
+              <h3>Mercedes</h3>
+              <p>Ask our team about availability for your trip.</p>
+              <Link href="/contact" className={styles.btn}>Contact us <span><ChevronRight aria-hidden="true" /></span></Link>
             </div>
-            {invalidParty && <p id="party-error" role="alert">Enter a whole number between 1 and 200.</p>}
-            <div className={styles.catalogue}>
-              <div className={styles.options} role="group" aria-label="Choose a vehicle">
-                {vehicles.map((v) => (
-                  <button key={v.slug} aria-pressed={v.slug === current.slug} onClick={() => showDetails(v)}>
-                    {v.name} <span>{v.seats} Seater</span>
-                  </button>
-                ))}
-              </div>
-              <VehicleCard vehicle={current} passengers={passengers} invalidParty={invalidParty}
-                browse={browse} paused={paused || reduced} recommended={recommended} onSelect={select} />
-            </div>
-          </>
-        ) : (
-          <p>Our fleet catalogue is being updated. <Link href="/contact">Contact us for availability.</Link></p>
-        )}
-      </section>
+          ) : current ? (
+            <VehicleCard vehicle={current} passengers={passengers} invalidParty={invalidParty}
+              browse={browse} paused={paused || reduced} recommended={recommended} onSelect={select}
+              onContact={closeDetails}
+              controls={
+                <div className={styles.dialogControls}>
+                  <div className={styles.vehiclePicker}>
+                    <label htmlFor="fleet-vehicle">Vehicle</label>
+                    <select id="fleet-vehicle" value={current.slug} onChange={(event) => {
+                      const vehicle = vehicles.find((entry) => entry.slug === event.target.value);
+                      if (vehicle) select(vehicle);
+                    }}>
+                      {vehicles.map((vehicle) => (
+                        <option key={vehicle.slug} value={vehicle.slug}>{vehicle.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className={styles.party}>
+                    <label htmlFor="fleet-passengers">Travellers</label>
+                    <div className={styles.stepper}>
+                      <button type="button" aria-label="One fewer traveller" disabled={!passengers || passengers <= 1}
+                        onClick={() => findRide(String((passengers ?? 2) - 1))}><Minus aria-hidden="true" /></button>
+                      <input id="fleet-passengers" type="number" min={1} max={200} inputMode="numeric" placeholder="e.g. 16"
+                        value={party} aria-invalid={invalidParty} aria-describedby={invalidParty ? "party-error" : undefined}
+                        onChange={(event) => findRide(event.target.value)} />
+                      <button type="button" aria-label="One more traveller" disabled={passengers === 200}
+                        onClick={() => findRide(String((passengers ?? 0) + 1))}><Plus aria-hidden="true" /></button>
+                    </div>
+                  </div>
+                  {invalidParty && <p id="party-error" role="alert">Enter a whole number between 1 and 200.</p>}
+                </div>
+              }
+            />
+          ) : (
+            <p className={styles.requestedVehicle}>Our fleet catalogue is being updated. <Link href="/contact">Contact us for availability.</Link></p>
+          )}
+        </div>
+      </dialog>
     </div>
   );
 }
