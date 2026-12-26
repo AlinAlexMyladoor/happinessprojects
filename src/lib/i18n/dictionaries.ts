@@ -127,8 +127,7 @@ export interface Dictionary {
     submit: string;
     sending: string;
     whatsappPreview: string;
-    privacyPrefix: string;
-    privacyLink: string;
+    requestContactNote: string;
     notBookingNote: string;
     successTitle: string;
     successRef: string;
@@ -340,8 +339,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       submit: "Send Enquiry",
       sending: "Saving enquiry…",
       whatsappPreview: "Review & Chat on WhatsApp",
-      privacyPrefix: "By sending, you agree we may contact you regarding this request. Read our",
-      privacyLink: "Privacy Policy",
+      requestContactNote: "We may contact you about this enquiry.",
       notBookingNote: "Submitting an enquiry does not lock a booking or vehicle.",
       successTitle: "Enquiry received",
       successRef: "Reference number",
@@ -551,8 +549,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       submit: "അന്വേഷണം അയയ്ക്കുക",
       sending: "അയയ്ക്കുന്നു…",
       whatsappPreview: "WhatsApp വഴി ചോദിക്കുക",
-      privacyPrefix: "അയക്കുന്നതിലൂടെ ഞങ്ങളുടെ",
-      privacyLink: "സ്വകാര്യതാ നയം",
+      requestContactNote: "ഈ അന്വേഷണത്തെക്കുറിച്ച് ഞങ്ങൾ നിങ്ങളുമായി ബന്ധപ്പെടാം.",
       notBookingNote: "ഇതൊരു അന്വേഷണം മാത്രമാണ്, ബുക്കിംഗ് സ്ഥിരീകരണമല്ല.",
       successTitle: "അന്വേഷണം ലഭിച്ചു",
       successRef: "റഫറൻസ് നമ്പർ",
@@ -762,8 +759,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       submit: "पूछताछ भेजें",
       sending: "भेजा जा रहा है…",
       whatsappPreview: "WhatsApp संदेश देखें",
-      privacyPrefix: "भेजकर आप हमारी",
-      privacyLink: "गोपनीयता नीति",
+      requestContactNote: "इस पूछताछ के बारे में हम आपसे संपर्क कर सकते हैं।",
       notBookingNote: "यह केवल पूछताछ है, पक्की बुकिंग नहीं।",
       successTitle: "पूछताछ प्राप्त हुई",
       successRef: "संदर्भ संख्या",

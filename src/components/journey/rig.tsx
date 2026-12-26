@@ -39,7 +39,9 @@ function daylight(gl: T.WebGLRenderer, palms: T.Texture, hills: T.Texture) {
 }
 
 export function CameraRig({ rig }: Control) {
-  const { gl, scene, camera, size, invalidate } = useThree();
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const invalidate = useThree((state) => state.invalidate);
   const light = useRef<T.DirectionalLight>(null!);
   const drift = useRef(0);
   const [, palms, hills] = useRainMaps();
@@ -55,7 +57,7 @@ export function CameraRig({ rig }: Control) {
       delete rig.current.invalidate;
     };
   }, [gl, scene, rig, invalidate, palms, hills]);
-  useFrame((_, dt) => {
+  useFrame(({ camera, size }, dt) => {
     const { progress: p, x, y, paused } = rig.current;
     if (!paused) drift.current += Math.min(dt, 0.06);
     const pose = cameraPose(p, size.width / size.height);
@@ -65,8 +67,10 @@ export function CameraRig({ rig }: Control) {
     const dy = (-y * 0.19 + 0.021 * Math.cos(drift.current * 0.6)) * sway;
     c.position.set(pose.x + dx, pose.y + dy, pose.z);
     c.lookAt(pose.x + pose.pan * 10, pose.y + pose.tilt * 10, pose.z - 10);
-    c.fov = pose.fov;
-    c.updateProjectionMatrix();
+    if (c.fov !== pose.fov) {
+      c.fov = pose.fov;
+      c.updateProjectionMatrix();
+    }
     const reception = ease(.64, .78, p);
     gl.toneMappingExposure = 1 - .16 * reception;
     scene.environmentIntensity = .6 - .18 * reception;

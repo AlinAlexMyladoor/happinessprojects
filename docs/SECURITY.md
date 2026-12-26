@@ -6,6 +6,6 @@ Not independently audited. No certification is claimed.
 - **Authorisation:** server-side on every admin page, server action, PDF and CSV route (`authorize` / `requirePermission`); denied attempts are audited. Middleware is only a first redirect. Search never returns data the role can't open.
 - **Integrity at the database:** vehicle and driver no-overlap `EXCLUDE` constraints; CHECKs on money/quantities; unique idempotency keys; row lock on payments; optimistic concurrency on booking status.
 - **Input:** Zod on every boundary; strict schemas; honeypot; rate limits (enquiries, estimator, assistant, login); CSV export neutralises formula injection.
-- **Transport/headers:** CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy; `/admin`, `/driver`, `/api` are noindex and disallowed in robots.
+- **Transport/headers:** CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy; `/admin` responses are marked noindex. The robots file disallows `/admin` and `/api`.
 - **Secrets:** server-only env vars; nothing secret in client bundles; no `NEXT_PUBLIC` secrets.
 - **Known gaps:** in-memory rate limiter; uploads stored in the database and validated by magic bytes (3 MB cap, JPEG/PNG/WebP/PDF only, no SVG) but not virus-scanned; no CSRF token beyond SameSite=Strict + Next.js server-action origin checks; no WAF; no pen-test.

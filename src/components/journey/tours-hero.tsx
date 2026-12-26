@@ -2,7 +2,6 @@
 
 import { useId, useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cubicPathD, evalCubicBezier, type CubicPts } from "./hero-shared";
 import { GoldPillButton } from "./gold-pill-button";
 import { HeroSupporting } from "./hero-supporting";
@@ -28,7 +27,6 @@ export function ToursHero({ paused, onAction }: ToursHeroProps) {
     const root = rootRef.current;
     if (!root) return;
 
-    gsap.registerPlugin(ScrollTrigger);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ctx = gsap.context(() => {

@@ -25,7 +25,7 @@ export function Estimator({
   phoneE164: string;
 }) {
   const { openEnquiry, openWhatsappPreview } = useSiteState();
-  const [form, setForm] = useState({ destination: "munnar", vehicle: "traveller-12-seater", days: 3, passengers: 12, roundTrip: true, date: "" });
+  const [form, setForm] = useState({ destination: "munnar", vehicle: vehicles.find((v) => v.seats >= 12)?.slug ?? "", days: 3, passengers: 12, roundTrip: true, date: "" });
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
 

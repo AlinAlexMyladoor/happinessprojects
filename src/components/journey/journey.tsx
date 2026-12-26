@@ -4,7 +4,6 @@ import { Component, useCallback, useEffect, useRef, useState, type ReactNode } f
 import { ArrowRight } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "./journey-controls";
-import { AssistantWidget } from "@/components/layout/assistant-widget";
 import { ServicePanel, type PanelRequest } from "./service-panel";
 import { ToursHero } from "./tours-hero";
 import { VehiclesHero } from "./vehicles-hero";
@@ -13,8 +12,7 @@ import { GoldPillButton } from "./gold-pill-button";
 import { chapters, loopStart, clamp, copy, ease, segment, fallbacks, type Chapter } from "./timeline";
 import type { Rig } from "./flight";
 import dynamic from "next/dynamic";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import "./journey.css";
 import "@fontsource-variable/cormorant-garamond/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource-variable/manrope/wght.css";
@@ -118,7 +116,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   }, []);
   const [panel, setPanel] = useState<PanelRequest | null>(null);
   const ribbonFrame = useRef<Rig>({ progress: 0, paused: false, x: 0, y: 0, turn: 0 });
-  const drag = useRef({ x: 0, turn: 0 });
+  const drag = useRef<{ id: number; x: number; y: number; turn: number; rotating: boolean } | null>(null);
   const go = useCallback(
     (id: Chapter, behavior?: ScrollBehavior) => {
       const node = track.current;
@@ -151,7 +149,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     requestAnimationFrame(() => {
       if (opener.current?.isConnected && opener.current.getClientRects().length)
         opener.current.focus({ preventScroll: true });
-      else stage.current?.querySelector<HTMLElement>(".gj-enquire")?.focus({ preventScroll: true });
+      else stage.current?.querySelector<HTMLElement>(".gj-brand")?.focus({ preventScroll: true });
       sync.current();
     });
   }, []);
@@ -202,17 +200,28 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     const rail = track.current;
     if (!host || !rail) return;
     let raf = 0;
+    let trackTop = 0;
+    let travel = 1;
+    let pointerWidth = 1;
+    let pointerHeight = 1;
+    let pointerDirty = false;
+    let paintedProgress = -1;
+    let paintedStill = false;
+    let paintedLocked = false;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const minimal = () => motion.matches || paused;
 
     function paint() {
       raf = 0;
-      if (!host || !rail) return;
+      if (!host) return;
+      if (pointerDirty) {
+        pointerDirty = false;
+        host.style.setProperty("--gj-px", ribbonFrame.current.x.toFixed(4));
+        host.style.setProperty("--gj-py", ribbonFrame.current.y.toFixed(4));
+      }
       const still = minimal();
       if (!locked.current) {
-        const next = clamp(
-          -rail.getBoundingClientRect().top / Math.max(1, rail.offsetHeight - host.offsetHeight),
-        );
+        const next = clamp((window.scrollY - trackTop) / travel);
         if (next >= loopStart) {
           wrapToOpening(still);
         } else {
@@ -226,6 +235,10 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         }
       }
       const p = progress.current;
+      if (p === paintedProgress && still === paintedStill && locked.current === paintedLocked) return;
+      paintedProgress = p;
+      paintedStill = still;
+      paintedLocked = locked.current;
       const idx = segment(p);
       if (idx !== active.current) {
         active.current = idx;
@@ -273,30 +286,31 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     };
     const pointer = (event: PointerEvent) => {
       if (minimal() || locked.current || event.pointerType !== "mouse") return;
-      const x = event.clientX / host.clientWidth - 0.5;
-      const y = event.clientY / host.clientHeight - 0.5;
-      ribbonFrame.current.x = x;
-      ribbonFrame.current.y = y;
-      host.style.setProperty("--gj-px", x.toFixed(4));
-      host.style.setProperty("--gj-py", y.toFixed(4));
+      ribbonFrame.current.x = event.clientX / pointerWidth - 0.5;
+      ribbonFrame.current.y = event.clientY / pointerHeight - 0.5;
+      pointerDirty = true;
+      invalidate();
     };
     const resetPointer = () => {
       ribbonFrame.current.x = 0;
       ribbonFrame.current.y = 0;
-      host.style.setProperty("--gj-px", "0");
-      host.style.setProperty("--gj-py", "0");
+      pointerDirty = true;
+      invalidate();
     };
 
+    const measure = () => {
+      trackTop = rail.getBoundingClientRect().top + window.scrollY;
+      travel = Math.max(1, rail.offsetHeight - host.offsetHeight);
+      pointerWidth = Math.max(1, host.clientWidth);
+      pointerHeight = Math.max(1, host.clientHeight);
+      invalidate();
+    };
     sync.current = invalidate;
-    gsap.registerPlugin(ScrollTrigger);
-    const trigger = ScrollTrigger.create({
-      trigger: rail,
-      start: "top top",
-      end: "bottom bottom",
-      onUpdate: invalidate,
-      onRefresh: invalidate,
-    });
-    window.addEventListener("resize", invalidate);
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    observer.observe(host);
+    window.addEventListener("scroll", invalidate, { passive: true });
+    window.addEventListener("resize", measure);
     motion.addEventListener("change", onMotion);
     host.addEventListener("pointermove", pointer);
     host.addEventListener("pointerleave", resetPointer);
@@ -307,12 +321,13 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     resetPointer();
     visibility();
     onMotion();
-    paint();
+    measure();
     host.dataset.ready = "true";
     return () => {
       cancelAnimationFrame(raf);
-      trigger.kill();
-      window.removeEventListener("resize", invalidate);
+      observer.disconnect();
+      window.removeEventListener("scroll", invalidate);
+      window.removeEventListener("resize", measure);
       motion.removeEventListener("change", onMotion);
       document.removeEventListener("visibilitychange", visibility);
       host.removeEventListener("pointermove", pointer);
@@ -399,12 +414,29 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
             aria-valuemax={40}
             aria-valuenow={Math.round((ribbonFrame.current.turn * 180) / Math.PI)}
             onPointerDown={(e) => {
-              drag.current = { x: e.clientX, turn: ribbonFrame.current.turn };
-              e.currentTarget.setPointerCapture(e.pointerId);
+              if (!e.isPrimary || e.button !== 0) return;
+              const rotating = e.pointerType !== "touch";
+              drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, turn: ribbonFrame.current.turn, rotating };
+              if (rotating) e.currentTarget.setPointerCapture(e.pointerId);
             }}
             onPointerMove={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId))
-                rotate(e.currentTarget, drag.current.turn + (e.clientX - drag.current.x) * 0.008);
+              const start = drag.current;
+              if (!start || start.id !== e.pointerId) return;
+              const dx = e.clientX - start.x;
+              if (!start.rotating) {
+                const dy = Math.abs(e.clientY - start.y);
+                if (dy >= 8 && dy >= Math.abs(dx)) {
+                  drag.current = null;
+                  return;
+                }
+                if (Math.abs(dx) < 8) return;
+                start.rotating = true;
+                if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId);
+              }
+              rotate(e.currentTarget, start.turn + dx * 0.008);
+            }}
+            onLostPointerCapture={(e) => {
+              if (drag.current?.id === e.pointerId) drag.current = null;
             }}
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -425,13 +457,11 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
           <img src="/journey/ui/leaf-bl.webp" alt="" className="gj-leaf-bl" />
         </div>
         <JourneyHeader
-          active={panel?.type === "contact" ? "contact" : scene.id}
-          onHome={() => go("opening")}
-          onContact={(event) => open({ type: "contact" }, event.currentTarget)}
-          onEnquire={(event) => open(
-            { type: scene.id === "opening" || scene.id === "closing" ? "contact" : scene.id },
-            event.currentTarget,
-          )}
+          onHome={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            go("opening");
+          }}
         />
 
         <section className={scene.id === "opening" ? "gj-copy gj-copy-opening" : "gj-copy"} aria-labelledby="gj-heading" key={scene.id}>
@@ -689,7 +719,6 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
           </div>
         </div>
       </div>
-      <AssistantWidget hideTrigger />
       {panel && <ServicePanel request={panel} onClose={close} estimator={estimator} />}
     </div>
   );

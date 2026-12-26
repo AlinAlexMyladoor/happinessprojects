@@ -13,9 +13,10 @@ The live stage uses original project geometry and the following local assets. Th
 | `/story/studio.webp` | Generated plaster and light texture on the arcade wall and floor. |
 | `/journey/zedone.glb` | Active Vehicles-chapter coach: user-supplied `Zedone.glb` prepared losslessly via `assets/journey/prepare_zedone.py` (`assets/journey/zedone_prepared.blend`, 14.11 MB, zero embedded images so `connect-src 'self'` CSP remains strict). Stray orphan wheel `prakash-Wheel.Bk.R.004` removed, front nose (`-Y`) aligned to `-X`, centered on road axis and grounded at `y = 0`. Styled at runtime in `src/components/journey/subjects.tsx` with pure glossy white clearcoat paint, sky-reflective laminated glass, flashing LED headlights/roof strobes, and radial lens flares. Representative vehicle model; catalogue remains authoritative for fleet availability and specs. |
 | `/journey/luxury-coach.glb`, `/journey/coach/*.webp` | Project-created 12.00 m × 2.55 m × 3.55 m white luxury touring coach retained as alternate asset. Built in Blender 5.3.1 (`assets/journey/build_coach_master.py`, `assets/journey/Happiness_Touring_Bus_Master.blend`, plus `Happiness_Touring_Bus.glb`, `Happiness_Touring_Bus.fbx`, and 6 `1920×1080` studio renders in `assets/journey/renders/`). |
-| `/story/coach.glb`, `/story/coach.webp` | Legacy project model retained for the older story route. Rebuild with `node scripts/build-coach.mjs`. |
 | `/journey/supper.glb`, `/journey/trellis.glb` | Original Blender geometry and materials from `assets/journey/garden.blend`. Run `blender -b -t 2 -P assets/journey/build_garden.py` from the project root to regenerate. Save hand edits separately before regenerating. |
 | Scene lighting | Three.js RoomEnvironment with generated PMREM, hemisphere and directional lights, local reception lamps and point sprites. Three.js is MIT licensed. |
+
+The browser loads precompressed copies of the larger GLBs from `/journey/compressed/`. Next.js sends these with `Content-Encoding: gzip`, so the browser hands the original bytes to the GLB loader. Run `node scripts/pack-journey-models.mjs` after re-exporting a model listed in the script. The original GLBs remain at their existing paths.
 
 Generated master PNGs are in `assets/journey/source`. The imagegen prompts are retained in [the texture brief](../assets/journey/texture-brief.md). WebP derivatives were encoded with Sharp at quality 88. The panorama retains its original width. The plant textures are 900 px wide.
 
@@ -44,13 +45,18 @@ The source PNGs live in `assets/journey/source/`. The runtime derivatives are We
 | `assets/journey/ribbon-poses.json` | Control points for the initial Blender concept. The runtime uses its own parametric path. Export contains seven morph targets including opening idle deformation and one animation. |
 | `public/brand/logo-mark-256.png` | Existing Happiness Projects artwork. Preserved from the repository. |
 | Cormorant Garamond and Manrope | Existing local Fontsource packages. The installed packages contain SIL Open Font License 1.1 texts. |
-| Dashboard and service media | Existing catalogue and administration media. The site uses the source's representative-image flag and photographer attribution where supplied. The earlier story plates and fallbacks are described in `story-assets.md`. |
+| Dashboard and service media | Existing catalogue and administration media. The site uses the source's representative-image flag and photographer attribution where supplied. |
 
 Runtime derivatives use 1672 × 941 desktop plates and 540–690 px-wide portrait versions, compressed at WebP quality 80–82. The real-time stage requests the GLBs and texture maps together. The Blender source, GLB export and master PNGs stay outside the public path.
 
 ## Services page reference assets
 
-The shared homepage header uses the official logo in `public/brand/logo-full-800.png`. Services shares the homepage’s Playfair Display, Yellowtail and Jost fonts. The backdrop uses the plaster detail from `public/journey/opening.webp` and the existing palm leaves and heritage illustration in `public/journey/ui/`.
+The shared homepage header uses the official logo in `public/brand/logo-full-800.png`. Services shares the homepage’s Playfair Display, Yellowtail and Jost fonts.
+
+| Runtime | Source and purpose |
+| --- | --- |
+| `/journey/services/golden-horizon.webp` | User-supplied Creamy Golden Horizon Wallpaper, stored as `assets/journey/source/services/golden-horizon.png`. The full-width image includes the houseboat, landmarks and gold-edged waves. |
+| `/journey/services/foliage-top-left.webp`, `foliage-top-right.webp`, `foliage-bottom-left.webp` | Corner clusters from the user-supplied Premium Tropical Corner Foliage sheet. The source directory includes the original `tropical-foliage.png` and the ImageGen background removal `tropical-foliage-alpha.png`. |
 
 The built-in ImageGen tool used `Happiness Projects Service Carousel.png` to complete the partly hidden scenes in the reference. The original generated sheet is `assets/journey/source/service-photography.png`. Its four representative photographs are served from `public/journey/services/` as `tours.webp`, `vehicles.webp`, `events.webp` and `backwaters.webp`. The page renders the lettering, controls, illustrations and poster geometry independently.
 

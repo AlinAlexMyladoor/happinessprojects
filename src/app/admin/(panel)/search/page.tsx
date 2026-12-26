@@ -9,7 +9,7 @@ export const metadata = { title: "Search", robots: { index: false } };
 const ci = { mode: "insensitive" as const };
 
 export default async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const user = await requireUser(); if (!isStaff(user.role)) redirect("/driver");
+  const user = await requireUser(); if (!isStaff(user.role)) redirect("/admin/driver");
   const q = ((await searchParams).q ?? "").trim().slice(0, 60); const r = user.role; const d = db();
   // Each section is gated by the same permission as its own page — search can never reveal more than browsing would.
   const [enq, bk, cust, pk, veh] = q.length < 2 ? [[], [], [], [], []] as const : await Promise.all([

@@ -54,6 +54,8 @@ async function clickChapter(page, label) {
   console.log("Navigate", label, await stage(page).getAttribute("data-chapter"));
   await chapter(page, label).click();
   await waitChapter(page, label.toLowerCase());
+  const currentPage = page.getByRole("navigation", { name: "Primary navigation" }).locator('[aria-current="page"]');
+  assert.equal(await currentPage.innerText(), "Home");
   // Slow WebGL frames can leave smooth scrolling in flight after the label changes.
   const stop = { Tours: .30, Vehicles: .56, Events: .78 }[label];
   await page.waitForFunction((target) => {
@@ -169,7 +171,7 @@ async function monitor(page) {
       await scroll(page, pct / 100);
       await page.waitForFunction(
         (t) => Math.abs(+document.querySelector(".gj-stage").style.getPropertyValue("--gj-progress") - t) < 0.002,
-        pct === 100 ? 0 : pct / 100,
+        pct / 100,
       );
       await page.evaluate(
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
@@ -195,6 +197,8 @@ async function monitor(page) {
       console.log(width, pct, visible[0]);
       await shot(page, path + "/" + String(pct).padStart(3, "0") + ".jpg");
     }
+    assert.equal(await page.getByRole("contentinfo").count(), 0);
+
     for (const p of [0.56, 0.3, 0.78, 0.03, 1, 0.3]) {
       await scroll(page, p);
       await page.waitForTimeout(70);

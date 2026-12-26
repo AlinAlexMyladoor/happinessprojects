@@ -1,5 +1,3 @@
-:global(#main):has(> .page) { padding-bottom: 0; }
-
 .page {
   --forest: var(--green2);
   --paper: #fff9ed;
@@ -18,7 +16,7 @@
 
 .stage {
   /* Keep the unscaled top bar clear of the poster heading on short screens. */
-  --reserve: clamp(0px, 105px - 10svh, 48px);
+  --reserve: clamp(0px, 95px - 10svh, 48px);
   --available: calc(max(640px, 100svh) - var(--reserve));
   --scale: min(calc(100vw / 1672px), calc(var(--available) / 941px));
   --inset: max(0px, calc((var(--available) / var(--scale) - 941px) / 2));
@@ -27,52 +25,64 @@
   height: 100svh;
   min-height: 640px;
   isolation: isolate;
-  background: radial-gradient(ellipse at 50% 22%, #fffdf7, transparent 69%),
-    linear-gradient(170deg, #f9edd3, #fff8e9 52%, #f3e4c9);
+  background: #f7e8cc url("/journey/services/golden-horizon.webp") center / cover no-repeat;
   overflow: clip;
 }
 
 .scenery {
   position: absolute;
-  inset: -10px -14px;
+  inset: 0;
   pointer-events: none;
   user-select: none;
 }
 
-/* Use just the sunlit plaster to the left of the homepage arch. */
-.scenery::before,
-.scenery::after {
-  content: "";
+.scenery img {
   position: absolute;
-  inset: 0 45% 0 0;
-  background: url("/journey/opening.webp") left top / 220% 125% no-repeat;
-  mask-image: radial-gradient(ellipse 100% 92% at 0 0, black, transparent);
-  opacity: .52;
+  height: auto;
 }
-.scenery::after { left: 45%; right: 0; transform: scaleX(-1); opacity: .38; }
 
-.scenery img { position: absolute; z-index: 1; height: auto; }
-.palmLeft { left: 0; top: 0; width: clamp(46px, 4.4vw, 94px); transform-origin: top left; }
-.palmRight { right: 0; top: 14%; width: clamp(68px, 8.5vw, 180px); transform-origin: top right; }
-.foliage { left: 0; bottom: -2%; width: min(11vw, 216px); transform-origin: bottom left; }
+.palmLeft {
+  left: -7.1vw;
+  top: -1.4vw;
+  width: clamp(120px, 13vw, 260px);
+  transform-origin: top left;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 56% 100%, 56% 89%, 0 89%);
+}
 
-.skyline {
-  position: absolute;
-  bottom: 11%;
-  width: 100%;
-  opacity: .78;
-  filter: sepia(.15) contrast(1.15) saturate(1.12);
+.palmRight {
+  right: -1.1vw;
+  top: -1.3vw;
+  width: clamp(130px, 16.3vw, 320px);
+  transform-origin: top right;
 }
-.skyline::before, .skyline::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: 38%;
-  aspect-ratio: 739 / 128;
-  background: url("/journey/ui/heritage-skyline.webp") center / contain no-repeat;
+
+.scenery .foliage {
+  left: -4.7vw;
+  bottom: -1.1vw;
+  width: min(17.8vw, 350px);
+  height: min(16.2vw, 320px);
+  object-fit: fill;
+  transform-origin: bottom left;
+  clip-path: polygon(0 0, 37% 0, 37% 16%, 100% 16%, 100% 100%, 0 100%);
 }
-.skyline::before { left: 3%; clip-path: inset(0 57% 0 0); }
-.skyline::after { right: 6.5%; width: 32%; clip-path: inset(0 0 0 43%); }
+
+.stage :global(.gj-float-stack) {
+  position: absolute;
+  right: clamp(1rem, 1.6vw, 2rem);
+  bottom: max(9.4%, env(safe-area-inset-bottom));
+  gap: 12px;
+}
+
+.stage :global(.gj-float-btn) { width: 48px; height: 48px; }
+
+@media (min-width: 1024px) {
+  .stage :global(.gj-header) { padding-top: max(15px, env(safe-area-inset-top)); }
+  .stage :global(.gj-brand) { top: max(15px, env(safe-area-inset-top)); left: 4.15vw; }
+  .stage :global(.gj-brand img) { width: clamp(124px, 10.7vw, 195px) !important; }
+  .stage :global(.gj-top-nav) { height: 48px; }
+  .stage :global(.gj-top-nav a) { padding-inline: clamp(13px, 1.05vw, 20px); }
+  .stage :global(.gj-top-nav a[aria-current="page"]) { height: 38px; min-height: 38px; padding-inline: 21px; }
+}
 
 .canvas {
   position: absolute;
@@ -97,17 +107,16 @@
 
 .backdrop {
   pointer-events: none;
-  background: radial-gradient(ellipse 38% 34% at 50% 45%, #e0bb6833, transparent);
 }
 
-.backdrop svg { fill: #c195431b; stroke: #fffdf3aa; stroke-width: 1.5; }
+.backdrop svg { fill: url("#services-panel-gold"); stroke: #fffaf0; stroke-width: 1.8; }
 .backdrop::after {
   content: "";
   position: absolute;
   left: 488px;
-  top: 833px;
+  top: 754px;
   width: 622px;
-  height: 46px;
+  height: 49px;
   border-radius: 50%;
   background: #66451e42;
   filter: blur(23px);
@@ -116,8 +125,7 @@
 
 .eyebrow,
 .categories,
-.counter,
-.scroll {
+.counter {
   font-size: 15px;
   font-weight: 500;
   letter-spacing: .32em;
@@ -136,12 +144,12 @@
   pointer-events: none;
 }
 
-.eyebrow { top: 100px; font-size: 16px; letter-spacing: .32em; }
-.categories { top: 226px; font-size: 16px; letter-spacing: .255em; }
+.eyebrow { top: 96px; font-size: 16px; font-weight: 600; letter-spacing: .28em; }
+.categories { top: 207px; font-size: 16px; font-weight: 600; letter-spacing: .23em; }
 .categories span, .gallery h1 span { display: inline-block; }
 .gallery h1 {
-  top: 146px;
-  font: 800 58px/1 var(--gj-serif);
+  top: 135px;
+  font: 800 52px/1 var(--gj-serif);
   letter-spacing: -.035em;
   text-shadow: 0 2px #fff, 0 5px 9px #003b1321;
 }
@@ -222,7 +230,6 @@
 .card[data-active="true"] .photo { clip-path: inset(0 round 0 0 12px 12px); }
 .card[data-kind="EVENT"] .photo { top: 230px; }
 .card[data-kind="VEHICLE"] .photo { top: 217px; }
-.card[data-kind="PLAN"] .photo { top: 192px; }
 
 .copy {
   position: absolute;
@@ -306,18 +313,20 @@
   cursor: pointer;
 }
 
+.card[aria-hidden="true"] .cardHit { pointer-events: none; }
+
 .explore {
   position: absolute;
   z-index: 110;
-  left: 962px;
-  top: 549px;
+  left: 945px;
+  top: 494px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  width: 114px;
-  height: 114px;
+  width: 102px;
+  height: 102px;
   border: 2px solid var(--gj-gold);
   border-radius: 50%;
   rotate: 8deg;
@@ -330,8 +339,7 @@
 
 .round,
 .counter,
-.dots,
-.scroll {
+.dots {
   position: absolute;
   z-index: 2;
   translate: 0 var(--inset);
@@ -342,7 +350,7 @@
 .explore:focus-visible { outline-color: white; outline-offset: -6px; }
 
 .round {
-  top: 880px;
+  top: 840px;
   display: grid;
   place-items: center;
   width: 45px;
@@ -362,17 +370,17 @@
 
 .round:hover::before { background: var(--forest); }
 .round:hover { color: white; }
-.previous { left: 658px; }
-.next { left: 919px; }
+.previous { left: 674px; }
+.next { left: 904px; }
 
-.dots { left: 752px; top: 880px; display: flex; }
+.dots { left: 767px; top: 840px; display: flex; }
 .dots button { display: grid; place-items: center; width: 29.5px; height: 45px; }
 .dots button::before { content: ""; width: 11px; height: 11px; border: 1px solid #b08435; border-radius: 50%; }
 .dots button[aria-current]::before { background: var(--gold); }
 
 .counter {
-  left: 194px;
-  top: 885px;
+  left: 253px;
+  top: 845px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -385,30 +393,6 @@
 .counter span:last-child { margin-left: 10px; }
 .counter::before { content: ""; width: 32px; height: 2px; background: #b08435; }
 
-.scroll {
-  left: 1395px;
-  top: 851px;
-  display: flex;
-  align-items: center;
-  gap: 25px;
-  font-weight: 600;
-  letter-spacing: .23em;
-  font-size: 12px;
-}
-
-.scroll span:last-child { display: grid; justify-items: center; }
-
-.contact {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  padding: clamp(30px, 6vw, 88px) clamp(24px, 10vw, 155px);
-  border-top: 1px solid #e3d5c4;
-  background: var(--gj-ivory);
-}
-
-.contact h2,
 .detail h2 {
   font: 800 clamp(2.15rem, 4.5vw, 4rem)/1.1 var(--gj-serif);
   letter-spacing: -.035em;
@@ -546,48 +530,47 @@ body:has(.dialog[open]) { overflow: hidden; }
   .scrollTrack {
     --scale: min(.9, calc(100vw / 660px));
     --space: clamp(0px, calc(100svh / var(--scale) - 1060px), 470px);
-    height: calc(max(100svh, 670px, (1060px + var(--space)) * var(--scale)) + 210svh);
+    height: calc(max(100svh, (1060px + var(--space)) * var(--scale)) + 210svh);
   }
   .stage {
     --reserve: 0px;
     --scale: min(.9, calc(100vw / 660px));
     --inset: 0px;
     --space: clamp(0px, calc(100svh / var(--scale) - 1060px), 470px);
-    min-height: max(100svh, 670px);
+    min-height: 100svh;
     height: calc((1060px + var(--space)) * var(--scale));
   }
-  .skyline, .foliage { display: none; }
-  .palmLeft { width: 38px; }
-  .palmRight { top: 14%; width: 12vw; }
-  .scenery::before, .scenery::after { bottom: 30%; }
+  .scenery .foliage, .stage :global(.gj-float-stack) { display: none; }
+  .palmLeft { left: -42px; top: 15%; width: 88px; }
+  .palmRight { right: -26px; top: 8%; width: 112px; }
   .canvas { height: calc(1060px + var(--space)); }
   .eyebrow, .categories, .ornament, .gallery h1 { margin-top: max(calc(156px / var(--scale) - 103px), calc(110px + var(--space) * .22)); }
   .eyebrow, .categories { font-size: 20px; }
   .gallery h1 { font-size: 62px; }
   .cards { top: max(calc(164px / var(--scale) - 103px), calc(112px + var(--space) * .52)); bottom: 0; }
   .backdrop { translate: 0 calc(120px + var(--space) * .52); }
-  .explore { left: 955px; top: 565px; width: 124px; height: 124px; font-size: 23px; }
+  .explore { left: 945px; top: 505px; width: 124px; height: 124px; font-size: 23px; }
   .round, .dots { top: calc(974px + var(--space) * .84); }
   .round { width: 82px; height: 82px; }
   .round svg { width: 32px; height: 32px; }
   .previous { left: 635px; }
   .next { left: 954px; }
-  .dots { left: 733px; }
+  .dots { left: 759px; }
   .dots button { width: 51px; height: 82px; }
   .dots button::before { width: 15px; height: 15px; }
-  .counter, .scroll { display: none; }
+  .counter { display: none; }
   .copy p { font-size: 23px; }
-  .page :global(.gj-float-stack) { bottom: max(1rem, env(safe-area-inset-bottom)); }
-  .contact { align-items: flex-start; flex-direction: column; padding-right: max(72px, 10vw); }
   .detail { grid-template-columns: 1fr; min-height: 0; }
   .album { min-height: 0; height: min(34vh, 250px); }
   .detailPhoto { height: 100%; }
   .detailCopy { padding: 24px 20px 28px; }
 }
 
-/* Leave the fixed contact buttons a clear lane when scrolling short phones. */
 @media (max-width: 450px) {
   .explore { left: min(955px, calc(1042px - 62px / var(--scale))); }
+  .round, .dots {
+    top: min(calc(974px + var(--space) * .84), calc((100svh - 12px) / var(--scale) - 82px));
+  }
 }
 
 /* Animate the inner print so the carousel keeps its projection and hit targets. */
@@ -601,8 +584,8 @@ body:has(.dialog[open]) { overflow: hidden; }
     stroke-dasharray: 1;
     animation: draw .8s var(--ease) .34s backwards;
   }
-  .star { transform-origin: 838px 193px; animation: sparkle .58s var(--ease) .52s backwards; }
-  .plane { transform-origin: 1100px 127px; animation: fly .68s var(--ease) .48s backwards; }
+  .star { transform-origin: 836px 182px; animation: sparkle .58s var(--ease) .52s backwards; }
+  .plane { transform-origin: 1068px 120px; animation: fly .68s var(--ease) .48s backwards; }
   .categories span:first-child { animation-delay: .29s; }
   .categories span:nth-child(2) { animation-delay: .36s; }
   .categories span:last-child { animation-delay: .43s; }
@@ -610,7 +593,6 @@ body:has(.dialog[open]) { overflow: hidden; }
   .palmLeft, .palmRight, .foliage { animation: sway 4.5s ease-in-out alternate 2; }
   .palmRight { animation-delay: .4s; animation-direction: alternate-reverse; }
   .foliage { animation-duration: 3.5s; }
-  .skyline { animation: reveal .95s var(--ease) .22s backwards; }
   .backdrop svg { animation: unfold .95s var(--ease) backwards; transform-origin: 50% 80%; }
   .backdrop::after { animation: unfold .85s var(--ease) .14s backwards; }
 
@@ -637,12 +619,11 @@ body:has(.dialog[open]) { overflow: hidden; }
   .explore:hover svg, .next:hover svg { translate: 4px 0; }
   .previous:hover svg { translate: -4px 0; }
   .primary:hover svg, .catalogue:hover svg { translate: 2px -2px; }
-  .round, .dots, .scroll, .counter { animation: rise .6s var(--ease) .4s backwards; }
+  .round, .dots, .counter { animation: rise .6s var(--ease) .4s backwards; }
   .round::before { transition: background-color .25s, scale .25s; }
   .round:hover::before { scale: 1.1; }
   .dots button::before { transition: scale .24s, background-color .24s; }
   .dots button[aria-current]::before { scale: 1.25; }
-  .scroll svg:last-child { animation: hint 1.35s ease-in-out .8s 3; }
 
   .dialog[open] { animation: rise .4s var(--ease); }
   .dialog[open]::backdrop { animation: fade .3s ease; }
@@ -658,13 +639,6 @@ body:has(.dialog[open]) { overflow: hidden; }
   .dialog[open] .detailCopy li:nth-child(5) { animation-delay: .25s; }
   .dialog[open] :is(.detailActions, .phones) { animation-delay: .28s; }
 
-  @supports (animation-timeline: view()) {
-    .contact > * {
-      animation: reveal linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 75%;
-    }
-  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -697,4 +671,3 @@ body:has(.dialog[open]) { overflow: hidden; }
 @keyframes settle { from { scale: 1.14; } }
 @keyframes lift { from { opacity: .42; transform: perspective(600px) translateY(12px) rotateX(-25deg); } }
 @keyframes pop { from { scale: 0; } 70% { scale: 1.08; } }
-@keyframes hint { 50% { translate: 0 5px; } }

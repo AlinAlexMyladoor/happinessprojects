@@ -93,8 +93,6 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
   const preview = type === "tours" ? (custom ? destination : tour ?? destination) : type === "vehicles" ? vehicle : occasion;
   const description = preview && ("overview" in preview ? preview.overview : preview.summary);
   const previewTitle = preview && ("title" in preview ? preview.title : preview.name);
-  const detailHref = type === "tours" ? (!custom && tour ? `/packages/${tour.slug}` : destination ? `/destinations/${destination.slug}` : "/packages")
-    : type === "vehicles" ? (vehicle ? `/fleet/${vehicle.slug}` : "/fleet") : "/events#configurator";
   const errors = state.status === "error" ? state.fields : {};
   const sending = state.status === "sending";
 
@@ -192,11 +190,9 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
           {type === "tours" && !custom && tour && <p>{tour.days} days · {tour.nights} nights{tour.highlights.length > 0 && ` · ${tour.highlights.slice(0, 3).join(" · ")}`}</p>}
           {type === "vehicles" && vehicle && <p>{[vehicle.seats + " seats", vehicle.airConditioned ? "Air-conditioned" : "", vehicle.luggage, ...vehicle.amenities.slice(0, 3)].filter(Boolean).join(" · ")}</p>}
           {type === "events" && occasion && <p>{occasion.services.slice(0, 4).join(" · ")}</p>}
-          <Link href={detailHref}>
-            {type === "tours" ? (!custom && tour ? "View itinerary" : destination ? "View destination" : "All packages")
-              : type === "vehicles" ? (vehicle ? "View vehicle details" : "View the fleet") : "Open event configurator"}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
+          {type === "vehicles" && (
+            <Link href="/fleet">View the fleet <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          )}
         </div>
 
         {type === "vehicles" && <>
@@ -244,7 +240,7 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
       <button className="gj-button" type="submit" disabled={sending || (type === "events" && !occasion)}>
         {sending ? "Sending enquiry…" : "Send enquiry"} <ArrowRight size={17} aria-hidden="true" />
       </button>
-      <p className="gj-form-note">The team will follow up to discuss your request. <Link href="/privacy">Privacy policy</Link></p>
+      <p className="gj-form-note">The team will follow up to discuss your request.</p>
     </form>
   );
 }
@@ -296,15 +292,6 @@ export function ServicePanel({ request, onClose, estimator }: { request: PanelRe
           <a href={`tel:${settings.phoneE164}`}>{settings.phoneDisplay}</a>
           <a href={`mailto:${settings.email}`}>{settings.email}</a>
           <a href={whatsappLink(settings.whatsappE164, waMessages.general())}>WhatsApp <ArrowUpRight size={15} aria-hidden="true" /></a>
-          <Link href="/contact">Contact page <ArrowUpRight size={15} aria-hidden="true" /></Link>
-          <nav className="gj-contact-nav" aria-label="More from Happiness Projects">
-            <Link href="/services" onClick={onClose}>All services</Link>
-            <Link href="/about">About</Link>
-            <Link href="/destinations">Destinations</Link>
-            <Link href="/plan">Custom itinerary</Link>
-            <Link href="/journal">Journal</Link>
-            <Link href="/wishlist">Wishlist</Link>
-          </nav>
         </div> : <ServiceForm request={{ type: current, destination: request.type === "tours" ? request.destination : undefined }} />}
       </div>
     </dialog>

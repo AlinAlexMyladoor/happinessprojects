@@ -17,7 +17,7 @@ const NAV: { href: string; label: string; perm: Permission; icon: typeof Inbox }
   { href: "/admin/packages", label: "Packages", perm: "packages.read", icon: Route },
   { href: "/admin/destinations", label: "Destinations", perm: "packages.read", icon: MapPin },
   { href: "/admin/events", label: "Events", perm: "events.read", icon: PartyPopper },
-  { href: "/admin/content", label: "Site & Hero", perm: "settings.write", icon: Globe },
+  { href: "/admin/content", label: "Website settings", perm: "settings.write", icon: Globe },
   { href: "/admin/reports", label: "Reports", perm: "reports.read", icon: BarChart3 },
   { href: "/admin/finance", label: "Finance", perm: "finance.read", icon: Wallet },
   { href: "/admin/templates", label: "Templates", perm: "enquiries.write", icon: MessageSquareText },
@@ -28,7 +28,7 @@ const NAV: { href: string; label: string; perm: Permission; icon: typeof Inbox }
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  if (!isStaff(user.role)) redirect("/driver");
+  if (!isStaff(user.role)) redirect("/admin/driver");
   const items = NAV.filter((n) => can(user.role, n.perm));
   return (
     <div className="min-h-screen bg-ivory md:flex">
