@@ -171,7 +171,7 @@ async function monitor(page) {
       await scroll(page, pct / 100);
       await page.waitForFunction(
         (t) => Math.abs(+document.querySelector(".gj-stage").style.getPropertyValue("--gj-progress") - t) < 0.002,
-        pct / 100,
+        pct === 100 ? 0 : pct / 100,
       );
       await page.evaluate(
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),

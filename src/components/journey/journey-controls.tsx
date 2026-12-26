@@ -46,7 +46,7 @@ export function JourneyHeader({ onHome, standalone = false }: JourneyHeaderProps
 export function QuickContact() {
   const { catalog, openWhatsappPreview } = useSiteState();
   return (
-    <div className="gj-float-stack" role="group" aria-label="Quick contact">
+    <div className="gj-float-stack gj-theme" role="group" aria-label="Quick contact">
       <button
         type="button"
         className="gj-float-btn"

@@ -6,10 +6,6 @@
   font-family: var(--gj-sans);
 }
 
-.gj .gj-top-nav :is(button, a):not([aria-current]):is(:hover, :focus-visible) {
-  color: #946221;
-}
-
 .gj-stage {
   --gj-light: 1;
   --gj-progress: 0;
