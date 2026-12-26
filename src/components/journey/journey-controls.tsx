@@ -43,10 +43,19 @@ export function JourneyHeader({ onHome, standalone = false }: JourneyHeaderProps
   );
 }
 
+function WhatsAppIcon() {
+  return (
+    <svg width="26" height="26" viewBox="280 84 840 840" fill="currentColor" aria-hidden="true">
+      <path fillRule="evenodd" d="M713 116c210 0 380 169 380 377S923 870 713 870c-65 0-125-16-178-49l-230 69 78-209c-33-57-50-121-50-188 0-208 170-377 380-377Zm0 63c-174 0-316 140-316 314 0 65 19 125 60 180l-46 118 132-39c50 34 107 54 170 54 173 0 314-140 314-313S886 179 713 179Z" />
+      <path d="M600 311c10 0 17 4 22 13l42 79c6 12 3 22-6 30l-20 19c-7 6-7 12-3 20 24 43 82 99 127 118 10 4 16 2 22-5l22-28c7-9 17-11 28-6l74 36c11 5 13 15 10 28-7 39-45 69-88 71-54 2-112-28-166-74-59-50-112-119-132-178-11-34-2-67 17-92 14-18 33-31 51-31Z" />
+    </svg>
+  );
+}
+
 export function QuickContact() {
   const { catalog, openWhatsappPreview } = useSiteState();
   return (
-    <div className="gj-float-stack" role="group" aria-label="Quick contact">
+    <div className="gj-float-stack gj-theme" role="group" aria-label="Quick contact">
       <button
         type="button"
         className="gj-float-btn"
@@ -54,10 +63,7 @@ export function QuickContact() {
         title="WhatsApp"
         onClick={() => openWhatsappPreview(waMessages.general(), "General Enquiry")}
       >
-        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 25l1.8-6A11 11 0 1 1 9 23.2z" />
-          <path d="M10 9c-1 2 0 5 3 8s6 4 8 3c.5-1 .3-1.7-.3-2l-2-1c-.6-.2-1 .3-1.4.8-1.5-.6-3.2-2.3-3.8-3.8.5-.4 1-.8.8-1.4l-1-2c-.3-.6-1-.8-2.3-.6z" fill="currentColor" stroke="none" />
-        </svg>
+        <WhatsAppIcon />
       </button>
       <a
         href={`tel:${catalog.settings.phoneE164}`}

@@ -66,24 +66,6 @@
   clip-path: polygon(0 0, 37% 0, 37% 16%, 100% 16%, 100% 100%, 0 100%);
 }
 
-.stage :global(.gj-float-stack) {
-  position: absolute;
-  right: clamp(1rem, 1.6vw, 2rem);
-  bottom: max(9.4%, env(safe-area-inset-bottom));
-  gap: 12px;
-}
-
-.stage :global(.gj-float-btn) { width: 48px; height: 48px; }
-
-@media (min-width: 1024px) {
-  .stage :global(.gj-header) { padding-top: max(15px, env(safe-area-inset-top)); }
-  .stage :global(.gj-brand) { top: max(15px, env(safe-area-inset-top)); left: 4.15vw; }
-  .stage :global(.gj-brand img) { width: clamp(124px, 10.7vw, 195px) !important; }
-  .stage :global(.gj-top-nav) { height: 48px; }
-  .stage :global(.gj-top-nav a) { padding-inline: clamp(13px, 1.05vw, 20px); }
-  .stage :global(.gj-top-nav a[aria-current="page"]) { height: 38px; min-height: 38px; padding-inline: 21px; }
-}
-
 .canvas {
   position: absolute;
   top: calc(50% + var(--reserve) / 2);
@@ -567,7 +549,7 @@ body:has(.dialog[open]) { overflow: hidden; }
     min-height: 100svh;
     height: calc((1060px + var(--space)) * var(--scale));
   }
-  .scenery .foliage, .stage :global(.gj-float-stack) { display: none; }
+  .scenery .foliage { display: none; }
   .palmLeft { left: -42px; top: 15%; width: 88px; }
   .palmRight { right: -26px; top: 8%; width: 112px; }
   .canvas { height: calc(1060px + var(--space)); }

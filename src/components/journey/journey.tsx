@@ -9,7 +9,7 @@ import { ToursHero } from "./tours-hero";
 import { VehiclesHero } from "./vehicles-hero";
 import { EventsHero } from "./events-hero";
 import { GoldPillButton } from "./gold-pill-button";
-import { chapters, clamp, copy, ease, segment, fallbacks, type Chapter } from "./timeline";
+import { chapters, loopStart, clamp, copy, ease, segment, fallbacks, type Chapter } from "./timeline";
 import type { Rig } from "./flight";
 import dynamic from "next/dynamic";
 import "./journey.css";
@@ -49,11 +49,11 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   const opener = useRef<HTMLElement | null>(null);
   const locked = useRef(false);
   const looping = useRef(false);
-  const loopTimer = useRef<number | null>(null);
+  const loopVeil = useRef<HTMLDivElement>(null);
+  const loopAnimation = useRef<Animation | null>(null);
   const progress = useRef(0);
   const active = useRef(0);
   const [chapter, setChapter] = useState(0);
-  const [loopFade, setLoopFade] = useState(false);
   const [paused, setPaused] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -63,24 +63,47 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   const success = useCallback(() => setReady(true), []);
   const failure = useCallback(() => setFailed(true), []);
 
-  const wrapToOpening = useCallback(() => {
-    if (looping.current) return;
+  const wrapToOpening = useCallback((still: boolean) => {
+    if (looping.current || locked.current) return;
+    const reset = () => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      progress.current = 0;
+      sync.current();
+    };
+    const veil = loopVeil.current;
+    if (still || !veil) {
+      reset();
+      return;
+    }
+
     looping.current = true;
-    setLoopFade(true);
-    if (loopTimer.current !== null) window.clearTimeout(loopTimer.current);
-    window.scrollTo({ top: 0, behavior: "instant" });
-    progress.current = 0;
-    loopTimer.current = window.setTimeout(() => {
-      setLoopFade(false);
-      loopTimer.current = null;
-    }, 900);
-    requestAnimationFrame(() => {
-      looping.current = false;
+    const opacity = Number(getComputedStyle(veil).opacity);
+    loopAnimation.current?.cancel();
+    const cover = veil.animate([{ opacity }, { opacity: 1 }], {
+      duration: Math.max(80, 320 * (1 - opacity)),
+      easing: "ease-out",
+      fill: "forwards",
     });
+    loopAnimation.current = cover;
+    void cover.finished.then(() => {
+      if (!locked.current) reset();
+      looping.current = false;
+      const reveal = veil.animate(
+        [{ opacity: 1 }, { opacity: 1, offset: 0.12 }, { opacity: 0 }],
+        { duration: 700, easing: "ease-in-out" },
+      );
+      loopAnimation.current = reveal;
+      cover.cancel();
+      void reveal.finished.then(() => {
+        loopAnimation.current = null;
+      }, () => {});
+    }, () => {});
   }, []);
 
   useEffect(() => () => {
-    if (loopTimer.current !== null) window.clearTimeout(loopTimer.current);
+    loopAnimation.current?.cancel();
+    loopAnimation.current = null;
+    looping.current = false;
   }, []);
 
   useEffect(() => {
@@ -141,8 +164,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     const host = stage.current;
     if (!node || !host) return;
     const maxScroll = Math.max(1, node.offsetHeight - host.offsetHeight);
-    const loopScroll = maxScroll * 0.992;
-    if (window.scrollY >= loopScroll - 2) window.scrollTo({ top: 0, behavior: "instant" });
+    const loopScroll = maxScroll * loopStart;
 
     let raf = 0;
     let last = performance.now();
@@ -152,9 +174,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       const dt = Math.min(64, now - last);
       last = now;
       const next = window.scrollY + dt * speed;
-      if (next >= loopScroll) {
-        wrapToOpening();
-      } else {
+      if (!loopAnimation.current) {
         window.scrollTo({ top: next, behavior: "instant" });
       }
       raf = requestAnimationFrame(step);
@@ -173,7 +193,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       window.removeEventListener("touchstart", cancel);
       window.removeEventListener("keydown", onKey);
     };
-  }, [autoPlay, paused, reduced, panel, wrapToOpening]);
+  }, [autoPlay, paused, reduced, panel]);
 
   useEffect(() => {
     const host = stage.current;
@@ -199,9 +219,22 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         host.style.setProperty("--gj-px", ribbonFrame.current.x.toFixed(4));
         host.style.setProperty("--gj-py", ribbonFrame.current.y.toFixed(4));
       }
-      if (!locked.current) progress.current = clamp((window.scrollY - trackTop) / travel);
-      const p = progress.current;
       const still = minimal();
+      if (!locked.current) {
+        const next = clamp((window.scrollY - trackTop) / travel);
+        if (next >= loopStart) {
+          wrapToOpening(still);
+        } else {
+          // Reverse scrolling during the fade keeps the current journey position.
+          if (looping.current) {
+            loopAnimation.current?.cancel();
+            loopAnimation.current = null;
+            looping.current = false;
+          }
+          progress.current = next;
+        }
+      }
+      const p = progress.current;
       if (p === paintedProgress && still === paintedStill && locked.current === paintedLocked) return;
       paintedProgress = p;
       paintedStill = still;
@@ -231,7 +264,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
               : idx === 3
                 ? 1 - ease(0.79, 0.84, p)
                 : 1;
-      const veil = still ? 0 : ease(0.955, 0.992, p);
+      const veil = still ? 0 : ease(0.955, loopStart, p);
       const copyVal = still ? 1 : reveal * conceal;
       host.style.setProperty("--gj-veil", String(veil));
       host.style.setProperty("--gj-copy", String(copyVal));
@@ -300,7 +333,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.removeEventListener("pointermove", pointer);
       host.removeEventListener("pointerleave", resetPointer);
     };
-  }, [paused]);
+  }, [paused, wrapToOpening]);
 
   const initialGo = useRef(go);
   useEffect(() => {
@@ -345,7 +378,6 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         data-paused={paused || reduced}
         data-entered={(ready || failed) && introDone}
         data-chapter={scene.id}
-        data-loop-fade={loopFade}
         data-renderer={failed ? "fallback" : ready ? "webgl" : "loading"}
       >
         {(!ready || failed) && (
@@ -416,7 +448,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         )}
         <div className="gj-atmosphere" aria-hidden="true" />
         <div className="gj-grade" aria-hidden="true" />
-        <div className="gj-loop-veil" aria-hidden="true" />
+        <div ref={loopVeil} className="gj-loop-veil" aria-hidden="true" />
         {/* Opening-only exact extracted corner foliage & etched heritage skyline */}
         <div className="gj-opening-decor" aria-hidden="true">
           <img src="/journey/ui/leaf-tl.webp" alt="" className="gj-leaf-tl" />
