@@ -7,6 +7,7 @@ import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } f
 import { ArrowLeft, ArrowRight, ArrowUpRight, Car, Pause, Phone, Play, X } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
+import { ServicePanel, type PanelRequest } from "@/components/journey/service-panel";
 import { services, servicePhones, type Service } from "./services-data";
 import styles from "./services.module.css";
 
@@ -172,14 +173,16 @@ export function ServicesGallery() {
   const stepRef = useRef(initialIndex);
   const dialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState<number | null>(null);
+  const [enquiryPanel, setEnquiryPanel] = useState<PanelRequest | null>(null);
   const [photosPaused, setPhotosPaused] = useState(false);
   const photoCount = service.photos.length;
   const photosPlaying = !reduced && !photosPaused && photoCount > 1;
   const swipeStart = useRef<number | null>(null);
   const explore = useRef<HTMLButtonElement>(null);
+  const enquiryTrigger = useRef<HTMLButtonElement | null>(null);
   const drag = useRef<{ id: number; x: number; y: number; position: number; captured: boolean } | null>(null);
   const suppressClick = useRef(false);
-  const { openEnquiry, enquiryOpen, whatsappModal, assistantOpen } = useSiteState();
+  const { enquiryOpen, whatsappModal, assistantOpen } = useSiteState();
 
   useEffect(() => {
     // Older browsers need a numeric fallback for division of CSS lengths.
@@ -333,8 +336,17 @@ export function ServicesGallery() {
   }
 
   function enquire(item: Service) {
+    const type = item.kind === "TOUR" ? "tours" : item.kind === "VEHICLE" ? "vehicles" : "events";
+    enquiryTrigger.current = explore.current;
     dialog.current?.close();
-    openEnquiry({ kind: item.kind, prefillMessage: `I’d like to enquire about ${item.title.toLowerCase()}.` });
+    setEnquiryPanel({ type });
+  }
+
+  function closeEnquiryPanel() {
+    setEnquiryPanel(null);
+    requestAnimationFrame(() => {
+      if (enquiryTrigger.current?.isConnected) enquiryTrigger.current.focus({ preventScroll: true });
+    });
   }
 
   return (
@@ -556,6 +568,7 @@ export function ServicesGallery() {
           </div>
         </div>
       </dialog>
+      {enquiryPanel && <ServicePanel request={enquiryPanel} onClose={closeEnquiryPanel} estimator={null} />}
     </div>
   );
 }

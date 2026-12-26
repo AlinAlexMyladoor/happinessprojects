@@ -3,7 +3,7 @@
 ## Home enquiry panels
 
 - Checked the animated headings and reduced-motion setting in each panel. Expanded and collapsed preview details, checked the phone format indicator and personalized note, and toggled a suggestion while preserving typed notes. Confirmed the full phone number fits at 320 pixels after stacking contact fields.
-- Opened Tours, Vehicles and Events from the local homepage in Chrome at 1440 × 900. Checked their scenic headers and preview cards at 390 pixels and verified all three panels fit at 320 pixels with reduced motion enabled.
+- Opened Tours, Vehicles and Events from the local homepage in Chrome at 1440 × 900. Checked their scenic headers and preview cards at 390 pixels and verified all three panels fit at 320 pixels with reduced motion enabled. The regression check now verifies each panel loads its matching local scene image.
 - Checked that the quantity buttons update the summary, a three-day tour starting on 12 May shows 12–14 May, and a group exceeding the selected vehicle’s capacity sees the extra seats needed.
 - Journey verification passed with the screenshot matrix disabled, including intercepted submissions, validation retry, Escape, and restoration of focus and scroll position.
 
@@ -348,6 +348,12 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - Compared the live layout with the supplied reference at 1672 × 941. Also inspected Chrome captures at 1440 × 900, 390 × 844 and 320 × 568. The wallpaper and foliage loaded, and the page had no horizontal overflow, footer, or scroll icon.
 - Checked all three carousel stops, keyboard wrapping, phone swipes, photo navigation, Escape, the fleet link, the vehicle enquiry drawer and the desktop concierge launcher. No enquiries were sent.
 - TypeScript and unit tests passed. The separate homepage smoke run timed out at the Vehicles button while the homepage preloader intercepted the click.
+
+## Journey enquiry drawers
+
+- Checked the Tours, Vehicles and Events drawers in local Chrome at 1440 × 900 and 390 × 900 with reduced motion and the WebGL fallback. The drawers had no horizontal overflow, and Tours and Events displayed no images.
+- Confirmed that the Tours drawer lists destinations without a package selector. Choosing Other revealed a required text input that rejects whitespace. The intercepted submission included the typed destination.
+- Confirmed that Vehicle category filters the preferences and that changing category clears the previous preference. The gold **View the fleet** button opened the fleet page. All 12 vehicle names matched the fleet browser in the same order.
 
 ## Reproduce locally
 

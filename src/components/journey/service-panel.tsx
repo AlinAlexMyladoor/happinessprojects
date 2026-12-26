@@ -5,7 +5,8 @@ import { ArrowRight, ArrowUpRight, Calendar, Car, Check, ChevronDown, Compass, L
 import Link from "next/link";
 import { useSiteState } from "@/components/providers/site-state";
 import { useEnquiry } from "@/components/forms/use-enquiry";
-import { imageUrl, media } from "@/lib/content/media";
+import { getPublicFleet } from "@/lib/content/fleet";
+import { imageUrl } from "@/lib/content/media";
 import type { MediaAsset } from "@/lib/content/types";
 import { whatsappLink, waMessages } from "@/lib/whatsapp";
 import { normalisePhone } from "@/lib/phone-client";
@@ -25,20 +26,20 @@ const headings = {
 
 const labels = { tours: "Tour packages", vehicles: "Vehicle booking", events: "Event management" };
 const serviceIcons = { tours: Compass, vehicles: Car, events: PartyPopper };
+const vehicleCategories = { car: "Car", muv: "MUV", traveller: "Traveller", van: "Van", bus: "Bus" } as const;
+const otherDestination = ":other";
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function dateRange(start: string, days: number, end: string) {
+function dateRange(start: string, end: string) {
   if (!start) return "";
   const first = new Date(start);
   if (end && end >= start) return dateFormat.formatRange(first, new Date(end));
-  const last = new Date(first);
-  last.setUTCDate(first.getUTCDate() + days - 1);
-  return dateFormat.formatRange(first, last);
+  return dateFormat.format(first);
 }
 
 function Field({ name, label, error, children }: { name: string; label: string; error?: string; children: ReactNode }) {
   return (
-    <div className={`gj-field${["email", "eventCategory", "eventLocation"].includes(name) ? " gj-wide" : ""}`}>
+    <div className={`gj-field${["email", "destinationFilter", "customDestination", "eventCategory", "eventLocation"].includes(name) ? " gj-wide" : ""}`}>
       <label htmlFor={`gj-field-${name}`}>{label}</label>
       {children}
       {error && <span className="gj-field-error" id={`gj-error-${name}`}>{error}</span>}
@@ -81,35 +82,23 @@ function Requirements({ type, error }: { type: Service; error?: string }) {
   );
 }
 
-const editorialFallbacks: Record<string, MediaAsset> = {
-  munnar: media.heroMunnar,
-  alleppey: { src: "/story/lagoon.webp", alt: "Illustration of a Kerala houseboat at dusk", tone: "lagoon", representative: true },
-  kochi: media.heroKochi,
-  kumarakom: { src: "/story/lagoon.webp", alt: "Illustration of a Kerala houseboat at dusk", tone: "lagoon", representative: true },
-  weddings: media.eventBackwater,
-  "receptions-anniversaries": media.eventBackwater,
-};
-
-function PreviewPhoto({ image, fallback }: { image: MediaAsset; fallback?: MediaAsset }) {
+function PreviewPhoto({ image }: { image: MediaAsset }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const original = image.src && !failed;
-  const backup = !loaded && fallback?.src;
-  const visible = loaded ? image : backup ? fallback : undefined;
+  if (!image.src || failed) return null;
+
   return (
-    <figure className="gj-preview-figure" hidden={!original && !backup}>
+    <figure className="gj-preview-figure">
       <div className="gj-preview-image">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {backup && <img src={backup} alt={fallback?.alt ?? ""} decoding="async" />}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {original && <img src={imageUrl(image.src!, 960)} alt={loaded ? image.alt : ""} decoding="async"
-          onLoad={() => setLoaded(true)} onError={() => { setLoaded(false); setFailed(true); }}
-          style={{ opacity: loaded ? 1 : 0 }} />}
+        <img src={imageUrl(image.src, 960)} alt={loaded ? image.alt : ""} decoding="async"
+          onLoad={() => setLoaded(true)} onError={() => setFailed(true)}
+          style={{ opacity: loaded ? 1 : 0 }} />
       </div>
-      {visible && (visible.representative || visible.credit || visible === fallback) && (
+      {loaded && (image.representative || image.credit) && (
         <figcaption className="gj-image-label">
-          {visible.representative ? "Representative image" : "Editorial image"}
-          {visible.credit && <> · <a href={visible.credit.url}>{visible.credit.name}</a></>}
+          {image.representative ? "Representative image" : "Editorial image"}
+          {image.credit && <> · <a href={image.credit.url}>{image.credit.name}</a></>}
         </figcaption>
       )}
     </figure>
@@ -124,7 +113,6 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
   const [firstName, setFirstName] = useState("");
   const [phoneReady, setPhoneReady] = useState(false);
   const [place, setPlace] = useState(request.destination ?? "");
-  const [chosenPackage, setChosenPackage] = useState("");
   const [vehicleType, setVehicleType] = useState("");
   const [chosenVehicle, setChosenVehicle] = useState("");
   const [chosenEvent, setChosenEvent] = useState(catalog.eventCategories[0]?.slug ?? "");
@@ -138,24 +126,17 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
   const limit = type === "events" ? 20000 : 200;
   const Icon = serviceIcons[type];
   const destination = catalog.destinations.find((item) => item.slug === place);
-  const packages = catalog.packages.filter((item) => !place || item.destinationSlugs.includes(place));
-  const tour = packages.find((item) => item.slug === chosenPackage) ?? packages[0];
-  const fleet = catalog.vehicles.filter((item) => item.status === "active");
-  const categories = [...new Set(fleet.map((item) => item.category))];
+  const fleet = getPublicFleet(catalog.vehicles);
+  const categories = Object.entries(vehicleCategories).filter(([category]) => fleet.some((item) => item.category === category));
   const matchingFleet = fleet.filter((item) => !vehicleType || item.category === vehicleType);
   const vehicle = matchingFleet.find((item) => item.slug === chosenVehicle);
   const occasion = catalog.eventCategories.find((item) => item.slug === chosenEvent);
-  const [custom, setCustom] = useState(false);
-  const preview = type === "tours" ? (custom ? destination : tour ?? destination) : type === "vehicles" ? vehicle : occasion;
-  const description = preview && ("overview" in preview ? preview.overview : preview.summary);
-  const previewTitle = preview && ("title" in preview ? preview.title : preview.name);
-  const dates = dateRange(startDate, type === "tours" && !custom && tour ? tour.days : 1, endDate);
+  const preview = type === "tours" ? destination : type === "vehicles" ? vehicle : occasion;
+  const dates = dateRange(startDate, endDate);
   const seatsNeeded = vehicle ? Number(count) - vehicle.seats : 0;
-  const details = type === "tours" && !custom && tour
-    ? [tour.days + " days", tour.nights + " nights", ...tour.highlights.slice(0, 3)]
-    : type === "vehicles" && vehicle
-      ? [vehicle.seats + " seats", vehicle.airConditioned ? "Air-conditioned" : "", vehicle.luggage, ...vehicle.amenities.slice(0, 3)]
-      : type === "events" && occasion ? occasion.services.slice(0, 4) : [];
+  const details = type === "vehicles" && vehicle
+    ? [vehicle.seats + " seats", vehicle.airConditioned ? "Air-conditioned" : "", vehicle.luggage, ...vehicle.amenities.slice(0, 3)]
+    : type === "events" && occasion ? occasion.services.slice(0, 4) : [];
   const errors = state.status === "error" ? state.fields : {};
   const sending = state.status === "sending";
 
@@ -176,9 +157,10 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
     const contact = { name: read("name"), phone: read("phone"), email: read("email"), message: read("message"), website: read("website") };
     let payload: Record<string, unknown>;
     if (type === "tours") {
-      payload = { kind: "TOUR", packageSlug: !custom && tour ? tour.slug : "custom-kerala-journey",
+      const preferredDestination = place === otherDestination ? read("customDestination") : destination?.name;
+      payload = { kind: "TOUR", packageSlug: "custom-kerala-journey",
         startDate, passengers: number("passengers"),
-        message: custom || !tour ? [destination?.name && `Preferred destination: ${destination.name}`, contact.message].filter(Boolean).join("\n").slice(0, 1500) : contact.message };
+        message: [preferredDestination && `Preferred destination: ${preferredDestination}`, contact.message].filter(Boolean).join("\n").slice(0, 1500) };
     } else if (type === "vehicles") {
       payload = { kind: "VEHICLE", vehicleSlug: vehicle?.slug, pickup: read("pickup"), destination: read("destination"),
         startDate, endDate: read("endDate"), passengers: number("passengers"),
@@ -209,26 +191,26 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
         <h3 className="gj-section-title gj-wide"><Icon size={19} aria-hidden="true" />{type === "events" ? "Event details" : "Trip details"}</h3>
         {type === "tours" && <>
           <Field name="destinationFilter" label="Destination">
-            <select id="gj-field-destinationFilter" name="destinationFilter" value={place} onChange={(event) => { setPlace(event.target.value); setChosenPackage(""); setCustom(false); }}>
-              <option value="">All destinations</option>
+            <select {...attrs("destinationFilter")} value={place} onChange={(event) => setPlace(event.target.value)}>
+              <option value="">No preference</option>
               {catalog.destinations.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+              <option value={otherDestination}>Other</option>
             </select>
           </Field>
-          <Field name="packageSlug" label="Tour package" error={errors.packageSlug}>
-            <select {...attrs("packageSlug")} value={custom ? "custom" : tour?.slug ?? "custom"} onChange={(event) => {
-              setCustom(event.target.value === "custom");
-              setChosenPackage(event.target.value);
-            }}>
-              {packages.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
-              <option value="custom">Custom journey</option>
-            </select>
-          </Field>
+          {place === otherDestination && <Field name="customDestination" label="Enter your destination">
+            <input {...attrs("customDestination")} placeholder="City or region" maxLength={120} pattern=".*\S.*" required />
+          </Field>}
         </>}
         {type === "vehicles" && <>
+          <Link className="gj-fleet-link gj-wide" href="/fleet">
+            <Car size={22} aria-hidden="true" />
+            <span>View the fleet</span>
+            <ArrowUpRight size={19} aria-hidden="true" />
+          </Link>
           <Field name="vehicleCategory" label="Vehicle category">
             <select id="gj-field-vehicleCategory" value={vehicleType} onChange={(event) => { setVehicleType(event.target.value); setChosenVehicle(""); }}>
               <option value="">All categories</option>
-              {categories.map((item) => <option key={item} value={item}>{item[0].toUpperCase() + item.slice(1)}</option>)}
+              {categories.map(([category, label]) => <option key={category} value={category}>{label}</option>)}
             </select>
           </Field>
           <Field name="vehicleSlug" label="Vehicle preference" error={errors.vehicleSlug}>
@@ -245,21 +227,16 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
           </select>
         </Field>}
 
-        {(preview || type === "vehicles") && (
-          <div key={preview?.slug ?? type} className="gj-preview gj-wide">
-            {preview?.image.src && <PreviewPhoto image={preview.image}
-              fallback={editorialFallbacks[preview.slug] ?? (type === "tours" && !custom && tour
-                ? editorialFallbacks[tour.destinationSlugs[0]] : undefined)} />}
+        {preview && (
+          <div key={preview.slug} className="gj-preview gj-wide">
+            {type === "vehicles" && vehicle?.image.src && <PreviewPhoto image={vehicle.image} />}
             <div>
-              {previewTitle && <h3>{previewTitle}</h3>}
+              <h3>{preview.name}</h3>
               {details.length > 0 && <p>{details.filter(Boolean).join(" · ")}</p>}
-              {description && <details>
+              {preview.summary && <details>
                 <summary><span>View details</span><span>Hide details</span><ChevronDown size={15} aria-hidden="true" /></summary>
-                <p>{description}</p>
+                <p>{preview.summary}</p>
               </details>}
-              {type === "vehicles" && (
-                <Link href="/fleet">View the fleet <ArrowUpRight size={15} aria-hidden="true" /></Link>
-              )}
             </div>
           </div>
         )}
@@ -350,7 +327,7 @@ export function ServicePanel({ request, onClose, estimator }: { request: PanelRe
     <dialog ref={dialog} className="gj-dialog" aria-labelledby={title} onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="gj-drawer">
-        <div className="gj-drawer-top" key={current}>
+        <div className="gj-drawer-top" data-scene="true" key={current}>
           <div className="gj-panel-scene" aria-hidden="true" style={{ backgroundImage: `url(/journey/services/${scene}.webp)` }} />
           <div className="gj-panel-lights" aria-hidden="true"><i /><i /><i /><i /><i /></div>
           <div>
