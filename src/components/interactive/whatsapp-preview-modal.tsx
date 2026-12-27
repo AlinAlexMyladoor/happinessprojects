@@ -53,7 +53,7 @@ export function WhatsappPreviewModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
-            className="relative z-10 w-full max-w-lg rounded-t-3xl bg-ivory-50 p-5 text-navy shadow-lift pb-safe sm:rounded-3xl sm:p-6"
+            className="relative z-10 w-full max-w-lg max-lg:max-h-[94dvh] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:pb-5 rounded-t-3xl bg-ivory-50 p-5 text-navy shadow-lift pb-safe sm:rounded-3xl sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -90,7 +90,7 @@ export function WhatsappPreviewModal() {
                 {copied ? <Check className="h-4 w-4 text-teal" /> : <Copy className="h-4 w-4" />}
                 {copied ? t.whatsapp.copied : t.whatsapp.copy}
               </button>
-              <div className="flex gap-2">
+              <div className="flex max-lg:flex-wrap gap-2">
                 <button type="button" onClick={closeWhatsappPreview} className="btn-ghost min-h-[44px] px-4 text-xs">
                   {t.whatsapp.cancel}
                 </button>

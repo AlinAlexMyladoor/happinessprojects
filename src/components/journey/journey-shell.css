@@ -240,3 +240,30 @@
 @media (orientation: landscape) and (max-height: 575px) {
   .gj-header { padding-top: .35rem; }
 }
+
+/* Keep the logo and all four destinations within one thumb-friendly row. */
+@media screen and (max-width: 820px), screen and (max-width: 960px) and (max-height: 575px) {
+  .gj-header, .gj-header.gj-header-standalone {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: max(.45rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) 0 max(.5rem, env(safe-area-inset-left));
+    gap: .3rem;
+    min-height: 0;
+  }
+  .gj-brand { position: static; grid-area: 1 / 1; }
+  .gj-header { --mobile-logo-width: min(25vw, 6.25rem); }
+  .gj-brand img { width: var(--mobile-logo-width) !important; }
+  .gj-top-nav {
+    grid-area: 1 / 2;
+    justify-self: end;
+    height: 50px;
+    padding: 3px;
+  }
+  .gj-top-nav a, .gj-top-nav a[aria-current="page"] {
+    min-height: 44px;
+    font-size: clamp(.79rem, 3.7vw, .96rem);
+    padding-inline: clamp(.35rem, 2vw, 1.25rem);
+  }
+  .gj-float-stack { gap: .45rem; right: max(.55rem, env(safe-area-inset-right)); }
+  .gj-float-btn { width: 44px; height: 44px; }
+  .gj-float-btn svg { width: 21px; height: 21px; }
+}

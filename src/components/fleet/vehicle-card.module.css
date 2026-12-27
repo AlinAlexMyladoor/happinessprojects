@@ -176,3 +176,7 @@
   .specs > div:nth-child(3) { grid-column: 1 / -1; }
   .actions { max-width: 94%; }
 }
+
+@media screen and (max-width: 570px) {
+  .viewer { grid-template-columns: 44px minmax(0, 1fr) 44px; padding: 0; }
+}
