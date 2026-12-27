@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Car, Pause, Phone, Play, X } from 
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import "@/components/journey/journey.css";
-import { services, servicePhones, type Service } from "./services-data";
+import { services, type Service } from "./services-data";
 import styles from "./services.module.css";
 
 const mobileQuery = "(max-width: 1023px)";
@@ -153,11 +153,11 @@ function ServiceEmblem({ service }: { service: Service }) {
 }
 
 function PhoneLinks() {
+  const { catalog: { settings } } = useSiteState();
+  if (!settings.phoneE164) return null;
   return (
     <div className={styles.phones}>
-      {servicePhones.map((phone) => (
-        <a key={phone.href} href={phone.href}><Phone size={15} aria-hidden="true" /> {phone.display}</a>
-      ))}
+      <a href={`tel:${settings.phoneE164}`}><Phone size={15} aria-hidden="true" /> {settings.phoneDisplay}</a>
     </div>
   );
 }

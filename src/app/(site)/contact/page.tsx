@@ -19,7 +19,7 @@ export default async function ContactPage() {
   const mapQuery = encodeURIComponent(address);
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
   const links = [
-    ...(settings.phoneE164 ? [{ Icon: Phone, title: "Call us directly", text: settings.phoneDisplay, action: "Call now", href: `tel:${settings.phoneE164}` }] : []),
+    ...(settings.phoneE164 ? [{ Icon: Phone, title: "Call us directly", name: "Ramadas Kuttan Njharekkat", text: settings.phoneDisplay, action: "Call now", href: `tel:${settings.phoneE164}` }] : []),
     ...(settings.email ? [{ Icon: Mail, title: "Send an email", text: settings.email, action: "Email us", href: `mailto:${settings.email}` }] : []),
     ...(settings.whatsappE164 ? [{ Icon: MessageCircle, title: "WhatsApp us", text: "Chat about your plans", action: "Open WhatsApp", href: whatsappLink(settings.whatsappE164, waMessages.general()), external: true }] : []),
   ];
@@ -43,11 +43,12 @@ export default async function ContactPage() {
               </a>
             </div>
           </div>
-          {links.map(({ Icon, title, text, action, href, external }) => (
+          {links.map(({ Icon, title, name, text, action, href, external }) => (
             <a className={styles.channel} key={title} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
               <span className={styles.icon}><Icon aria-hidden="true" /></span>
               <span className={styles.channelCopy}>
                 <strong>{title}</strong>
+                {name && <span>{name}</span>}
                 <span>{text}</span>
                 <span className={styles.channelAction}>{action} <ArrowUpRight aria-hidden="true" /></span>
               </span>

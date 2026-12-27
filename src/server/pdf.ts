@@ -6,6 +6,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { db, nullOrMissing, transaction } from "./db";
 import { nextReference } from "./references";
 import { fromPaise } from "@/lib/money";
+import { content } from "@/lib/content";
 import { OpsError } from "./bookings";
 import { STATUS_LABEL } from "@/lib/booking-machine";
 
@@ -61,7 +62,7 @@ function wrap(s: string, font: PDFFont, size: number, maxW: number): string[] {
 async function load(bookingId: string) {
   const [b, s] = await Promise.all([
     db().booking.findUnique({ where: { id: bookingId }, include: { enquiry: { include: { customer: true } }, payments: { where: nullOrMissing("voidedAt"), orderBy: { createdAt: "asc" } }, assignments: { where: nullOrMissing("releasedAt"), include: { vehicle: true, driver: true } } } }),
-    db().businessSettings.findUniqueOrThrow({ where: { id: "main" } }),
+    content.getSettings(),
   ]);
   if (!b) throw new OpsError("Booking not found", "not_found");
   return { b, s, e: b.enquiry, c: b.enquiry.customer };
@@ -109,7 +110,7 @@ export async function invoicePdf(bookingId: string) {
 export async function receiptPdf(paymentId: string) {
   const p = await db().payment.findUnique({ where: { id: paymentId }, include: { booking: { include: { enquiry: { include: { customer: true } } } } } });
   if (!p) throw new OpsError("Payment not found", "not_found");
-  const s = await db().businessSettings.findUniqueOrThrow({ where: { id: "main" } });
+  const s = await content.getSettings();
   const others = await db().payment.aggregate({ where: { bookingId: p.bookingId, ...nullOrMissing("voidedAt") }, _sum: { amountPaise: true } });
   const d = await Doc.create(); await d.newPage("Payment receipt", p.receiptNo);
   if (p.voidedAt) { d.text(`VOID — ${p.voidReason ?? ""}`, { bold: true, size: 14, color: rgb(0.8, 0.2, 0.15) }); d.y -= 6; }

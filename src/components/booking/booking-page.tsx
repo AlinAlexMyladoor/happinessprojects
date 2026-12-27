@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, BriefcaseBusiness, Building2, CalendarDays, CarFront, Check,
-  ChevronLeft, ChevronRight, ClipboardCheck, GraduationCap, Clock3, Flag, Heart, Landmark, Luggage, MapPin, MoreHorizontal, Phone, Plane, Printer,
+  ChevronLeft, ChevronRight, ClipboardCheck, GraduationCap, Clock3, Flag, Heart, Landmark, Luggage, Mail, MapPin, MoreHorizontal, Phone, Plane, Printer,
   Snowflake, UserRound, Users,
 } from "lucide-react";
 import { useEnquiry } from "@/components/forms/use-enquiry";
@@ -297,6 +297,10 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
         {state.status === "done" || state.status === "preview" ? (
           <section className={styles.receipt} aria-labelledby="request-title">
             <img className={styles.letterhead} src="/journey/booking/letterhead.webp" alt="Happiness Project letterhead" />
+            <div className={styles.letterheadContact}>
+              {settings.phoneE164 && <a href={`tel:${settings.phoneE164}`}><Phone aria-hidden="true" /> {settings.phoneDisplay}</a>}
+              {settings.email && <a href={`mailto:${settings.email}`}><Mail aria-hidden="true" /> {settings.email}</a>}
+            </div>
             <div className={styles.receiptBody}>
               <div className={styles.receiptHeading}>
                 <h2 ref={heading} tabIndex={-1} id="request-title">Booking acknowledgement</h2>

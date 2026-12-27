@@ -1,6 +1,7 @@
 import { requirePermission } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { OpForm, fieldCls } from "@/components/admin/op-form";
+import { currentContactDetails } from "@/lib/content/contact-details";
 import { settingsAction } from "../content-actions";
 
 export const metadata = { title: "Website Settings", robots: { index: false } };
@@ -8,7 +9,8 @@ export const metadata = { title: "Website Settings", robots: { index: false } };
 export default async function SiteContentAdminPage() {
   await requirePermission("settings.write");
 
-  const settings = await db().businessSettings.findUnique({ where: { id: "main" } });
+  const row = await db().businessSettings.findUnique({ where: { id: "main" } });
+  const settings = row && { ...row, ...currentContactDetails(row) };
 
   return (
     <div className="max-w-5xl space-y-10">
