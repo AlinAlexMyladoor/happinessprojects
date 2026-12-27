@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { ArrowUpRight, LayoutDashboard, Inbox, CalendarCheck, Car, LogOut, Search } from "lucide-react";
+import { ArrowUpRight, LayoutDashboard, Inbox, CalendarCheck, Car, LogOut, Search, ChartNoAxesColumn, Wallet } from "lucide-react";
 import { can, isStaff, type Permission } from "@/lib/permissions";
 import { requireUser } from "@/server/auth/session";
 import { redirect } from "next/navigation";
@@ -30,6 +30,10 @@ export default async function PanelLayout({
 
   if (user.mfaRequired && !user.mfaEnabled) redirect("/admin/setup");
   const items = NAV.filter(({ perm }) => can(user.role, perm));
+  const ownerMenu = user.role === "OWNER" ? [
+    { href: "/admin/reports", label: "Reports", Icon: ChartNoAxesColumn },
+    { href: "/admin/finance", label: "Finance", Icon: Wallet },
+  ] : [];
 
   return (
     <div className="admin-panel min-h-dvh bg-[#f6f7f3] text-navy md:flex">
@@ -53,7 +57,7 @@ export default async function PanelLayout({
           aria-label="Admin"
           className="flex min-h-0 gap-1 overflow-x-auto px-3 pb-2 md:flex-1 md:flex-col md:gap-1 md:overflow-x-hidden md:overflow-y-auto md:px-4 md:py-4"
         >
-          {items.map(({ href, label, Icon }) => (
+          {[...items, ...ownerMenu].map(({ href, label, Icon }) => (
             <AdminNavLink key={href} href={href}>
               <Icon className="h-4 w-4 shrink-0" aria-hidden />
               {label}

@@ -1,6 +1,5 @@
 import { fromPaise } from "@/lib/money";
 import { NextResponse } from "next/server";
-import { can } from "@/lib/permissions";
 import { currentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 
@@ -11,9 +10,9 @@ const cell = (v: unknown) => { let s = v == null ? "" : String(v); if (/^[=+\-@\
 export async function GET(req: Request) {
   const s = await currentUser();
   if (!s) return new NextResponse("Sign in required", { status: 401 });
-  if (!can(s.user.role, "finance.read")) return new NextResponse("Forbidden", { status: 403 });
+  if (s.user.role !== "OWNER" || (s.user.mfaRequired && !s.user.mfaEnabled)) return new NextResponse("Forbidden", { status: 403 });
   const m = new URL(req.url).searchParams.get("m") ?? "";
-  if (!/^\d{4}-\d{2}$/.test(m)) return new NextResponse("Bad month", { status: 400 });
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return new NextResponse("Bad month", { status: 400 });
   const from = new Date(`${m}-01T00:00:00Z`); const to = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));
   const [pays, exps] = await Promise.all([
     db().payment.findMany({ where: { receivedOn: { gte: from, lt: to } }, orderBy: { receivedOn: "asc" }, include: { booking: { select: { ref: true } } } }),

@@ -433,6 +433,7 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - At desktop width, scrolled the sidebar to Audit log and confirmed it stayed above the account controls. The enquiry checks were read-only.
 - The streamlined workspace exposes Dashboard, Enquiries, Bookings, and Fleet & Calendar, with staff access and MFA under My account. On localhost, Chrome verified sign-in, pending website booking intake, assignment time and vehicle changes, private trip costs and passenger notes, and navigation from the calendar to the booking. The original submitted details were compared before and after dispatch edits.
 - Using temporary local staff accounts, verified owner MFA approval for account creation, an enrolment requirement before accessing the calendar, and later sign-in using the staff password plus authenticator code. The test removed the temporary accounts. Integration checks used a separate loopback database and the Journey smoke check passed.
+- In local Chrome at mobile width, booking staff added a calendar trip with a driver, times, passengers, and private cost. The trip was hidden on the calendar while Pending and appeared after saving Confirmed. A staff session was denied Reports and Finance, and the owner could open both and see the staff sign-in history. MongoDB integration checks also covered duplicate submissions and clashing vehicle holds.
 
 ## Reproduce locally
 

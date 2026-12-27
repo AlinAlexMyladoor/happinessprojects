@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { requirePermission } from "@/server/auth/session";
@@ -6,9 +7,11 @@ import { fmtDateTime, istDay } from "@/lib/format";
 import { addDays, calendarRange, validDay, type CalView } from "@/lib/calendar";
 import { can } from "@/lib/permissions";
 import { fieldCls, OpForm } from "@/components/admin/op-form";
-import { saveVehicleRegistrationAction } from "../ops-actions";
+import { createCalendarTripAction } from "../ops-actions";
 
 export const metadata = { title: "Fleet & calendar", robots: { index: false } };
+import { scheduledBookingStatuses } from "@/lib/admin-booking-stage";
+
 const views: CalView[] = ["month", "week", "day", "agenda"];
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const midnight = (date: string) => new Date(`${date}T00:00:00+05:30`);
@@ -28,12 +31,13 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
   const vehicles = await db().vehicle.findMany({
     where: nullOrMissing("deletedAt"),
     orderBy: { sort: "asc" },
-    select: { id: true, name: true, seats: true, registration: true },
+    select: { id: true, name: true, seats: true, status: true },
   });
   const selected = vehicles.find((vehicle) => vehicle.id === sp.vehicle);
   const assignments = await db().vehicleAssignment.findMany({
     where: {
       ...nullOrMissing("releasedAt"),
+      booking: { status: { in: [...scheduledBookingStatuses] } },
       vehicleId: selected ? selected.id : { in: vehicles.map(({ id }) => id) },
       startAt: { lt: midnight(addDays(gridStart, gridDays)) },
       endAt: { gt: midnight(gridStart) },
@@ -41,6 +45,8 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
     include: { vehicle: { select: { name: true } }, driver: { select: { name: true } }, booking: { select: { id: true, ref: true } } },
     orderBy: { startAt: "asc" },
   });
+  const canAdd = can(user.role, "bookings.write") && can(user.role, "fleet.assign");
+  const drivers = canAdd ? await db().driver.findMany({ where: { ...nullOrMissing("deletedAt"), active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }) : [];
   const canOpenBookings = can(user.role, "bookings.read");
   const href = (nextView: CalView, date: string) => `/admin/fleet?${new URLSearchParams({ view: nextView, d: date, ...(selected ? { vehicle: selected.id } : {}) })}`;
   const days = Array.from({ length: gridDays }, (_, i) => addDays(gridStart, i));
@@ -53,6 +59,29 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
         <div><h1 className="font-display text-4xl">Fleet &amp; calendar</h1><p className="mt-1 text-sm text-navy/70">Vehicle and driver assignments · India Standard Time</p></div>
         {canOpenBookings && <Link href="/admin/bookings" className="btn-ghost !h-9 text-sm">Open bookings</Link>}
       </header>
+
+      {canAdd && <details className="rounded-2xl border border-emerald/15 bg-white p-4 shadow-sm">
+        <summary className="cursor-pointer font-semibold text-emerald">Add calendar entry</summary>
+        <p className="mt-2 text-sm text-navy/65">Choose a vehicle and dates. Confirmed trips appear on the calendar. Pending trips stay in Bookings and hold their assigned slot.</p>
+        <OpForm action={createCalendarTripAction} hidden={{ key: randomUUID() }} submit="Save trip" className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <label className="text-sm">Passenger name<input name="name" required maxLength={100} className={fieldCls} /></label>
+          <label className="text-sm">Contact number<input name="phone" type="tel" required maxLength={25} className={fieldCls} /></label>
+          <label className="text-sm">Passenger count<input name="passengers" type="number" required min={1} max={200} className={fieldCls} /></label>
+          <label className="text-sm">Planned cost (₹)<input name="cost" inputMode="decimal" className={fieldCls} /></label>
+          <label className="text-sm">Pickup location<input name="pickup" required maxLength={120} className={fieldCls} /></label>
+          <label className="text-sm">Destination<input name="destination" required maxLength={120} className={fieldCls} /></label>
+          <label className="text-sm">Vehicle<select name="vehicleId" aria-label="Assigned vehicle" required defaultValue={selected?.status === "ACTIVE" ? selected.id : ""} className={fieldCls}>
+            <option value="" disabled>Choose vehicle</option>{vehicles.filter(({ status }) => status === "ACTIVE").map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.name} · {vehicle.seats} seats</option>)}
+          </select></label>
+          <label className="text-sm">Driver<select name="driverId" aria-label="Driver" className={fieldCls}><option value="">Assign later</option>{drivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.name}</option>)}</select></label>
+          <label className="text-sm">Pickup date<input name="start" type="date" required defaultValue={anchor} className={fieldCls} /></label>
+          <label className="text-sm">Pickup time (IST)<input name="startTime" type="time" required className={fieldCls} /></label>
+          <label className="text-sm">Return date<input name="end" type="date" required defaultValue={anchor} className={fieldCls} /></label>
+          <label className="text-sm">Return time (IST)<input name="endTime" type="time" required className={fieldCls} /></label>
+          <label className="text-sm">Status<select name="stage" defaultValue="pending" className={fieldCls}><option value="pending">Pending</option><option value="confirmed">Confirmed</option></select></label>
+          <label className="text-sm sm:col-span-2 xl:col-span-3">Passenger details and notes<textarea name="notes" maxLength={1500} rows={2} className={`${fieldCls} h-auto py-2`} /></label>
+        </OpForm>
+      </details>}
 
       <section aria-label="Dispatch calendar" className="overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 p-3 sm:p-4">
@@ -119,21 +148,6 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
           </ul>
         )}
       </section>
-      {can(user.role, "fleet.write") && (
-        <details className="rounded-xl border border-navy/10 bg-white px-4 py-3">
-          <summary className="cursor-pointer font-semibold text-emerald">Vehicle registrations</summary>
-          <ul className="mt-2 divide-y divide-navy/10">
-            {vehicles.map((vehicle) => (
-              <li key={vehicle.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <span className="text-sm"><b>{vehicle.name}</b> · {vehicle.seats} seats</span>
-                <OpForm action={saveVehicleRegistrationAction} hidden={{ id: vehicle.id }} submit="Save" className="flex flex-wrap items-center gap-2">
-                  <input name="registration" aria-label={`${vehicle.name} registration`} defaultValue={vehicle.registration ?? ""} maxLength={20} placeholder="Registration number" className={`${fieldCls} !w-44`} />
-                </OpForm>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </div>
   );
 }

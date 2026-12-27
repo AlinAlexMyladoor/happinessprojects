@@ -12,8 +12,8 @@ export const metadata = { title: "Finance", robots: { index: false } };
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 export default async function Finance({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const user = await requirePermission("finance.read"); const sp = await searchParams;
-  const m = /^\d{4}-\d{2}$/.test(sp.m ?? "") ? sp.m! : new Date().toISOString().slice(0, 7);
+  const user = await requirePermission("users.manage"); const sp = await searchParams;
+  const m = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.m ?? "") ? sp.m! : new Date().toISOString().slice(0, 7);
   const from = new Date(`${m}-01T00:00:00Z`); const to = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));
   const shift = (n: number) => { const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + n, 1)); return d.toISOString().slice(0, 7); };
   const [s, pays, exps, vehicles] = await Promise.all([summary(from, to),
