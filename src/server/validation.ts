@@ -30,6 +30,7 @@ export const vehicleEnquiry = z.object({
   kind: z.literal("VEHICLE"), ...contact, vehicleSlug: optText(80), pickup: text(120).min(2), destination: text(120).min(2),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), endDate: date, pickupTime: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal("").transform(() => undefined)),
   passengers: z.coerce.number().int().min(1).max(200), tripType: optText(40),
+  source: z.literal("booking").optional(),
   estimateTotal: z.coerce.number().min(0).max(10_000_000).optional(),
 }).strict();
 export const eventEnquiry = z.object({
@@ -42,5 +43,12 @@ export const itineraryEnquiry = z.object({
   stops: z.array(z.object({ place: text(80).min(2), nights: z.coerce.number().int().min(0).max(30).default(1), notes: optText(300) })).min(1).max(20),
 }).strict();
 
-export const enquirySchema = z.discriminatedUnion("kind", [tourEnquiry, vehicleEnquiry, eventEnquiry, itineraryEnquiry]);
+const contactEnquiry = z.object({
+  kind: z.literal("CONTACT"), ...contact,
+  email: text(120).email("Enter a valid email").transform((email) => email.toLowerCase()),
+  subject: text(100).min(2, "Please enter a subject"),
+  message: text(1500).min(2, "Please enter a message"),
+}).strict();
+
+export const enquirySchema = z.discriminatedUnion("kind", [tourEnquiry, vehicleEnquiry, eventEnquiry, itineraryEnquiry, contactEnquiry]);
 export type EnquiryInput = z.infer<typeof enquirySchema>;

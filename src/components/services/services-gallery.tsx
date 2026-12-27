@@ -7,6 +7,7 @@ import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } f
 import { ArrowLeft, ArrowRight, ArrowUpRight, Car, Pause, Phone, Play, X } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
+import "@/components/journey/journey.css";
 import { services, servicePhones, type Service } from "./services-data";
 import styles from "./services.module.css";
 
@@ -179,7 +180,7 @@ export function ServicesGallery() {
   const explore = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; position: number; captured: boolean } | null>(null);
   const suppressClick = useRef(false);
-  const { openEnquiry, enquiryOpen, whatsappModal, assistantOpen } = useSiteState();
+  const { enquiryOpen, whatsappModal, assistantOpen } = useSiteState();
 
   useEffect(() => {
     // Older browsers need a numeric fallback for division of CSS lengths.
@@ -330,11 +331,6 @@ export function ServicesGallery() {
 
   function changePhoto(direction: number) {
     setPhoto((current) => current === null ? null : wrap(current + direction, photoCount));
-  }
-
-  function enquire(item: Service) {
-    dialog.current?.close();
-    openEnquiry({ kind: item.kind, prefillMessage: `I’d like to enquire about ${item.title.toLowerCase()}.` });
   }
 
   return (
@@ -542,9 +538,9 @@ export function ServicesGallery() {
               ))}
             </ul>
             <div className={styles.detailActions}>
-              <button type="button" className={styles.primary} onClick={() => enquire(service)}>
+              <Link href="/contact#enquiry" className={styles.primary} onClick={() => dialog.current?.close()}>
                 Enquire now <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
+              </Link>
               {service.kind === "VEHICLE" && (
                 <Link className={styles.catalogue} href="/fleet" onClick={() => dialog.current?.close()}>
                   <span className={styles.catalogueIcon}><Car size={17} aria-hidden="true" /></span>

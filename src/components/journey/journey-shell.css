@@ -162,7 +162,8 @@
   margin-inline: 2px;
 }
 
-.gj-top-nav a:not([aria-current="page"]):is(:hover, :focus-visible) {
+.gj-top-nav:where(:not([data-no-hover])) a:not([aria-current="page"]):hover,
+.gj-top-nav a:not([aria-current="page"]):focus-visible {
   color: #946221;
 }
 

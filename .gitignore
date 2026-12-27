@@ -3,4 +3,5 @@ node_modules
 src/generated
 .env
 .env.local
+.local-mongo/
 *.tsbuildinfo

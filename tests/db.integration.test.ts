@@ -31,6 +31,7 @@ d("database (integration)", () => {
     await prisma.enquiryNote.deleteMany();
     await prisma.notification.deleteMany();
     await prisma.enquiry.deleteMany();
+    await prisma.contactEnquiryEmail.deleteMany();
     await prisma.customer.deleteMany();
     await prisma.outboxEvent.deleteMany();
     await prisma.auditLog.deleteMany();
@@ -40,6 +41,39 @@ d("database (integration)", () => {
   afterAll(async () => { if (URL_) await db().$disconnect(); });
 
   describe("enquiries", () => {
+    it("stores a Contact request for Admin and queues its notification", async () => {
+      const result = await createEnquiry({
+        ...base,
+        kind: "CONTACT",
+        email: "test@example.com",
+        subject: "Family trip",
+        message: "Four travellers in February",
+        idempotencyKey: key(),
+      }, "contact");
+      const enquiry = await db().enquiry.findUniqueOrThrow({ where: { id: result.id } });
+      expect(enquiry).toMatchObject({
+        kind: "CONTACT",
+        ref: result.ref,
+        source: "contact",
+        status: "NEW",
+        message: "Subject: Family trip\n\nFour travellers in February",
+      });
+      expect(await db().notification.count({ where: { enquiryId: result.id } })).toBe(1);
+      expect(await db().outboxEvent.count({ where: { dedupeKey: `enquiry:${result.id}:email:admin`, status: "PENDING" } })).toBe(1);
+    });
+    it("allows only one new Contact enquiry per email during concurrent submissions", async () => {
+      const input = { ...base, kind: "CONTACT" as const, email: "contact@example.com", subject: "Family trip", idempotencyKey: key() };
+      const submissions = await Promise.allSettled([
+        createEnquiry(input, "contact"),
+        createEnquiry({ ...input, phone: "+919999999999", idempotencyKey: key() }, "contact"),
+      ]);
+      const accepted = submissions.find((result) => result.status === "fulfilled");
+      const rejected = submissions.find((result) => result.status === "rejected");
+      expect(accepted?.value.duplicate).toBe(false);
+      expect(rejected?.reason).toBeInstanceOf((await import("../src/server/enquiries")).ContactEmailAlreadyUsedError);
+      expect(await db().enquiry.count()).toBe(1);
+      expect(await db().notification.count()).toBe(1);
+    });
     it("saves enquiry + customer + notification + outbox atomically with a reference", async () => {
       const r = await createEnquiry(vehicleInput({ email: "a@b.co" }) as never);
       expect(r.ref).toMatch(/^HP-\d{4}-000001$/);
@@ -123,6 +157,19 @@ d("database (integration)", () => {
       const s = await processOutbox({ sender: okSender(sent), admin: "owner@x.co" });
       expect(s.done).toBe(2); expect(sent.sort()).toEqual(["c@d.co", "owner@x.co"]);
       expect(await db().outboxEvent.count({ where: { status: "DONE" } })).toBe(2);
+    });
+    it("sends only the requested booking's admin email ahead of the scheduled worker", async () => {
+      await createEnquiry(vehicleInput() as never);
+      const booking = await createEnquiry(vehicleInput({ email: "customer@example.test" }) as never, "booking");
+      const sent: string[] = [];
+      const options = { adminEnquiryId: booking.id, sender: okSender(sent), admin: "owner@example.test" };
+
+      expect(await db().enquiry.findUnique({ where: { id: booking.id } })).toMatchObject({ source: "booking", ref: booking.ref });
+      expect(await db().notification.count({ where: { enquiryId: booking.id } })).toBe(1);
+      expect(await processOutbox(options)).toMatchObject({ done: 1 });
+      expect(await processOutbox(options)).toMatchObject({ done: 0 });
+      expect(sent).toEqual(["owner@example.test"]);
+      expect(await db().outboxEvent.count({ where: { status: "PENDING" } })).toBe(2);
     });
     it("retries with backoff, then fails permanently and alerts the admin", async () => {
       await createEnquiry(vehicleInput() as never);

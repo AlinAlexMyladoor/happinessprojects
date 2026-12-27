@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, Car, CheckCircle2, Compass, Loader2, MessageCircle, PartyPopper, ShieldCheck, X } from "lucide-react";
+import Image from "next/image";
 import { useEnquiry } from "@/components/forms/use-enquiry";
 import { useSiteState } from "@/components/providers/site-state";
 import { useI18n } from "@/lib/i18n/context";
@@ -20,6 +21,11 @@ const ADDONS = [
 const FIELD_CLS =
   "mt-1.5 h-11 w-full rounded-xl border border-navy/15 bg-white px-3.5 text-sm text-navy outline-none transition focus:border-teal focus:ring-2 focus:ring-teal/20 aria-[invalid=true]:border-coral";
 const LABEL_CLS = "block text-[11px] font-semibold uppercase tracking-wider text-navy/70";
+const ENQUIRY_VISUALS = {
+  TOUR: { src: "/journey/services/tours.webp", alt: "A traveller looking across Kerala's misty green tea hills", eyebrow: "Explore Kerala", title: "Journeys worth remembering" },
+  VEHICLE: { src: "/journey/services/vehicles.webp", alt: "A touring coach travelling along a tree-lined road", eyebrow: "Travel in comfort", title: "The right ride for your journey" },
+  EVENT: { src: "/journey/services/events.webp", alt: "An outdoor wedding ceremony set beneath a floral arch at sunset", eyebrow: "Celebrate together", title: "Events made meaningful" },
+} as const;
 
 export function SmartEnquiryDrawer() {
   const { catalog, enquiryOpen, enquiryPayload, closeEnquiry, openWhatsappPreview } = useSiteState();
@@ -86,6 +92,7 @@ export function SmartEnquiryDrawer() {
 
   const selectedPackage = catalog.packages.find((p) => p.slug === packageSlug);
   const selectedVehicle = catalog.vehicles.find((v) => v.slug === vehicleSlug);
+  const visual = ENQUIRY_VISUALS[tab];
 
   function buildWhatsappText() {
     if (tab === "TOUR") {
@@ -214,6 +221,31 @@ export function SmartEnquiryDrawer() {
                 <X className="h-5 w-5" />
               </button>
             </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={tab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="relative h-32 shrink-0 overflow-hidden sm:h-36"
+              >
+                <Image
+                  src={visual.src}
+                  alt={visual.alt}
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 100vw, 460px"
+                  className="object-cover"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-emerald-950/75 via-emerald-950/10 to-transparent" />
+                <div className="absolute inset-x-5 bottom-4 text-white sm:inset-x-6">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80">{visual.eyebrow}</p>
+                  <p className="mt-0.5 font-display text-2xl font-medium leading-tight">{visual.title}</p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
 
             <div className="flex-1 overflow-y-auto overscroll-y-contain px-5 py-5 pb-safe sm:px-6">
               {state.status === "done" ? (

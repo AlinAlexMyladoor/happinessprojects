@@ -1,3 +1,4 @@
+
 # The Golden Journey · real-time verification
 
 ## Mobile layouts and desktop comparison

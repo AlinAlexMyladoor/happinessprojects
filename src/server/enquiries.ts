@@ -1,14 +1,16 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
-import { db, transaction } from "./db";
+import { db, nullOrMissing, transaction } from "./db";
 import { nextReference } from "./references";
 import type { EnquiryInput } from "./validation";
 
-export interface CreatedEnquiry { ref: string; duplicate: boolean }
+export interface CreatedEnquiry { id: string; ref: string; duplicate: boolean }
+
+export class ContactEmailAlreadyUsedError extends Error {}
 
 const asDate = (s?: string) => (s ? new Date(`${s}T00:00:00Z`) : undefined);
 
-const KIND_LABEL = { TOUR: "tour", VEHICLE: "vehicle", EVENT: "event", ITINERARY: "custom itinerary", CHATBOT: "chatbot" } as const;
+const KIND_LABEL = { TOUR: "tour", VEHICLE: "vehicle", EVENT: "event", ITINERARY: "custom itinerary", CHATBOT: "chatbot", CONTACT: "contact" } as const;
 
 /**
  * Saves an enquiry. ONE transaction writes: customer (upsert by phone), the enquiry, its itinerary
@@ -18,12 +20,28 @@ const KIND_LABEL = { TOUR: "tour", VEHICLE: "vehicle", EVENT: "event", ITINERARY
  */
 export async function createEnquiry(input: EnquiryInput, source = "website"): Promise<CreatedEnquiry> {
   const prisma = db();
-  const existing = await prisma.enquiry.findUnique({ where: { idempotencyKey: input.idempotencyKey }, select: { ref: true } });
-  if (existing) return { ref: existing.ref, duplicate: true };
+  const existing = await prisma.enquiry.findUnique({ where: { idempotencyKey: input.idempotencyKey }, select: { id: true, ref: true } });
+  if (existing) return { ...existing, duplicate: true };
 
   return transaction(async (tx) => {
-    const submitted = await tx.enquiry.findUnique({ where: { idempotencyKey: input.idempotencyKey }, select: { ref: true } });
-    if (submitted) return { ref: submitted.ref, duplicate: true };
+    const submitted = await tx.enquiry.findUnique({ where: { idempotencyKey: input.idempotencyKey }, select: { id: true, ref: true } });
+    if (submitted) return { ...submitted, duplicate: true };
+    if (input.kind === "CONTACT") {
+      const claimedEmail = await tx.contactEnquiryEmail.findUnique({ where: { email: input.email } });
+      if (claimedEmail) throw new ContactEmailAlreadyUsedError();
+
+      // Existing enquiries predate the email claims. Use the customer email on file for those records.
+      const previousContact = await tx.enquiry.findFirst({
+        where: {
+          kind: "CONTACT",
+          AND: [nullOrMissing("contactEmail")],
+          customer: { email: { equals: input.email, mode: "insensitive" } },
+        },
+        select: { id: true },
+      });
+      if (previousContact) throw new ContactEmailAlreadyUsedError();
+      await tx.contactEnquiryEmail.create({ data: { email: input.email } });
+    }
     const customer = await tx.customer.upsert({
       where: { phone: input.phone },
       create: { name: input.name, phone: input.phone, email: input.email },
@@ -31,13 +49,14 @@ export async function createEnquiry(input: EnquiryInput, source = "website"): Pr
     });
 
     const ref = await nextReference(tx, "enquiry");
-    const base = { ref, kind: input.kind, customerId: customer.id, idempotencyKey: input.idempotencyKey, message: input.message, source } as const;
+    const message = input.kind === "CONTACT" ? `Subject: ${input.subject}\n\n${input.message}` : input.message;
+    const base = { ref, kind: input.kind, customerId: customer.id, idempotencyKey: input.idempotencyKey, message, source } as const;
     const data: Prisma.EnquiryUncheckedCreateInput =
       input.kind === "TOUR" ? { ...base, packageSlug: input.packageSlug, startDate: asDate(input.startDate), passengers: input.passengers }
       : input.kind === "VEHICLE" ? { ...base, vehicleSlug: input.vehicleSlug, pickup: input.pickup, destination: input.destination, startDate: asDate(input.startDate), endDate: asDate(input.endDate), pickupTime: input.pickupTime, passengers: input.passengers, tripType: input.tripType, estimateTotal: input.estimateTotal }
       : input.kind === "EVENT" ? { ...base, eventCategory: input.eventCategory, startDate: asDate(input.startDate), eventLocation: input.eventLocation, guests: input.guests, budgetRange: input.budgetRange, transportAddOns: input.transportAddOns }
-      : { ...base, vehicleSlug: input.vehicleSlug, startDate: asDate(input.startDate), passengers: input.passengers,
-          itinerary: undefined };
+      : input.kind === "ITINERARY" ? { ...base, vehicleSlug: input.vehicleSlug, startDate: asDate(input.startDate), passengers: input.passengers }
+      : { ...base, contactEmail: input.email };
     const enquiry = await tx.enquiry.create({ data });
 
     if (input.kind === "ITINERARY") {
@@ -58,6 +77,6 @@ export async function createEnquiry(input: EnquiryInput, source = "website"): Pr
       ],
     });
     await tx.auditLog.create({ data: { action: "enquiry.created", entityType: "Enquiry", entityId: enquiry.id, meta: { kind: input.kind, source } } });
-    return { ref: enquiry.ref, duplicate: false };
+    return { id: enquiry.id, ref: enquiry.ref, duplicate: false };
   }, true);
 }

@@ -266,7 +266,26 @@ async function monitor(page) {
     const panel = dialog(page);
     await panel.waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.style.overflow), "hidden");
+    const scene = panel.locator(".gj-panel-scene");
+    assert.equal(await scene.count(), 1);
+    assert.ok(await scene.isVisible());
+    assert.equal(await panel.evaluate((element) => getComputedStyle(element).overflowY), "clip");
+    assert.equal(await panel.locator(".gj-drawer-content").evaluate((element) => getComputedStyle(element).overflowY), "clip");
+    const headerShift = await panel.evaluate((element) => {
+      const header = element.querySelector(".gj-drawer-top");
+      const content = element.querySelector(".gj-drawer-content");
+      const before = header.getBoundingClientRect().top;
+      content.scrollTop = content.scrollHeight;
+      const shift = header.getBoundingClientRect().top - before;
+      content.scrollTop = 0;
+      return shift;
+    });
+    assert.ok(Math.abs(headerShift) < 1, "Scrolling the form moved the drawer header");
+    assert.ok((await scene.getAttribute("style")).includes(`/journey/services/${label.toLowerCase()}.webp`));
     if (kind === "VEHICLE") {
+      const fleetLink = panel.getByRole("link", { name: "View the fleet", exact: true });
+      assert.equal(await fleetLink.getAttribute("href"), "/fleet");
+      assert.ok(await fleetLink.isVisible());
       const category = panel.getByLabel("Vehicle category");
       await category.selectOption({ index: 1 });
       await panel.getByLabel("Vehicle preference").selectOption({ index: 1 });
@@ -277,10 +296,18 @@ async function monitor(page) {
       await panel.getByLabel("Passengers").fill("2");
     } else if (kind === "EVENT") {
       await panel.getByLabel("Occasion").selectOption({ index: 2 });
+      assert.equal(await panel.locator(".gj-preview").count(), 0);
       await panel.getByLabel("Preferred event date").fill("2030-05-12");
       await panel.getByLabel("Event location").fill("Thrissur");
       await panel.getByLabel("Guest count").fill("14");
     } else {
+      assert.equal(await panel.getByLabel("Tour package", { exact: true }).count(), 0);
+      const destination = panel.getByLabel("Destination", { exact: true });
+      await destination.selectOption("munnar");
+      await destination.selectOption({ label: "Other" });
+      const customDestination = panel.getByLabel("Enter your destination");
+      assert.equal(await customDestination.evaluate((input) => input.validity.valueMissing), true);
+      await customDestination.fill("Valparai");
       await panel.getByLabel("Preferred travel date").fill("2030-05-12");
       await panel.getByLabel("Travellers").fill("2");
     }
@@ -305,6 +332,8 @@ async function monitor(page) {
     assert.equal(await button.evaluate((el) => el === document.activeElement), true);
   }
   assert.equal(posts[0].idempotencyKey, posts[1].idempotencyKey);
+  assert.equal(posts[1].packageSlug, "custom-kerala-journey");
+  assert.match(posts[1].message, /^Preferred destination: Valparai$/);
   assert.ok(posts[2].vehicleSlug && posts[2].pickup === "Thrissur" && posts[3].guests === 14);
   results.flows.push(
     ...state,

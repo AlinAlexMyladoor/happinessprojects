@@ -18,16 +18,17 @@ const pages = [
 interface JourneyHeaderProps {
   onHome?: MouseEventHandler<HTMLAnchorElement>;
   standalone?: boolean;
+  disableHover?: boolean;
 }
 
-export function JourneyHeader({ onHome, standalone = false }: JourneyHeaderProps) {
+export function JourneyHeader({ onHome, standalone = false, disableHover = false }: JourneyHeaderProps) {
   const pathname = usePathname();
   return (
     <header className={standalone ? "gj-header gj-theme gj-header-standalone" : "gj-header"}>
       <Link className="gj-brand" href="/" onClick={onHome} aria-label="Happiness Project home">
         <Logo variant="lockup" />
       </Link>
-      <nav className="gj-top-nav" aria-label="Primary navigation">
+      <nav className="gj-top-nav" data-no-hover={disableHover ? "" : undefined} aria-label="Primary navigation">
         {pages.map(({ label, href }) => (
           <Link
             key={href}

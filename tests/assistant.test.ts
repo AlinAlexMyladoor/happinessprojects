@@ -1,9 +1,10 @@
-import { describe, it, expect } from "vitest";
-import { answer, type AssistantData } from "@/lib/assistant";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { answer, firstTripQuestion, type AssistantData } from "@/lib/assistant";
+import { POST as translateConversation } from "@/app/api/assistant/translate/route";
+import { modelAnswer } from "@/server/assistant-model";
 import * as seed from "@/lib/content/seed";
 
 const data: AssistantData = { settings: seed.settings, packages: seed.packages.filter((p) => p.status === "published"), vehicles: seed.vehicles, tiers: seed.eventTiers, categories: seed.eventCategories, faqs: seed.faqs };
-const allowedAmounts = new Set([...seed.vehicles.map((v) => v.startingPrice?.amount), ...seed.packages.map((p) => p.startingPrice?.amount), ...seed.eventTiers.map((t) => t.startingPrice?.amount)].filter(Boolean).map((n) => n!.toLocaleString("en-IN")));
 
 describe("travel assistant", () => {
   it("suggests the smallest fitting vehicle", () => {
@@ -13,11 +14,13 @@ describe("travel assistant", () => {
   it("never claims availability or confirms a booking", () => {
     for (const q of ["Is the 12 seater available on 5 Jan?", "book a bus for me", "can you confirm my booking"]) { const r = answer(q, data); expect(r.text).toMatch(/can't (see|confirm)|not a confirmed/i); expect(r.text).not.toMatch(/is available|you're booked|confirmed for/i); }
   });
-  it("only states prices that exist in the data, and labels them indicative", () => {
-    for (const q of ["how much does it cost", "price of the 12 seater for 3 days", "Munnar package price"]) {
-      const r = answer(q, data); for (const m of r.text.matchAll(/₹([\d,]+)/g)) expect(allowedAmounts.has(m[1])).toBe(true);
-      if (/₹/.test(r.text)) expect(r.text).toMatch(/indicative/i);
+  it("routes price questions to a call and omits listed prices from recommendations", () => {
+    for (const q of ["how much does it cost", "price of the 12 seater for 3 days", "Munnar package price", "wedding charges"]) {
+      const r = answer(q, data);
+      expect(r.text).toContain(seed.settings.phoneDisplay);
+      expect(r.text).not.toMatch(/₹|INR/);
     }
+    expect(answer("Munnar packages", data).text).not.toMatch(/₹|INR/);
   });
   it("states there is no online payment", () => { expect(answer("can I pay online with card?", data).text).toMatch(/don't take payments on the website/i); });
   it("finds packages and event categories from the data", () => {
@@ -39,4 +42,74 @@ describe("travel assistant", () => {
     )).toBe(true);
   });
   it("gives the real phone number from settings", () => { expect(answer("what's your phone number", data).text).toContain(seed.settings.phoneDisplay); });
+  it("builds a day-by-day plan for a published tour", () => {
+    expect(answer("Plan a Munnar trip", data).text).toMatch(/Day 1:/);
+    expect(answer("Munnar packages", data).text).not.toMatch(/Day 1:/);
+  });
+  it("uses a changed passenger count in a follow-up", () => {
+    expect(answer("What about 16 people?", data, "Vehicle for 12 people").text).toContain("group of 16");
+  });
+  it("asks only for trip details the visitor has not supplied", () => {
+    expect(firstTripQuestion("Can you help plan a trip to Munnar?")).toMatch(/people.*days/);
+    expect(firstTripQuestion("Plan a two-day trip to Munnar")).toBe("How many people will be travelling?");
+    expect(firstTripQuestion("Plan a two-day trip to Munnar for four adults")).toBeNull();
+  });
+});
+
+describe("model-backed concierge", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("returns all translated conversation strings in the provider's order", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-only");
+    const strings = ["എത്ര യാത്രക്കാരുണ്ട്?", "രണ്ട് ദിവസത്തെ യാത്ര"];
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({ strings }) }] } }],
+    })));
+    const response = await translateConversation(new Request("http://localhost/api/assistant/translate", {
+      method: "POST",
+      body: JSON.stringify({ language: "ml-Malabar", strings: ["How many travellers?", "Two-day trip"] }),
+    }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ strings });
+  });
+
+  it("preserves context and dialect and maps responses to known site links", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-only");
+    vi.stubEnv("GEMINI_ASSISTANT_MODEL", "gemini-3.5-flash-lite");
+    const draft = { text: "മൂന്നാറിലേക്കുള്ള യാത്ര പ്ലാൻ ചെയ്യാം.", links: [{ label: "ടൂറുകൾ", destination: "services" }], suggestions: [] };
+    const fetchModel = vi.fn(async (_url: string, _request: RequestInit) => Response.json({
+      candidates: [{ content: { parts: [{ thought: true, text: "internal" }, { text: JSON.stringify(draft) }] } }],
+    }));
+    vi.stubGlobal("fetch", fetchModel);
+    const history = [{ role: "user" as const, content: "Plan a trip to Munnar" }];
+    const result = await modelAnswer("Two days", history, "ml-Malabar", data, new AbortController().signal);
+    const payload = JSON.parse(fetchModel.mock.calls[0][1].body as string);
+    expect(payload.systemInstruction.parts[0].text).toContain("Malabar Malayalam");
+    expect(payload.contents.slice(-2)).toEqual([...history, { role: "user", content: "Two days" }].map(({ role, content }) => ({ role, parts: [{ text: content }] })));
+    expect(payload.contents[0].parts[0].text).not.toContain("startingPrice");
+    expect(fetchModel.mock.calls[0][0]).toContain("/models/gemini-3.5-flash-lite:generateContent");
+    expect(result).toEqual({ ...draft, links: [{ label: "ടൂറുകൾ", href: "/services" }] });
+  });
+
+  it("rejects model replies that include a currency amount", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-only");
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({ text: "It costs ₹3,000.", links: [], suggestions: [] }) }] } }],
+    })));
+    expect(await modelAnswer("What does it cost?", [], "en-IN", data, new AbortController().signal)).toBeNull();
+  });
+
+  it("falls back without an API key or a valid model reply", async () => {
+    const fetchModel = vi.fn(async () => Response.json({ candidates: [] }));
+    vi.stubGlobal("fetch", fetchModel);
+    vi.stubEnv("GEMINI_API_KEY", "");
+    const call = () => modelAnswer("A trip for two", [], "en-IN", data, new AbortController().signal);
+    expect(await call()).toBeNull();
+    expect(fetchModel).not.toHaveBeenCalled();
+    vi.stubEnv("GEMINI_API_KEY", "test-only");
+    expect(await call()).toBeNull();
+  });
 });

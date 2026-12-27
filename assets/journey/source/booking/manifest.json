@@ -1,0 +1,15 @@
+{
+  "letterhead": {
+    "source": "letterhead.pdf",
+    "optimized": "/journey/booking/letterhead.webp",
+    "description": "User-provided A4 letterhead with the header wordmark set to Happiness Project."
+  },
+  "palm-hills": {
+    "source": "palm-hills.png",
+    "optimized": "/journey/booking/palm-hills.webp",
+    "representative": true,
+    "description": "Generated decorative illustration of coconut palms against layered hills in Kerala.",
+    "generator": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Asset: transparent bottom corner ornament for a Kerala travel booking form. Create a single low, wide, flat muted sage-green silhouette vignette of Kerala hills with layered gently sloping mountain ridges, a tall coconut palm on the far left, a little palm and tiny shrubs in front at the far left. Hills start at the lower left and taper all the way to zero height by halfway across the canvas. Art sits flush at the BOTTOM edge, the upper half and entire right half fully transparent. Three restrained soft sage shades (#a5ba97, #bdc9a9, #d3dcc3); clean flat cut-paper simple shapes, very subtle texture allowed, no gradients into a sky. Website card decoration, no text, no border, no UI, no ground line beyond the artwork, no white backing. Genuine transparency."
+  }
+}
