@@ -11,6 +11,11 @@ describe("enquirySchema", () => {
     const r = enquirySchema.parse({ kind: "VEHICLE", name: "Anu", phone: "89213 63027", pickup: "Thrissur", destination: "Munnar", startDate: "2027-01-10", passengers: "12", idempotencyKey: key });
     expect(r.phone).toBe("+918921363027");
   });
+  it("accepts a direct contact enquiry with a subject and message", () => {
+    const contact = { kind: "CONTACT", name: "Anu", phone: "89213 63027", subject: "Family trip", message: "Four travellers in February", idempotencyKey: key };
+    expect(enquirySchema.parse(contact)).toMatchObject({ kind: "CONTACT", phone: "+918921363027", subject: "Family trip" });
+    expect(enquirySchema.safeParse({ ...contact, message: " " }).success).toBe(false);
+  });
   it("rejects client-supplied unknown fields such as status or price", () => {
     const r = enquirySchema.safeParse({ kind: "TOUR", name: "Anu", phone: "8921363027", packageSlug: "x", idempotencyKey: key, status: "CONVERTED" });
     expect(r.success).toBe(false);

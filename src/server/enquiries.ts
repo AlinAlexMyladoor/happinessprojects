@@ -8,7 +8,7 @@ export interface CreatedEnquiry { id: string; ref: string; duplicate: boolean }
 
 const asDate = (s?: string) => (s ? new Date(`${s}T00:00:00Z`) : undefined);
 
-const KIND_LABEL = { TOUR: "tour", VEHICLE: "vehicle", EVENT: "event", ITINERARY: "custom itinerary", CHATBOT: "chatbot" } as const;
+const KIND_LABEL = { TOUR: "tour", VEHICLE: "vehicle", EVENT: "event", ITINERARY: "custom itinerary", CHATBOT: "chatbot", CONTACT: "contact" } as const;
 
 /**
  * Saves an enquiry. ONE transaction writes: customer (upsert by phone), the enquiry, its itinerary
@@ -31,13 +31,14 @@ export async function createEnquiry(input: EnquiryInput, source = "website"): Pr
     });
 
     const ref = await nextReference(tx, "enquiry");
-    const base = { ref, kind: input.kind, customerId: customer.id, idempotencyKey: input.idempotencyKey, message: input.message, source } as const;
+    const message = input.kind === "CONTACT" ? `Subject: ${input.subject}\n\n${input.message}` : input.message;
+    const base = { ref, kind: input.kind, customerId: customer.id, idempotencyKey: input.idempotencyKey, message, source } as const;
     const data: Prisma.EnquiryUncheckedCreateInput =
       input.kind === "TOUR" ? { ...base, packageSlug: input.packageSlug, startDate: asDate(input.startDate), passengers: input.passengers }
       : input.kind === "VEHICLE" ? { ...base, vehicleSlug: input.vehicleSlug, pickup: input.pickup, destination: input.destination, startDate: asDate(input.startDate), endDate: asDate(input.endDate), pickupTime: input.pickupTime, passengers: input.passengers, tripType: input.tripType, estimateTotal: input.estimateTotal }
       : input.kind === "EVENT" ? { ...base, eventCategory: input.eventCategory, startDate: asDate(input.startDate), eventLocation: input.eventLocation, guests: input.guests, budgetRange: input.budgetRange, transportAddOns: input.transportAddOns }
-      : { ...base, vehicleSlug: input.vehicleSlug, startDate: asDate(input.startDate), passengers: input.passengers,
-          itinerary: undefined };
+      : input.kind === "ITINERARY" ? { ...base, vehicleSlug: input.vehicleSlug, startDate: asDate(input.startDate), passengers: input.passengers }
+      : base;
     const enquiry = await tx.enquiry.create({ data });
 
     if (input.kind === "ITINERARY") {

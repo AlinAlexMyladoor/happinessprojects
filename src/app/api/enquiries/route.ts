@@ -26,6 +26,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Please check the highlighted details.", fields }, { status: 400 });
   }
   const fromBooking = parsed.data.kind === "VEHICLE" && parsed.data.source === "booking";
+  const fromContact = parsed.data.kind === "CONTACT";
+  if (fromContact && !process.env.DATABASE_URL) {
+    return NextResponse.json({ ok: false, error: "The enquiry form is unavailable right now. Please call or WhatsApp us." }, { status: 503 });
+  }
   if (
     process.env.NODE_ENV === "development" &&
     !process.env.DATABASE_URL &&
@@ -35,13 +39,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, preview: true });
   }
   try {
-    const r = await createEnquiry(parsed.data, fromBooking ? "booking" : "website");
-    if (fromBooking) {
+    const r = await createEnquiry(parsed.data, fromBooking ? "booking" : fromContact ? "contact" : "website");
+    if (fromBooking || fromContact) {
       after(async () => {
         try {
           await processOutbox({ adminEnquiryId: r.id });
         } catch (error) {
-          console.error("Booking email processing failed", error instanceof Error ? error.message : error);
+          console.error("Enquiry email processing failed", error instanceof Error ? error.message : error);
         }
       });
     }

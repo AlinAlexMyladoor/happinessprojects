@@ -15,6 +15,7 @@ enum EnquiryKind {
   EVENT
   ITINERARY
   CHATBOT
+  CONTACT
 }
 
 enum EnquiryStatus {

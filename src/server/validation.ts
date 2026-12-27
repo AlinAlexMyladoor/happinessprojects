@@ -43,5 +43,11 @@ export const itineraryEnquiry = z.object({
   stops: z.array(z.object({ place: text(80).min(2), nights: z.coerce.number().int().min(0).max(30).default(1), notes: optText(300) })).min(1).max(20),
 }).strict();
 
-export const enquirySchema = z.discriminatedUnion("kind", [tourEnquiry, vehicleEnquiry, eventEnquiry, itineraryEnquiry]);
+const contactEnquiry = z.object({
+  kind: z.literal("CONTACT"), ...contact,
+  subject: text(100).min(2, "Please enter a subject"),
+  message: text(1500).min(2, "Please enter a message"),
+}).strict();
+
+export const enquirySchema = z.discriminatedUnion("kind", [tourEnquiry, vehicleEnquiry, eventEnquiry, itineraryEnquiry, contactEnquiry]);
 export type EnquiryInput = z.infer<typeof enquirySchema>;

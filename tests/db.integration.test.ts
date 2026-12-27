@@ -40,6 +40,25 @@ d("database (integration)", () => {
   afterAll(async () => { if (URL_) await db().$disconnect(); });
 
   describe("enquiries", () => {
+    it("stores a Contact request for Admin and queues its notification", async () => {
+      const result = await createEnquiry({
+        ...base,
+        kind: "CONTACT",
+        subject: "Family trip",
+        message: "Four travellers in February",
+        idempotencyKey: key(),
+      }, "contact");
+      const enquiry = await db().enquiry.findUniqueOrThrow({ where: { id: result.id } });
+      expect(enquiry).toMatchObject({
+        kind: "CONTACT",
+        ref: result.ref,
+        source: "contact",
+        status: "NEW",
+        message: "Subject: Family trip\n\nFour travellers in February",
+      });
+      expect(await db().notification.count({ where: { enquiryId: result.id } })).toBe(1);
+      expect(await db().outboxEvent.count({ where: { dedupeKey: `enquiry:${result.id}:email:admin`, status: "PENDING" } })).toBe(1);
+    });
     it("saves enquiry + customer + notification + outbox atomically with a reference", async () => {
       const r = await createEnquiry(vehicleInput({ email: "a@b.co" }) as never);
       expect(r.ref).toMatch(/^HP-\d{4}-000001$/);

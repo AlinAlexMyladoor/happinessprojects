@@ -2,7 +2,9 @@
 
 ## Contact page
 
-- Checked the Contact layout at 1470 × 835, 1280 × 720, 1920 × 1080, 768 × 1024, 390 × 844, 320 × 640, 320 × 568 and 844 × 390. The page fit the viewport at each size. Verified the enquiry button and directions link, with the map frame intercepted during local testing. The shortest layouts keep the directions link and omit the map frame.
+- Checked the illustrated layout at 1470 × 835, 1536 × 1024, 1280 × 720, 768 × 1024, 390 × 844, 320 × 640, 320 × 568 and 844 × 390. Confirmed the pointer-driven scenery moves on desktop and stays still with reduced motion.
+- Verified the replacement Directions URL, the editable WhatsApp draft and the inline Contact form with intercepted browser responses. An isolated MongoDB test saved a new Contact enquiry and its admin notification. The confirmation reads “Enquiry sent” after a successful save. The embedded map uses the Olarikkara address to avoid matching a different business, and the shortest layouts retain the Directions link.
+- Confirmed the transparent houseboat follows the waterline across the viewport and remains stationary in reduced-motion mode. Checked that the separate foreground layer stays below the cards.
 
 ## Vehicle booking page
 
