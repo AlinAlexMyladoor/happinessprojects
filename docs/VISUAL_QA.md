@@ -1,6 +1,12 @@
 
 # The Golden Journey · real-time verification
 
+## Mobile Home and Services scrolling
+
+- Checked Home and Services with Chrome touch emulation at 320 × 568, 390 × 844 and 844 × 390. Swiped through Services, reversed vertical scroll, and used Next to wrap to the first card. The visible stage reached the bottom edge within one CSS pixel. Verified the three Home enquiry panels in portrait and landscape.
+- The production 390 × 844 Journey matrix covered all 16 positions and the return to Opening. Normal mobile scrolling loaded no WebGL canvas or GLB models. With 150 ms simulated network latency and 200 KB/s download, checked all three chapters, then restored bandwidth and requested vehicle rotation. A single canvas loaded and the lightweight scenes resumed on return to Opening.
+- In a local Chrome production run at 390 × 844, sampled 161 animation frame intervals while scrolling after load. Median intervals were 16.7 ms on both pages. The 95th percentile was 21.5 ms on Home and 16.9 ms on Services. At 4× CPU slowdown, Home reached 46.1 ms at the 95th percentile with an 81.6 ms maximum. These measurements include browser scheduling and vary with machine load. Physical phone performance and collapsing browser toolbars remain unverified.
+
 ## Mobile layouts and desktop comparison
 
 - Checked the larger header logo on all five public pages and staff sign-in at 320, 360, 375, 390, 430, 568 and 844 pixels wide. The logo measures 80–100 pixels across and stays clear of all four navigation links. At 1440 pixels the desktop logo retains its original width.

@@ -11,6 +11,7 @@ import "@/components/journey/journey.css";
 import { services, servicePhones, type Service } from "./services-data";
 import styles from "./services.module.css";
 
+const mobileQuery = "(max-width: 1023px)";
 const initialIndex = 1;
 const photoDelay = 5000;
 const copies = [...services, ...services];
@@ -72,7 +73,8 @@ function projectCard(slot: number) {
   return `matrix3d(${(x1 - x0 + g * x1) / width},${(y1 - y0 + g * y1) / width},0,${g / width},${(x3 - x0 + h * x3) / height},${(y3 - y0 + h * y3) / height},0,${h / height},0,0,1,0,${x0},${y0},0,1)`;
 }
 
-function ServiceCard({ service, index, position, step, onSelect }: {
+function ServiceCard({ service, index, position, step, onSelect, mobile }: {
+  mobile: boolean;
   service: Service;
   index: number;
   position: MotionValue<number>;
@@ -80,26 +82,30 @@ function ServiceCard({ service, index, position, step, onSelect }: {
   onSelect: () => void;
 }) {
   const slot = useTransform(position, (value) => relativeSlot(index, value));
+  // Composite the entire poster on mobile. Changing masks and the typography
+  // inside it on every frame forces the browser to repaint all the layers.
+  const detailSlot = useTransform(slot, (value) => mobile ? 0 : value);
+  const detailDistance = useTransform(detailSlot, Math.abs);
   const transform = useTransform(slot, projectCard);
-  const zIndex = useTransform(slot, (value) => 100 - Math.round(Math.abs(value) * 10));
+  const zIndex = useTransform(slot, (value) => 100 - Math.round(Math.abs(value) * (mobile ? 1 : 10)));
   const distance = useTransform(slot, Math.abs);
   const opacity = useTransform(distance, [1.15, 2, 2.7], [1, .9, 0]);
   const visibility = useTransform(distance, (value) => value < 2.7 ? "visible" : "hidden");
   // Compensate for foreshortening so type stays clear as each poster turns.
-  const copyTransform = useTransform(slot, [-1, 0, 1], [
+  const copyTransform = useTransform(detailSlot, [-1, 0, 1], [
     "translate(8px, 24px) skewY(-1deg) scale(.85, .77)",
     "translate(2px, -1px) skewY(-2deg) scale(1.014, 1)",
     "translate(20px, 32px) skewY(3deg) scale(.91, .94)",
   ]);
   // Keep horizons near level while the printed frames slope up at the edges.
-  const photoTransform = useTransform(slot, [-1, 0, 1], [
+  const photoTransform = useTransform(detailSlot, [-1, 0, 1], [
     "translate(-43px, -5px) skew(-16deg, -4deg) scale(.96, 1.11)",
     "translate(-6px, 8px) skew(7deg, -8deg) scale(1.1, 1.17)",
     "translate(13px, 24px) skew(10deg, 4deg) scale(1.3, 1.24)",
   ]);
-  const edgeFade = useTransform(distance, [1.12, 1.88], [1, .5]);
-  const edgeZoom = useTransform(distance, [1.25, 2], [1, 1.35]);
-  const curve = useTransform(slot, [-1, 0, 1], [
+  const edgeFade = useTransform(detailDistance, [1.12, 1.88], [1, .5]);
+  const edgeZoom = useTransform(detailDistance, [1.25, 2], [1, 1.35]);
+  const curve = useTransform(detailSlot, [-1, 0, 1], [
     "0 0 45% 55% / 0 0 5% 6%",
     "0 0 2% 2% / 0 0 2% 2%",
     "0 0 55% 45% / 0 0 7% 4%",
@@ -157,6 +163,14 @@ function PhoneLinks() {
 }
 
 export function ServicesGallery() {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const query = matchMedia(mobileQuery);
+    const update = () => setMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [step, setStep] = useState(initialIndex);
   const selected = wrap(step);
   const service = services[selected];
@@ -166,11 +180,12 @@ export function ServicesGallery() {
   const position = useSpring(initialIndex, { stiffness: 165, damping: 23, mass: 0.9 });
   const exploreOpacity = useTransform(position, (value) => {
     const progress = Math.abs(value - Math.round(value));
-    return Math.max(0, 1 - progress * 3);
+    return mobile ? 1 : Math.max(0, 1 - progress * 3);
   });
   const stage = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const stepRef = useRef(initialIndex);
+  const snapY = useRef<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState<number | null>(null);
   const [photosPaused, setPhotosPaused] = useState(false);
@@ -222,6 +237,20 @@ export function ServicesGallery() {
     }
     const maxScroll = Math.max(0, trackEl.offsetHeight - stageEl.offsetHeight);
     const trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
+    if (matchMedia(mobileQuery).matches) {
+      // Let the spring finish the swipe without scrolling back through earlier cards.
+      const next = initialIndex + clampedSlot;
+      const current = position.get();
+      const cycles = Math.round((next - current) / services.length);
+      if (cycles) position.jump(current + cycles * services.length);
+      stepRef.current = next;
+      setStep(next);
+      if (reduced) position.jump(next);
+      else position.set(next);
+      snapY.current = trackTop + clampedSlot / (services.length - 1) * maxScroll;
+      window.scrollTo({ top: snapY.current, behavior: "instant" });
+      return;
+    }
     const targetY = trackTop + SLOT_PROGRESS[clampedSlot] * maxScroll;
     window.scrollTo({ top: targetY, behavior: reduced ? "instant" : "smooth" });
   }, [position, reduced]);
@@ -238,11 +267,15 @@ export function ServicesGallery() {
     let raf = 0;
     let trackTop = 0;
     let maxScroll = 0;
+    const mobile = matchMedia(mobileQuery);
+    const atSnap = () => mobile.matches && snapY.current !== null && Math.abs(window.scrollY - snapY.current) <= 1;
     const syncFromScroll = () => {
       raf = 0;
       if (drag.current?.captured || maxScroll <= 0) return;
+      if (atSnap()) return;
+      snapY.current = null;
       const progress = Math.max(0, Math.min(1, (window.scrollY - trackTop) / maxScroll));
-      const targetPos = initialIndex + progressToOffset(progress);
+      const targetPos = initialIndex + (mobile.matches ? progress * (services.length - 1) : progressToOffset(progress));
       if (position.get() !== targetPos) position.jump(targetPos);
       const rounded = Math.round(targetPos);
       if (rounded !== stepRef.current) {
@@ -408,6 +441,7 @@ export function ServicesGallery() {
                   key={index}
                   service={item}
                   index={index}
+                  mobile={mobile}
                   position={position}
                   step={step}
                   onSelect={() => {

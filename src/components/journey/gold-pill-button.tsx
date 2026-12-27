@@ -65,7 +65,7 @@ export function GoldPillButton({
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let borderLen = 490;
-    let drawn = false;
+    let drawn = paused;
 
     const syncGeometry = () => {
       const w = Math.max(140, Math.round(btn.offsetWidth));
@@ -88,6 +88,7 @@ export function GoldPillButton({
     syncGeometry();
     const ro = new ResizeObserver(syncGeometry);
     ro.observe(btn);
+    if (paused) return () => ro.disconnect();
 
     const ctx = gsap.context(() => {
         const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
