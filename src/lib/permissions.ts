@@ -27,7 +27,7 @@ const all = [...PERMISSIONS].filter((p) => p !== "driver.trips");
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   OWNER: all,
   MANAGER: all.filter((p) => !["users.manage", "settings.write"].includes(p)),
-  BOOKING_STAFF: ["dashboard.view", "enquiries.read", "enquiries.write", "customers.read", "customers.write", "customers.contact", "bookings.read", "bookings.write", "quotations.write", "calendar.read", "fleet.read", "packages.read", "tasks.write"],
+  BOOKING_STAFF: ["dashboard.view", "enquiries.read", "enquiries.write", "customers.read", "customers.write", "customers.contact", "bookings.read", "bookings.write", "quotations.write", "calendar.read", "fleet.read", "fleet.assign", "packages.read", "tasks.write"],
   FLEET_MANAGER: ["dashboard.view", "fleet.read", "fleet.write", "fleet.assign", "calendar.read", "drivers.read", "drivers.write", "drivers.documents", "bookings.read", "tasks.write"],
   EVENT_MANAGER: ["dashboard.view", "events.read", "events.write", "gallery.write", "enquiries.read", "enquiries.write", "customers.read", "customers.contact", "bookings.read", "tasks.write"],
   DRIVER: ["driver.trips"],

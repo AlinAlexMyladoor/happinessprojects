@@ -41,6 +41,28 @@ d("database (integration)", () => {
   afterAll(async () => { if (URL_) await db().$disconnect(); });
 
   describe("enquiries", () => {
+    it("keeps a staff calendar entry pending until confirmed, with one clash-checked slot", async () => {
+      const { createCalendarTrip, setCalendarStage } = await import("../src/server/bookings");
+      const { scheduledBookingStatuses } = await import("../src/lib/admin-booking-stage");
+      const v = await db().vehicle.create({ data: { slug: "t12", name: "12-Seater", seats: 12 } });
+      const input = {
+        key: key(), name: "Local dispatch fixture", phone: "+916999999912", pickup: "Thrissur",
+        destination: "Munnar", passengers: 6, notes: "Private manifest", cost: 245050n,
+        vehicleId: v.id, startAt: new Date("2027-02-16T02:00:00Z"), endAt: new Date("2027-02-16T12:00:00Z"),
+        stage: "pending" as const, actorId: "test-staff",
+      };
+      const trip = await createCalendarTrip(input);
+      expect((await createCalendarTrip(input)).id).toBe(trip.id);
+      await expect(createCalendarTrip({ ...input, key: key(), stage: "confirmed" })).rejects.toMatchObject({ code: "conflict" });
+      const calendarCount = () => db().vehicleAssignment.count({ where: { booking: { status: { in: [...scheduledBookingStatuses] } } } });
+      expect(await db().booking.count()).toBe(1);
+      expect(await calendarCount()).toBe(0);
+      await setCalendarStage(trip.id, "confirmed", "test-staff");
+      expect(await calendarCount()).toBe(1);
+      await setCalendarStage(trip.id, "pending", "test-staff");
+      expect(await calendarCount()).toBe(0);
+      expect(await db().notification.count()).toBe(0);
+    });
     it("receives a website booking once without confirming or allocating it", async () => {
       const input = vehicleInput({ source: "booking" });
       const result = await createEnquiry(input as never, "booking");

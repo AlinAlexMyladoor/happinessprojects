@@ -15,9 +15,10 @@ const inr = (n: number | string | { toString(): string }) => `₹${Number(n.toSt
 
 export const metadata = { title: "Booking", robots: { index: false } };
 
-export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BookingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ confirm?: string }> }) {
   const user = await requirePermission("bookings.read");
   const { id } = await params;
+  const confirm = (await searchParams).confirm === "1";
   const b = await db().booking.findUnique({ where: { id }, include: { payments: { orderBy: { createdAt: "desc" } }, expenses: { where: nullOrMissing("voidedAt"), orderBy: { createdAt: "desc" } }, enquiry: { include: { customer: true } }, history: { orderBy: { createdAt: "desc" } }, assignments: { where: nullOrMissing("releasedAt"), include: { vehicle: true, driver: true } } } });
   if (!b) notFound();
   const drivers = await db().driver.findMany({ where: { ...nullOrMissing("deletedAt"), active: true }, orderBy: { name: "asc" } });
@@ -34,6 +35,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <h1 className="mt-2 font-display text-4xl text-navy">{b.ref} <span className="ml-2 align-middle rounded-full bg-emerald/10 px-3 py-1 font-sans text-xs font-bold text-emerald">{STATUS_LABEL[b.status]}</span></h1>
       <p className="text-sm text-navy/60">From enquiry <Link className="font-semibold text-emerald" href={`/admin/enquiries/${e.id}`}>{e.ref}</Link> · {e.customer.name} · trip {fmtDate(e.startDate, true)}{e.endDate ? ` → ${fmtDate(e.endDate, true)}` : ""}</p>
 
+      {confirm && <p role="status" className="mt-4 rounded-xl bg-[#edf5ee] p-3 text-sm text-emerald">Select a vehicle, add the trip dates, and save as Confirmed to add this enquiry to the calendar.</p>}
       <section id="dispatch" className="mt-5 grid scroll-mt-4 gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-navy/10 bg-white p-5"><h2 className="font-display text-2xl">Move forward</h2>
           {nextStatuses(b.status).length === 0 ? <p className="mt-2 text-sm text-navy/60">This booking is closed.</p> : write ? (
@@ -54,6 +56,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               <label className="text-xs">Return time (IST)<input type="time" name="endTime" defaultValue={active ? istTime(active.endAt) : ""} className={fieldCls} /></label>
             </div>
             <p className="text-xs text-navy/65">Leave return time blank to hold the vehicle through the end of the return date.</p>
+            {write && b.status !== "IN_PROGRESS" && <label className="block text-xs">Calendar status<select name="stage" defaultValue={confirm || b.status === "CONFIRMED" || b.status === "ASSIGNED" ? "confirmed" : "pending"} className={fieldCls}><option value="pending">Pending</option><option value="confirmed">Confirmed</option></select></label>}
           </OpForm>}
           {assign && active && !closed && <OpForm action={releaseAction} hidden={{ id: active.id }} submit="Release vehicle" tone="ghost" className="mt-2" />}
           {assign && !closed && can(user.role, "drivers.write") && <details className="mt-4 border-t border-navy/10 pt-3">
@@ -73,11 +76,11 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         {write && !closed ? (
           <OpForm action={saveDispatchAction} hidden={{ id: b.id }} submit="Save trip details" className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="text-sm">Passenger count<input name="passengers" type="number" min={1} max={200} defaultValue={b.dispatchPassengers ?? e.passengers ?? ""} className={fieldCls} /></label>
-            {finW && <label className="text-sm">Planned trip cost (₹)<input name="cost" inputMode="decimal" defaultValue={b.dispatchCostPaise == null ? "" : fromPaise(b.dispatchCostPaise)} className={fieldCls} /></label>}
+            {<label className="text-sm">Planned trip cost (₹)<input name="cost" inputMode="decimal" defaultValue={b.dispatchCostPaise == null ? "" : fromPaise(b.dispatchCostPaise)} className={fieldCls} /></label>}
             <label className="text-sm sm:col-span-2">Passenger details and dispatch notes<textarea name="notes" rows={3} maxLength={1500} defaultValue={b.dispatchNotes ?? ""} className={`${fieldCls} h-auto py-2`} /></label>
           </OpForm>
         ) : <p className="mt-3 whitespace-pre-wrap break-words text-sm">{b.dispatchPassengers ?? e.passengers ?? "—"} passengers{b.dispatchNotes ? ` · ${b.dispatchNotes}` : ""}</p>}
-        {money && (!write || closed || !finW) && b.dispatchCostPaise != null && <p className="mt-2 text-sm">Planned trip cost {inr(fromPaise(b.dispatchCostPaise))}</p>}
+        {(money || write) && (!write || closed) && b.dispatchCostPaise != null && <p className="mt-2 text-sm">Planned trip cost {inr(fromPaise(b.dispatchCostPaise))}</p>}
       </section>
 
       {money && <section className="mt-4 rounded-2xl border border-navy/10 bg-white p-5"><h2 className="font-display text-2xl">Money</h2>

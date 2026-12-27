@@ -1,0 +1,25 @@
+import Link from "next/link";
+import { calendarStageAction } from "@/app/admin/(panel)/ops-actions";
+import { scheduledBookingStatuses, type CalendarStage } from "@/lib/admin-booking-stage";
+import { OpForm } from "./op-form";
+
+export function BookingStage({
+  id, target, status, editable, bookingHref,
+}: {
+  id: string; target: "booking" | "enquiry"; status?: string | null; editable: boolean; bookingHref?: string;
+}) {
+  const confirmed = scheduledBookingStatuses.some((value) => value === status);
+  const value: CalendarStage = confirmed ? "confirmed" : "pending";
+  const closed = status === "CANCELLED" || status === "COMPLETED" || status === "IN_PROGRESS";
+  if (!editable || closed) return <span className="text-sm text-navy/75">{status === "CANCELLED" ? "Cancelled" : confirmed ? "Confirmed" : "Pending"}</span>;
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <OpForm action={calendarStageAction} hidden={{ id, target }} submit="Save status" tone="ghost" className="flex flex-wrap items-center gap-1.5">
+        <select aria-label="Booking status" name="stage" defaultValue={value} className="h-9 rounded-lg border border-navy/15 bg-white px-2 text-sm">
+          <option value="pending">Pending</option><option value="confirmed">Confirmed</option>
+        </select>
+      </OpForm>
+      {bookingHref && <Link href={bookingHref} className="text-xs font-semibold text-emerald hover:underline">Edit assignment</Link>}
+    </div>
+  );
+}
