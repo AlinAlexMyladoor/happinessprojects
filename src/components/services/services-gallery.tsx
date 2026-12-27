@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Car, Pause, Phone, Play, X } from 
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
 import { ServicePanel, type PanelRequest } from "@/components/journey/service-panel";
+import "@/components/journey/journey.css";
 import { services, servicePhones, type Service } from "./services-data";
 import styles from "./services.module.css";
 
@@ -275,7 +276,7 @@ export function ServicesGallery() {
   }, [position]);
 
   useEffect(() => {
-    if (enquiryOpen || whatsappModal.open || assistantOpen) return;
+    if (enquiryPanel || enquiryOpen || whatsappModal.open || assistantOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (dialog.current?.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -287,7 +288,7 @@ export function ServicesGallery() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [move, enquiryOpen, whatsappModal.open, assistantOpen]);
+  }, [move, enquiryPanel, enquiryOpen, whatsappModal.open, assistantOpen]);
 
   function trackPointer(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || !event.isPrimary) return;

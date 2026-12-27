@@ -1,5 +1,9 @@
 # The Golden Journey · real-time verification
 
+## Contact page
+
+- Checked the Contact layout at 1470 × 835, 1280 × 720, 1920 × 1080, 768 × 1024, 390 × 844, 320 × 640, 320 × 568 and 844 × 390. The page fit the viewport at each size. Verified the enquiry button and directions link, with the map frame intercepted during local testing. The shortest layouts keep the directions link and omit the map frame.
+
 ## Vehicle booking page
 
 - Checked all 12 vehicle cards across the six booking viewport sizes. Photos stay inside their image areas, the feature summaries remain visible, and all three cards fit without scrolling. The Specs dialog shows the full catalogue details.
@@ -18,6 +22,12 @@
 
 ## Home enquiry panels
 
+- Checked the vehicle banner’s gold rules, title flourish and curved lower trim against the reference. The coach stays visible on the right, and all three enquiry forms still fit and submit with intercepted responses at the seven drawer test sizes.
+- Checked the matching sunset scenery behind the Vehicle enquiry heading and the feathered transition into the coach crop on the right.
+- Captured the Vehicle enquiry header at desktop and mobile widths and checked that the coach is visible from front to back beside the heading.
+- Checked the revised hero crops, field styling, and additional notes space in the three shared enquiry sidebars. Opened Services directly in Chrome at 1440 and 390 pixels and verified that every Enquire button opened its matching sidebar and restored keyboard focus on close.
+- Checked the viewport-filling layout at 1470 × 835, 1440 × 900, 1920 × 1080, 1280 × 720, 390 × 844, 320 × 568 and 844 × 390. The form actions sit near the bottom with the visible fields and expanded previews above them. The short landscape check uses keyboard activation of the Home service buttons.
+- Verified that all three enquiry forms fit without scrolling at 1440 × 900, 1280 × 720, 390 × 844, 320 × 640, 320 × 568 and 844 × 390. Checked expanded previews, moving between trip and contact details, preserving values when going back, and submitting with an intercepted response. Used keyboard activation for the Home buttons at 844 × 390 because the chapter navigation can overlap the buttons there.
 - The Home event enquiry check selects an occasion and verifies that the form omits the occasion details card before submitting through an intercepted response.
 - Checked the animated headings and reduced-motion setting in each panel. Expanded and collapsed preview details, checked the phone format indicator and personalized note, and toggled a suggestion while preserving typed notes. Confirmed the full phone number fits at 320 pixels after stacking contact fields.
 - Opened Tours, Vehicles and Events from the local homepage in Chrome at 1440 × 900. Checked their scenic headers and preview cards at 390 pixels and verified all three panels fit at 320 pixels with reduced motion enabled. The regression check now verifies each panel loads its matching local scene image.
