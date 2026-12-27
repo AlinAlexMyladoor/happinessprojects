@@ -411,6 +411,15 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - At 320 × 568 and 1440 × 900, Chrome verified the revised message bubbles, long-text wrapping, reply links, playback controls, and a panel that fits the viewport. Shift+Enter added a line and Enter sent the message. The browser intercepted the reply for this layout check.
 - Chrome verified that the Services **Enquire now** links for tours, vehicles and events open Contact and that the form displays **Subject**. A live concierge pricing question directed the visitor to call and gave no amount. Simulated browser voices verified that a known female voice takes priority over the locale default.
 - In mobile Chrome, a general Munnar trip request asked for traveller count and trip duration. Changing the language translated the full visible thread into Malayalam and updated the controls. Live Malayalam Gemini audio played, paused and resumed. The local speech endpoint also returned valid WAV audio for Hindi and Tamil.
+- At 320 px wide, Chrome showed **Choose language** beside the selector and exposed the same accessible name on the control.
+- Checked distinct concierge starters and destination links on Home, Fleet, Services, Booking, and Contact in mobile Chrome. A live Fleet question sent the active page and recent prompts to Gemini. An explicit enquiry request opened the Contact form. At 320 px, Malayalam suggestions updated when navigating from Fleet to Booking.
+- At 320 px and 1440 px, Chrome verified that the dropdown stayed centered beside a long Malayalam label with no horizontal overflow. A mocked translation kept the label consistent across both viewport checks.
+- At 320 × 568 and 1440 × 900, all Fleet suggestions and the booking link fit above the composer without a separate scrollbar.
+
+## Admin workspace
+
+- At 320 × 568 and 1440 × 900, signed in with the local staff account, opened the dashboard and enquiries, applied the New status filter, and signed out. Verified the active navigation state and no document-level horizontal overflow.
+- At desktop width, scrolled the sidebar to Audit log and confirmed it stayed above the account controls. The enquiry checks were read-only.
 
 ## Reproduce locally
 

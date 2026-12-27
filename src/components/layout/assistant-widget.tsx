@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bot, BriefcaseBusiness, Car, Globe2, LoaderCircle, Mail, Mic, Pause, Play, Send, Square, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowUpRight, Bot, BriefcaseBusiness, Car, ChevronDown, Globe2, LoaderCircle, Mail, Mic, Pause, Play, Send, Square, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import type { AssistantReply } from "@/lib/assistant";
-import { assistantHistoryLimit, assistantLanguages, assistantMessageLimit, assistantSuggestions, assistantWelcome, defaultAssistantLanguage, type AssistantLanguage } from "@/lib/assistant-languages";
+import { assistantHistoryLimit, assistantLanguages, assistantMessageLimit, assistantWelcome, defaultAssistantLanguage, type AssistantLanguage } from "@/lib/assistant-languages";
+import { assistantDestinations, assistantPageFromPath, assistantPageGuides, type AssistantPage } from "@/lib/assistant-context";
 import { useAssistantVoice } from "./use-assistant-voice";
 
 interface Reply extends AssistantReply {
@@ -24,7 +26,7 @@ interface Message {
 }
 
 const english = {
-  title: "Travel Concierge", language: "Language", close: "Close Travel Concierge",
+  title: "Travel Concierge", language: "Choose language", close: "Close Travel Concierge",
   mute: "Mute spoken replies", unmute: "Unmute spoken replies", log: "Conversation",
   play: "Play reply", pause: "Pause reply", loading: "Loading audio",
   microphone: "Use microphone", stop: "Stop listening", send: "Send",
@@ -48,6 +50,8 @@ const voiceCopy = [
   "Listening…",
 ];
 const copyKeys = Object.keys(english) as (keyof typeof english)[];
+const pageCopy = [...new Set(Object.values(assistantPageGuides).flatMap(({ prompts, links }) =>
+  [...prompts, ...links.map((link) => assistantDestinations[link].label)]))];
 
 async function translate(strings: string[], language: AssistantLanguage, signal: AbortSignal): Promise<string[]> {
   const translated: string[] = [];
@@ -79,25 +83,31 @@ const preferenceKey = "hp-concierge-language";
 
 export function AssistantWidget() {
   const { assistantOpen, setAssistantOpen } = useSiteState();
+  const page = assistantPageFromPath(usePathname() ?? "/");
   const [ui, setUi] = useState(english);
   const [voiceLabels, setVoiceLabels] = useState(voiceCopy);
-  const [starters, setStarters] = useState(assistantSuggestions);
+  const [pageLabels, setPageLabels] = useState<Record<string, string>>({});
   const [translating, setTranslating] = useState(false);
   const [language, setLanguage] = useState<AssistantLanguage>(defaultAssistantLanguage);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
+  const [chipPage, setChipPage] = useState<AssistantPage | null>(null);
   const [error, setError] = useState("");
   const [catalogueNotice, setCatalogueNotice] = useState(false);
   const thread = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const request = useRef<AbortController | null>(null);
+  const offered = useRef<string[]>([]);
   const voice = useAssistantVoice(assistantOpen);
   const reducedMotion = useReducedMotion();
   const locale = assistantLanguages[language].speech;
-  const suggestions = messages.length ? chips : starters;
+  const showPageGuide = !busy && (!messages.length || (chipPage !== null && chipPage !== page));
+  const guide = assistantPageGuides[page];
+  const suggestions = showPageGuide ? guide.prompts.map((prompt) => pageLabels[prompt] ?? prompt) : chips;
+  const pageLinks = showPageGuide ? guide.links : [];
 
   useEffect(() => {
     try {
@@ -132,11 +142,12 @@ export function AssistantWidget() {
     const originals = messages.map((item) => item.original ?? { content: item.content, links: item.links });
     try {
       const controls = next === defaultAssistantLanguage ? [] : [
-        ...copyKeys.map((key) => english[key]), ...voiceCopy, ...assistantSuggestions,
+        ...copyKeys.map((key) => english[key]), ...voiceCopy, ...pageCopy,
       ];
       const strings = [
         ...controls,
         ...originals.flatMap(({ content, links }) => [content, ...(links ?? []).map(({ label }) => label)]),
+        ...chips,
       ];
       const translated = await translate(strings, next, controller.signal);
       let index = controls.length;
@@ -148,10 +159,12 @@ export function AssistantWidget() {
       }));
       setUi(controls.length ? Object.fromEntries(copyKeys.map((key, i) => [key, translated[i]])) as typeof english : english);
       setVoiceLabels(controls.length ? translated.slice(copyKeys.length, copyKeys.length + voiceCopy.length) : voiceCopy);
-      setStarters(controls.length ? translated.slice(copyKeys.length + voiceCopy.length, controls.length) : assistantSuggestions);
+      setPageLabels(controls.length
+        ? Object.fromEntries(pageCopy.map((label, i) => [label, translated[copyKeys.length + voiceCopy.length + i]]))
+        : {});
       setLanguage(next);
       setCatalogueNotice(false);
-      setChips([]);
+      setChips(translated.slice(index));
       try { localStorage.setItem(preferenceKey, next); } catch { /* Storage is optional. */ }
     } catch {
       if (!controller.signal.aborted) setError(ui.translationFailed);
@@ -166,24 +179,30 @@ export function AssistantWidget() {
     if (!message || request.current || voice.listening) return;
     const controller = new AbortController();
     request.current = controller;
-    const history = messages.slice(-assistantHistoryLimit).map(({ role, content, original }) =>
+    const contextMessages = messages.length > assistantHistoryLimit
+      ? [messages[0], ...messages.slice(-(assistantHistoryLimit - 1))]
+      : messages;
+    const history = contextMessages.map(({ role, content, original }) =>
       ({ role, content: (original?.content ?? content).slice(0, assistantMessageLimit) }));
+    const recentSuggestions = [...new Set([...offered.current, ...suggestions].map((item) => item.slice(0, 120)))].slice(-8);
     voice.resetVoice();
     setError("");
     setText("");
     setBusy(true);
     setChips([]);
+    setChipPage(page);
     setMessages((items) => [...items, { role: "user", content: message, lang: locale }]);
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, history, language }),
+        body: JSON.stringify({ message, history, language, page, recentSuggestions }),
         signal: controller.signal,
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result) throw new Error(result?.error || "");
       const reply: Reply = result;
+      offered.current = recentSuggestions;
       const original = { content: reply.text, links: reply.links };
       let speechLanguage = reply.catalogueMode ? defaultAssistantLanguage : language;
       if (reply.catalogueMode && language !== defaultAssistantLanguage) {
@@ -243,12 +262,20 @@ export function AssistantWidget() {
             </button>
           </header>
 
-          <label className="flex shrink-0 items-center gap-2 border-b border-navy/10 bg-white/70 px-4 py-2 text-xs font-semibold text-emerald">
-            <Globe2 aria-hidden="true" className="h-4 w-4 shrink-0" />
-            <select aria-label={ui.language} value={language} disabled={busy || translating} onChange={(event) => changeLanguage(event.target.value as AssistantLanguage)}
-              className="ml-auto min-w-0 max-w-[72%] rounded-full border border-gold bg-ivory-50 px-3 py-1.5 text-sm text-navy focus-visible:outline focus-visible:outline-2">
-              {Object.entries(assistantLanguages).map(([id, option]) => <option key={id} value={id} lang={option.speech}>{option.label}</option>)}
-            </select>
+          <label className="grid shrink-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-2 border-b border-gold/20 bg-white/70 px-3 py-2.5 sm:gap-4 sm:px-4">
+            <span className="flex min-w-0 items-center gap-2 text-xs font-semibold leading-tight text-emerald">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald/5">
+                <Globe2 aria-hidden="true" className="h-4 w-4" />
+              </span>
+              <span className="[overflow-wrap:anywhere]">{ui.language}</span>
+            </span>
+            <span className="relative min-w-0">
+              <select value={language} disabled={busy || translating} onChange={(event) => changeLanguage(event.target.value as AssistantLanguage)}
+                className="h-10 w-full min-w-0 appearance-none truncate rounded-xl border border-gold/60 bg-ivory-50 py-1 pl-3 pr-8 text-sm font-medium text-navy shadow-sm hover:border-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald disabled:opacity-60">
+                {Object.entries(assistantLanguages).map(([id, option]) => <option key={id} value={id} lang={option.speech}>{option.label}</option>)}
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald" />
+            </span>
           </label>
 
           <div ref={thread} role="log" aria-label={ui.log} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-gradient-to-b from-ivory to-ivory-50 px-3 py-4 sm:px-4">
@@ -291,7 +318,7 @@ export function AssistantWidget() {
             )}
           </div>
 
-          {suggestions.length > 0 && (
+          {(suggestions.length > 0 || pageLinks.length > 0) && (
             <div className="flex shrink-0 flex-wrap gap-1.5 border-t border-navy/10 px-4 py-2">
               {suggestions.map((suggestion, index) => (
                 <button key={index} type="button" onClick={() => send(suggestion)} disabled={busy || translating || voice.listening}
@@ -299,6 +326,15 @@ export function AssistantWidget() {
                   {suggestion}
                 </button>
               ))}
+              {pageLinks.map((destination) => {
+                const { href, label } = assistantDestinations[destination];
+                return (
+                  <Link key={destination} href={href} onClick={() => setAssistantOpen(false)} className={linkClass}>
+                    {pageLabels[label] ?? label}
+                    <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0" />
+                  </Link>
+                );
+              })}
             </div>
           )}
 

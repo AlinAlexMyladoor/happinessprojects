@@ -255,6 +255,25 @@ a.channelAction:hover {
   padding: clamp(.75rem, 1.65vw, 1.35rem);
 }
 
+.panelHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .6rem;
+}
+
+.panelHeading :global(.gj-float-btn) {
+  flex: none;
+  width: 2.15rem;
+  height: 2.15rem;
+  border: 1px solid #d6aa4d;
+}
+
+.panelHeading :global(.gj-float-btn) svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
 .panelTitle h2 {
   font: 700 clamp(1.55rem, 3.15vw, 2.9rem)/1.08 var(--gj-serif);
   letter-spacing: -.045em;
