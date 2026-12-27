@@ -407,6 +407,7 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - The isolated MongoDB integration suite passed all 17 tests, including concurrent Contact submissions from two phone numbers using the same email.
 - At 1440 × 900 and 360 × 800, Chrome verified the direct Google Maps directions link for the office address and confirmed the Contact page displays a single directions action. The earlier navigation test intercepted Google Maps and confirmed that the Admin worker's registration left Contact uncontrolled.
 - Type checking passed. Vitest reported 56 passed and 40 skipped. The Journey interaction and fallback smoke checks passed with the screenshot matrix skipped.
+- At 1440 × 900 and 390 × 844, local Chrome showed the contact name beneath the heading and verified the phone, WhatsApp and email links. Home, Fleet, Services and Booking used the same phone number. An intercepted booking produced a single A4 acknowledgement with the updated phone and email and opened a WhatsApp draft to the updated number. The Journey interaction and fallback smoke checks passed.
 
 ## Voice Travel Concierge
 

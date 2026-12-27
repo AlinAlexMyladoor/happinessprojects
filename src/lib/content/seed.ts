@@ -8,6 +8,7 @@
  * - Testimonials are marked `demo: true` and must be replaced with real reviews.
  */
 import { media } from "./media";
+import { defaultContactDetails } from "./contact-details";
 import type {
   BusinessSettings, CateringMenu, Destination, EventCategory, EventPackageTier,
   Faq, PricingRule, Testimonial, TourPackage, Vehicle,
@@ -18,10 +19,7 @@ const illus = (amount: number) => ({ amount, currency: "INR" as const, illustrat
 export const settings: BusinessSettings = {
   name: "Happiness Projects",
   tagline: "Events & Tour Planners",
-  phoneDisplay: "+91 89213 63027",
-  phoneE164: "+918921363027",
-  whatsappE164: "918921363027",
-  email: "allinalexmyladoor@gmail.com",
+  ...defaultContactDetails,
   city: "Thrissur",
   region: "Kerala",
   country: "India",

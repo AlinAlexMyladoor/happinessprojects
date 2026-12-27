@@ -3,6 +3,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { db, nullOrMissing } from "@/server/db";
 import type { ContentSource } from "./index";
+import { currentContactDetails } from "./contact-details";
 import type { MediaAsset, Money, Tone } from "./types";
 
 export const CONTENT_TAG = "public-content";
@@ -43,10 +44,7 @@ const loadSettings = cached("settings", async () => {
   return {
     name: s.name,
     tagline: s.tagline,
-    phoneDisplay: s.phoneDisplay,
-    phoneE164: s.phoneE164,
-    whatsappE164: s.whatsappE164,
-    email: s.email,
+    ...currentContactDetails(s),
     city: s.city,
     region: s.region,
     country: s.country,

@@ -30,6 +30,7 @@ export default async function ContactPage() {
       <div className={styles.intro}>
         <p>Let’s connect</p>
         <h1>We’re here to make every journey special.</h1>
+        <span className={styles.contactName}>Ramadas Kuttan Njharekkat</span>
       </div>
       <div className={styles.layout}>
         <section className={styles.channels} aria-label="Contact details">

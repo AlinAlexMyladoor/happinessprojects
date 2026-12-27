@@ -68,9 +68,4 @@ export const services = [
   },
 ] as const;
 
-export const servicePhones = [
-  { display: "+91 79077 28858", href: "tel:+917907728858" },
-  { display: "+91 95443 39577", href: "tel:+919544339577" },
-];
-
 export type Service = (typeof services)[number];
