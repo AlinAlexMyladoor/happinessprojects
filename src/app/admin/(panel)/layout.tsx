@@ -31,13 +31,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!isStaff(user.role)) redirect("/admin/driver");
   const items = NAV.filter((n) => can(user.role, n.perm));
   return (
-    <div className="min-h-screen bg-ivory md:flex">
+    <div className="admin-panel min-h-screen bg-ivory md:flex">
       <aside className="bg-emerald text-ivory md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0">
         <div className="flex items-center justify-between px-4 py-3 md:block md:py-6">
           <p className="font-display text-2xl leading-none">Happiness <span className="text-gold">Projects</span></p>
           <p className="hidden text-xs text-ivory/60 md:mt-1 md:block">Admin</p>
         </div>
-        <form action="/admin/search" role="search" className="hidden px-3 pb-3 md:block"><label className="relative block"><span className="sr-only">Search</span><Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-ivory/50" aria-hidden /><input name="q" placeholder="Search…" className="h-9 w-full rounded-lg bg-white/10 pl-8 pr-2 text-sm text-white placeholder:text-ivory/50 outline-none focus:bg-white/20" /></label></form>
+        <form action="/admin/search" role="search" className="px-3 pb-3"><label className="relative block"><span className="sr-only">Search</span><Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-ivory/50" aria-hidden /><input name="q" placeholder="Search…" className="h-9 w-full rounded-lg bg-white/10 pl-8 pr-2 text-sm text-white placeholder:text-ivory/50 outline-none focus:bg-white/20" /></label></form>
         <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-visible md:pb-0">
           {items.map((n) => (
             <Link key={n.href} href={n.href} className="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-ivory/85 hover:bg-white/10 hover:text-white">

@@ -1,4 +1,13 @@
+
 # The Golden Journey · real-time verification
+
+## Mobile layouts and desktop comparison
+
+- Checked the larger header logo on all five public pages and staff sign-in at 320, 360, 375, 390, 430, 568 and 844 pixels wide. The logo measures 80–100 pixels across and stays clear of all four navigation links. At 1440 pixels the desktop logo retains its original width.
+- Checked Home, Fleet, Services, Booking, Contact and staff sign-in in local Chrome at 320 × 568, 375 × 667, 390 × 844, 568 × 320, 844 × 390 and 768 × 1024. Document width stayed within the viewport. Authenticated staff pages were not browser-tested.
+- At 320 × 568, 390 × 844, 568 × 320 and 844 × 390, used touch emulation to open Tours, Vehicles and Events from Home. Confirmed each action cleared the chapter bar. Checked the Services carousel, its details dialog and the Enquire now link to the Contact form.
+- At those four sizes, cycled through all 12 Fleet vehicles without horizontal overflow in the dialog. Followed Book Now to Booking, checked the vehicle preference and separately completed the booking steps through review. Opened the WhatsApp preview and Travel Concierge without sending a message or booking.
+- Compared 1440 × 900 screenshots against a separate local preview of the original source. Home, Fleet, Services, Booking, Contact and staff sign-in matched pixel for pixel with reduced motion and the third-party map frame masked.
 
 ## Contact page
 
