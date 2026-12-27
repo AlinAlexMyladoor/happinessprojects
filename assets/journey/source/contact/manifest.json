@@ -1,0 +1,24 @@
+{
+  "backwater": {
+    "source": "backwater-no-boat.png",
+    "original": "backwater.png",
+    "optimized": "/journey/contact/backwater.webp",
+    "representative": true,
+    "description": "A decorative Kerala backwater landscape with a houseboat, palms and misty hills.",
+    "generator": "Built-in ImageGen",
+    "prompt": "Use case: illustration-story. Create a wide 3:2 premium 3D-rendered decorative landscape for a Kerala tourism contact page background, using the attached screenshot only as visual direction. Warm ivory paper fills the entire upper three quarters, especially the central region, which must remain very pale, quiet, nearly empty so HTML forms can overlay it. Along the very bottom quarter a low panoramic Kerala backwater vignette with an ornate traditional kettuvallam houseboat sitting at lower left, golden sunlit water, banyan green palm trees at the sides and soft misty hills on the horizon. Blend the landscape softly upwards into the ivory paper and keep the center bottom pale luminous gold. Realistic modeled depth and beautiful reflected light, restrained polished emerald and antique gold tones, subtle tactile grain. No text, no logos, no icons, no interface, no borders, no framing ornament; this is a decorative background only."
+  },
+  "layerEdits": {
+    "backwater": {
+      "generator": "Built-in ImageGen",
+      "prompt": "Edit the supplied Contact page background. Remove only the ornate houseboat at lower left and its reflection below, and fill the vacated area seamlessly with the surrounding sunlit backwater ripples. Keep the entire composition, exact aspect ratio, existing creamy clear upper background, palms, shoreline, lighting, colors and waterline placement unchanged. No objects, text or logos added."
+    },
+    "houseboat": {
+      "source": "houseboat.png",
+      "optimized": "/journey/contact/houseboat.webp",
+      "representative": true,
+      "generator": "Built-in ImageGen",
+      "prompt": "Isolate the original illuminated traditional Kerala kettuvallam houseboat from lower left of the supplied artwork as a single wide, tightly framed asset on a genuine transparent background. Preserve the ornate warm gold windows, dark green brown curving roof, dark hull, and the clean side profile so the boat can travel to the right across a website footer. Keep the entire boat in frame with small safe margins. Remove the surrounding water, reflection, landscape, shadows, text and any backdrop. Transparent pixels around the hull."
+    }
+  }
+}

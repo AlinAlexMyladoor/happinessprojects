@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
+import { JourneyHeader } from "@/components/journey/journey-controls";
 import { content } from "@/lib/content";
 import { whatsappLink, waMessages } from "@/lib/whatsapp";
-import { EnquiryButton } from "./enquiry-button";
+import { ContactForm } from "./contact-form";
+import { ContactScene } from "./contact-scene";
 import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
@@ -14,60 +15,51 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const settings = await content.getSettings();
-  const address = settings.streetAddress ?? `${settings.city}, ${settings.region}, ${settings.country}`;
+  const directions = "https://maps.app.goo.gl/z13Y6e5wgan8SfkV7";
+  const address = settings.streetAddress || "Olarikkara, Thrissur, Kerala 680012";
   const mapQuery = encodeURIComponent(address);
   const links = [
-    { Icon: Phone, label: "Call", text: settings.phoneDisplay, href: `tel:${settings.phoneE164}` },
-    { Icon: MessageCircle, label: "WhatsApp", text: "Message us", href: whatsappLink(settings.whatsappE164, waMessages.general()), external: true },
-    { Icon: Mail, label: "Email", text: settings.email, href: `mailto:${settings.email}` },
+    { Icon: MapPin, title: "Visit our office", text: address, action: "Get directions", href: directions, external: true },
+    ...(settings.phoneE164 ? [{ Icon: Phone, title: "Call us directly", text: settings.phoneDisplay, action: "Call now", href: `tel:${settings.phoneE164}` }] : []),
+    ...(settings.email ? [{ Icon: Mail, title: "Send an email", text: settings.email, action: "Email us", href: `mailto:${settings.email}` }] : []),
+    ...(settings.whatsappE164 ? [{ Icon: MessageCircle, title: "WhatsApp us", text: "Chat about your plans", action: "Open WhatsApp", href: whatsappLink(settings.whatsappE164, waMessages.general()), external: true }] : []),
   ];
 
   return (
-    <div className={`gj-theme ${styles.page}`}>
+    <ContactScene>
       <JourneyHeader standalone />
-      <QuickContact />
+      <div className={styles.intro}>
+        <p>Let’s connect</p>
+        <h1>We’re here to make every journey special.</h1>
+      </div>
       <div className={styles.layout}>
-        <section className={styles.hero} aria-labelledby="contact-title">
-          <div className={styles.heroCopy}>
-            <h1 id="contact-title">Let&rsquo;s plan <em>something special.</em></h1>
-            <p>Tell us what you have in mind for your trip, ride or event.</p>
-            <div id="enquiry" className={styles.heroAction}>
-              <EnquiryButton />
-            </div>
-          </div>
+        <section className={styles.channels} aria-label="Contact details">
+          {links.map(({ Icon, title, text, action, href, external }) => (
+            <a key={title} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+              <span className={styles.icon}><Icon aria-hidden="true" /></span>
+              <span className={styles.channelCopy}>
+                <strong>{title}</strong>
+                <span>{text}</span>
+                <span className={styles.channelAction}>{action} <ArrowUpRight aria-hidden="true" /></span>
+              </span>
+            </a>
+          ))}
         </section>
-        <section className={styles.panel} aria-labelledby="channels-heading">
-          <h2 id="channels-heading">Get in touch</h2>
-          <div className={styles.channels}>
-            {links.map(({ Icon, label, text, href, external }) => (
-              <a key={label} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
-                <span className={styles.icon}><Icon aria-hidden="true" /></span>
-                <span className={styles.channelCopy}><span>{label}</span><strong>{text}</strong></span>
-                <ArrowUpRight className={styles.arrow} aria-hidden="true" />
-              </a>
-            ))}
+        <section className={styles.panel} id="enquiry" aria-labelledby="contact-enquiry-heading">
+          <div className={styles.panelTitle}>
+            <h2 id="contact-enquiry-heading">Send an enquiry</h2>
+            <p>Tell us what you have in mind for your trip, ride or event.</p>
           </div>
-          <section className={styles.location} aria-labelledby="location-heading">
-            <div className={styles.locationInfo}>
-              <span className={styles.icon}><MapPin aria-hidden="true" /></span>
-              <div>
-                <h3 id="location-heading">Visit us in {settings.city}</h3>
-                <p>{address}</p>
-                <a href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`} target="_blank" rel="noopener noreferrer">
-                  Get directions <ArrowUpRight className={styles.arrow} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-            <iframe
-              title={`Map of ${settings.city}`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              src={`https://www.google.com/maps?q=${mapQuery}&z=13&output=embed`}
-              className={styles.map}
-            />
-          </section>
+          <ContactForm whatsappAvailable={Boolean(settings.whatsappE164)} />
+          <iframe
+            title="Office area in Google Maps"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            src={`https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`}
+            className={styles.map}
+          />
         </section>
       </div>
-    </div>
+    </ContactScene>
   );
 }
