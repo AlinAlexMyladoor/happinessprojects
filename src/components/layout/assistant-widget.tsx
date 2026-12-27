@@ -24,7 +24,7 @@ interface Message {
 }
 
 const english = {
-  title: "Travel Concierge", language: "Language", close: "Close Travel Concierge",
+  title: "Travel Concierge", language: "Choose language", close: "Close Travel Concierge",
   mute: "Mute spoken replies", unmute: "Unmute spoken replies", log: "Conversation",
   play: "Play reply", pause: "Pause reply", loading: "Loading audio",
   microphone: "Use microphone", stop: "Stop listening", send: "Send",
@@ -245,6 +245,7 @@ export function AssistantWidget() {
 
           <label className="flex shrink-0 items-center gap-2 border-b border-navy/10 bg-white/70 px-4 py-2 text-xs font-semibold text-emerald">
             <Globe2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span>{ui.language}</span>
             <select aria-label={ui.language} value={language} disabled={busy || translating} onChange={(event) => changeLanguage(event.target.value as AssistantLanguage)}
               className="ml-auto min-w-0 max-w-[72%] rounded-full border border-gold bg-ivory-50 px-3 py-1.5 text-sm text-navy focus-visible:outline focus-visible:outline-2">
               {Object.entries(assistantLanguages).map(([id, option]) => <option key={id} value={id} lang={option.speech}>{option.label}</option>)}

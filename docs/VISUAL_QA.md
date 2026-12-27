@@ -402,6 +402,7 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - At 320 × 568 and 1440 × 900, Chrome verified the revised message bubbles, long-text wrapping, reply links, playback controls, and a panel that fits the viewport. Shift+Enter added a line and Enter sent the message. The browser intercepted the reply for this layout check.
 - Chrome verified that the Services **Enquire now** links for tours, vehicles and events open Contact and that the form displays **Subject**. A live concierge pricing question directed the visitor to call and gave no amount. Simulated browser voices verified that a known female voice takes priority over the locale default.
 - In mobile Chrome, a general Munnar trip request asked for traveller count and trip duration. Changing the language translated the full visible thread into Malayalam and updated the controls. Live Malayalam Gemini audio played, paused and resumed. The local speech endpoint also returned valid WAV audio for Hindi and Tamil.
+- At 320 px wide, Chrome showed **Choose language** beside the selector and exposed the same accessible name on the control.
 
 ## Reproduce locally
 
