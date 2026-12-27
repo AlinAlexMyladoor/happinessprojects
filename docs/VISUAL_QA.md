@@ -1,5 +1,21 @@
 # The Golden Journey · real-time verification
 
+## Vehicle booking page
+
+- Checked all 12 vehicle cards across the six booking viewport sizes. Photos stay inside their image areas, the feature summaries remain visible, and all three cards fit without scrolling. The Specs dialog shows the full catalogue details.
+- Verified that print hides the local-preview notice and keeps the trip confirmation policy visible. The notice remains visible on the preview screen.
+- Checked all 12 vehicles in groups of three at 1440 × 900, 1280 × 720, 768 × 1024, 390 × 844, 320 × 640 and 844 × 390. The cards and selection controls fit above the navigation buttons. Verified replacing and clearing a selection and opening the full vehicle specs.
+- Intercepted booking submissions and verified the acknowledgement prints on a single A4 sheet with the supplied letterhead, the Happiness Project wordmark and the request details. Verified the WhatsApp draft includes the reference, contact information, vehicle, trip details and notes. The check opened only the draft.
+- Confirmed the printed acknowledgement says the trip is confirmed after the team calls to confirm availability and the final quote. Live admin delivery requires MongoDB and Resend credentials. The database integration test for the targeted email runs with the dedicated test database and a fake sender.
+- Checked at 1440 and 390 pixels that all four Booking navbar links use the same unhighlighted style and keep it on hover. Home remains marked as the current page when visiting Home.
+- On port 3000, Chrome kept the document within the viewport at 1555 × 1011, 1440 × 900, 1280 × 720, 768 × 1024, 390 × 844, 320 × 640 and 844 × 390. The form keeps its action buttons visible and lets the active step scroll inside its panel when the content exceeds the available height.
+- Compared Home and Booking navbar dimensions and typography on desktop. Verified all four Booking links retain their styles on pointer hover and keyboard focus still shows an outline. Checked the restored “Need a hand?” links and the fixed quick-contact controls against their Home positions.
+- Checked the reference layout at 1555 × 1011 and verified that the form, journey preview and support links fit without horizontal overflow at 1280 × 720, 768 × 1024, 390 × 844 and 320 × 640 in local Chrome.
+- Verified the initial Airport transfer selection, keyboard navigation between trip types, required fields, focus on each new step, and the live route summary. A fleet link with a vehicle preference carried Compact Sedan into the form. Direct entry let the customer choose a vehicle, filter by seat capacity or request help choosing.
+- Completed all four steps with intercepted quote and enquiry responses. Checked the displayed estimate, request reference and WhatsApp preview. No live enquiry or WhatsApp message was sent.
+- Checked all 12 vehicle cards in Chrome at 1440, 390 and 320 pixels. Each displayed air-conditioning and luggage details or guidance for confirming them. Submitted a synthetic vehicle request directly to the database-free development server and verified HTTP 200 and the “Booking preview complete” confirmation.
+- Ran the five-viewport Journey capture matrix and the full Journey interaction suite locally. Corrected the existing scene check to expect the plural asset filenames. The interaction suite passed on rerun, including reduced motion and the WebGL fallback.
+
 ## Home enquiry panels
 
 - Checked the animated headings and reduced-motion setting in each panel. Expanded and collapsed preview details, checked the phone format indicator and personalized note, and toggled a suggestion while preserving typed notes. Confirmed the full phone number fits at 320 pixels after stacking contact fields.

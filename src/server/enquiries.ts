@@ -4,7 +4,7 @@ import { db, transaction } from "./db";
 import { nextReference } from "./references";
 import type { EnquiryInput } from "./validation";
 
-export interface CreatedEnquiry { ref: string; duplicate: boolean }
+export interface CreatedEnquiry { id: string; ref: string; duplicate: boolean }
 
 const asDate = (s?: string) => (s ? new Date(`${s}T00:00:00Z`) : undefined);
 
@@ -18,12 +18,12 @@ const KIND_LABEL = { TOUR: "tour", VEHICLE: "vehicle", EVENT: "event", ITINERARY
  */
 export async function createEnquiry(input: EnquiryInput, source = "website"): Promise<CreatedEnquiry> {
   const prisma = db();
-  const existing = await prisma.enquiry.findUnique({ where: { idempotencyKey: input.idempotencyKey }, select: { ref: true } });
-  if (existing) return { ref: existing.ref, duplicate: true };
+  const existing = await prisma.enquiry.findUnique({ where: { idempotencyKey: input.idempotencyKey }, select: { id: true, ref: true } });
+  if (existing) return { ...existing, duplicate: true };
 
   return transaction(async (tx) => {
-    const submitted = await tx.enquiry.findUnique({ where: { idempotencyKey: input.idempotencyKey }, select: { ref: true } });
-    if (submitted) return { ref: submitted.ref, duplicate: true };
+    const submitted = await tx.enquiry.findUnique({ where: { idempotencyKey: input.idempotencyKey }, select: { id: true, ref: true } });
+    if (submitted) return { ...submitted, duplicate: true };
     const customer = await tx.customer.upsert({
       where: { phone: input.phone },
       create: { name: input.name, phone: input.phone, email: input.email },
@@ -58,6 +58,6 @@ export async function createEnquiry(input: EnquiryInput, source = "website"): Pr
       ],
     });
     await tx.auditLog.create({ data: { action: "enquiry.created", entityType: "Enquiry", entityId: enquiry.id, meta: { kind: input.kind, source } } });
-    return { ref: enquiry.ref, duplicate: false };
+    return { id: enquiry.id, ref: enquiry.ref, duplicate: false };
   }, true);
 }

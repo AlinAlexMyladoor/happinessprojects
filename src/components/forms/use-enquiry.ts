@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
 
-export type Submit = { status: "idle" | "sending" } | { status: "done"; ref: string } | { status: "error"; message: string; fields: Record<string, string> };
+export type Submit = { status: "idle" | "sending" } | { status: "done"; ref: string } | { status: "preview" } | { status: "error"; message: string; fields: Record<string, string> };
 
 /** Posts to /api/enquiries. The idempotency key is created once per form so a double-click or retry cannot duplicate. */
 export function useEnquiry() {
@@ -13,6 +13,7 @@ export function useEnquiry() {
     try {
       const res = await fetch("/api/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, idempotencyKey: key.current }) });
       const j = await res.json().catch(() => ({}));
+      if (res.ok && j.ok && j.preview === true) { setState({ status: "preview" }); key.current = ""; return; }
       if (res.ok && j.ok) { setState({ status: "done", ref: j.ref }); key.current = ""; return; }
       setState({ status: "error", message: j.error ?? "Something went wrong. Please try again.", fields: j.fields ?? {} });
     } catch {
