@@ -74,6 +74,7 @@ model Enquiry {
   customer       Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
   /// Client-generated key so a double-click / retry cannot create a second enquiry
   idempotencyKey String        @unique @map("idempotency_key")
+  contactEmail   String?       @map("contact_email")
 
   message         String?
   packageSlug     String?   @map("package_slug")
@@ -108,6 +109,13 @@ model Enquiry {
   @@index([customerId])
   @@index([kind])
   @@map("enquiries")
+}
+
+/// Keeps a permanent per-email submission limit for the public Contact form.
+model ContactEnquiryEmail {
+  email String @id @map("_id")
+
+  @@map("contact_enquiry_emails")
 }
 
 model CustomItinerary {

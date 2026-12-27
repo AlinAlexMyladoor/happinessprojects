@@ -15,11 +15,10 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const settings = await content.getSettings();
-  const directions = "https://maps.app.goo.gl/z13Y6e5wgan8SfkV7";
   const address = settings.streetAddress || "Olarikkara, Thrissur, Kerala 680012";
   const mapQuery = encodeURIComponent(address);
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
   const links = [
-    { Icon: MapPin, title: "Visit our office", text: address, action: "Get directions", href: directions, external: true },
     ...(settings.phoneE164 ? [{ Icon: Phone, title: "Call us directly", text: settings.phoneDisplay, action: "Call now", href: `tel:${settings.phoneE164}` }] : []),
     ...(settings.email ? [{ Icon: Mail, title: "Send an email", text: settings.email, action: "Email us", href: `mailto:${settings.email}` }] : []),
     ...(settings.whatsappE164 ? [{ Icon: MessageCircle, title: "WhatsApp us", text: "Chat about your plans", action: "Open WhatsApp", href: whatsappLink(settings.whatsappE164, waMessages.general()), external: true }] : []),
@@ -34,8 +33,18 @@ export default async function ContactPage() {
       </div>
       <div className={styles.layout}>
         <section className={styles.channels} aria-label="Contact details">
+          <div className={styles.channel}>
+            <span className={styles.icon}><MapPin aria-hidden="true" /></span>
+            <div className={styles.channelCopy}>
+              <strong>Visit our office</strong>
+              <span>{address}</span>
+              <a className={styles.channelAction} href={directions} target="_blank" rel="noopener noreferrer">
+                Get directions <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
+          </div>
           {links.map(({ Icon, title, text, action, href, external }) => (
-            <a key={title} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+            <a className={styles.channel} key={title} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
               <span className={styles.icon}><Icon aria-hidden="true" /></span>
               <span className={styles.channelCopy}>
                 <strong>{title}</strong>

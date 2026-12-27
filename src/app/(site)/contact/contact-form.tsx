@@ -10,7 +10,7 @@ import styles from "./contact.module.css";
 const fields = [
   { name: "name", label: "Full name", autoComplete: "name", placeholder: "Your name", maxLength: 80, required: true },
   { name: "phone", label: "Phone number", autoComplete: "tel", type: "tel", placeholder: "+91", maxLength: 25, required: true },
-  { name: "email", label: "Email address", autoComplete: "email", type: "email", placeholder: "you@example.com", maxLength: 120, wide: true },
+  { name: "email", label: "Email address", autoComplete: "email", type: "email", placeholder: "you@example.com", maxLength: 120, required: true, wide: true },
   { name: "subject", label: "Subject or vehicle type", placeholder: "e.g. Tour packages", maxLength: 100, required: true, wide: true },
 ] as const;
 

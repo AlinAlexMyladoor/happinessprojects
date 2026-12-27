@@ -45,6 +45,7 @@ export const itineraryEnquiry = z.object({
 
 const contactEnquiry = z.object({
   kind: z.literal("CONTACT"), ...contact,
+  email: text(120).email("Enter a valid email").transform((email) => email.toLowerCase()),
   subject: text(100).min(2, "Please enter a subject"),
   message: text(1500).min(2, "Please enter a message"),
 }).strict();
