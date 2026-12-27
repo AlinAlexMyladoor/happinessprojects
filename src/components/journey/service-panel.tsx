@@ -131,12 +131,12 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
   const matchingFleet = fleet.filter((item) => !vehicleType || item.category === vehicleType);
   const vehicle = matchingFleet.find((item) => item.slug === chosenVehicle);
   const occasion = catalog.eventCategories.find((item) => item.slug === chosenEvent);
-  const preview = type === "tours" ? destination : type === "vehicles" ? vehicle : occasion;
+  const preview = type === "tours" ? destination : type === "vehicles" ? vehicle : undefined;
   const dates = dateRange(startDate, endDate);
   const seatsNeeded = vehicle ? Number(count) - vehicle.seats : 0;
   const details = type === "vehicles" && vehicle
     ? [vehicle.seats + " seats", vehicle.airConditioned ? "Air-conditioned" : "", vehicle.luggage, ...vehicle.amenities.slice(0, 3)]
-    : type === "events" && occasion ? occasion.services.slice(0, 4) : [];
+    : [];
   const errors = state.status === "error" ? state.fields : {};
   const sending = state.status === "sending";
 
