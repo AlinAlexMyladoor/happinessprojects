@@ -390,6 +390,7 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - Verified that **Get directions** navigates the current tab to the supplied Google Maps URL. The browser intercepted the destination for this check.
 - After the directions update and email limit, Chrome confirmed a required email, a successful first submission, and a duplicate rejection for the same address in uppercase. Chrome also loaded Admin sign-in with the worker controlling the navigation and navigation preload enabled.
 - The isolated MongoDB integration suite passed all 17 tests, including concurrent Contact submissions from two phone numbers using the same email.
+- At 1440 × 900 and 360 × 800, Chrome verified the direct Google Maps directions link for the office address and confirmed the Contact page displays a single directions action. The earlier navigation test intercepted Google Maps and confirmed that the Admin worker's registration left Contact uncontrolled.
 - Type checking passed. Vitest reported 56 passed and 40 skipped. The Journey interaction and fallback smoke checks passed with the screenshot matrix skipped.
 
 ## Reproduce locally
