@@ -7,7 +7,6 @@ import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } f
 import { ArrowLeft, ArrowRight, ArrowUpRight, Car, Pause, Phone, Play, X } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "@/components/journey/journey-controls";
-import { ServicePanel, type PanelRequest } from "@/components/journey/service-panel";
 import "@/components/journey/journey.css";
 import { services, servicePhones, type Service } from "./services-data";
 import styles from "./services.module.css";
@@ -174,13 +173,11 @@ export function ServicesGallery() {
   const stepRef = useRef(initialIndex);
   const dialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState<number | null>(null);
-  const [enquiryPanel, setEnquiryPanel] = useState<PanelRequest | null>(null);
   const [photosPaused, setPhotosPaused] = useState(false);
   const photoCount = service.photos.length;
   const photosPlaying = !reduced && !photosPaused && photoCount > 1;
   const swipeStart = useRef<number | null>(null);
   const explore = useRef<HTMLButtonElement>(null);
-  const enquiryTrigger = useRef<HTMLButtonElement | null>(null);
   const drag = useRef<{ id: number; x: number; y: number; position: number; captured: boolean } | null>(null);
   const suppressClick = useRef(false);
   const { enquiryOpen, whatsappModal, assistantOpen } = useSiteState();
@@ -276,7 +273,7 @@ export function ServicesGallery() {
   }, [position]);
 
   useEffect(() => {
-    if (enquiryPanel || enquiryOpen || whatsappModal.open || assistantOpen) return;
+    if (enquiryOpen || whatsappModal.open || assistantOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (dialog.current?.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -288,7 +285,7 @@ export function ServicesGallery() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [move, enquiryPanel, enquiryOpen, whatsappModal.open, assistantOpen]);
+  }, [move, enquiryOpen, whatsappModal.open, assistantOpen]);
 
   function trackPointer(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || !event.isPrimary) return;
@@ -334,20 +331,6 @@ export function ServicesGallery() {
 
   function changePhoto(direction: number) {
     setPhoto((current) => current === null ? null : wrap(current + direction, photoCount));
-  }
-
-  function enquire(item: Service) {
-    const type = item.kind === "TOUR" ? "tours" : item.kind === "VEHICLE" ? "vehicles" : "events";
-    enquiryTrigger.current = explore.current;
-    dialog.current?.close();
-    setEnquiryPanel({ type });
-  }
-
-  function closeEnquiryPanel() {
-    setEnquiryPanel(null);
-    requestAnimationFrame(() => {
-      if (enquiryTrigger.current?.isConnected) enquiryTrigger.current.focus({ preventScroll: true });
-    });
   }
 
   return (
@@ -555,9 +538,9 @@ export function ServicesGallery() {
               ))}
             </ul>
             <div className={styles.detailActions}>
-              <button type="button" className={styles.primary} onClick={() => enquire(service)}>
+              <Link href="/contact#enquiry" className={styles.primary} onClick={() => dialog.current?.close()}>
                 Enquire now <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
+              </Link>
               {service.kind === "VEHICLE" && (
                 <Link className={styles.catalogue} href="/fleet" onClick={() => dialog.current?.close()}>
                   <span className={styles.catalogueIcon}><Car size={17} aria-hidden="true" /></span>
@@ -569,7 +552,6 @@ export function ServicesGallery() {
           </div>
         </div>
       </dialog>
-      {enquiryPanel && <ServicePanel request={enquiryPanel} onClose={closeEnquiryPanel} estimator={null} />}
     </div>
   );
 }

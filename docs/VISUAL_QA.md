@@ -393,6 +393,16 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - At 1440 × 900 and 360 × 800, Chrome verified the direct Google Maps directions link for the office address and confirmed the Contact page displays a single directions action. The earlier navigation test intercepted Google Maps and confirmed that the Admin worker's registration left Contact uncontrolled.
 - Type checking passed. Vitest reported 56 passed and 40 skipped. The Journey interaction and fallback smoke checks passed with the screenshot matrix skipped.
 
+## Voice Travel Concierge
+
+- Checked the English catalogue fallback in desktop Chrome at 1440 × 900. Munnar planning showed a day-by-day outline. A vehicle follow-up used the revised passenger count.
+- At 390 × 740, simulated browser speech and intercepted a Malayalam response. Checked Malabar Malayalam selection, an editable transcript, playback in the selected language, mute cancelling playback, conversation history on the next request, and Escape returning focus to the launcher.
+- Confirmed microphone permission is scoped to the site origin. Device speech engines determine available transcription languages and playback voices. Regional options guide the model's wording and use the closest supported language locale for speech.
+- Model transport and fallback are covered by mocked tests. Live Gemini calls on localhost verified Munnar planning, a follow-up that preserved the original route, and a Malayalam reply with Malabar selected. The Gemini credential is server-side, and the default model is `gemini-3.5-flash-lite`. Browser speech checks used simulated audio.
+- At 320 × 568 and 1440 × 900, Chrome verified the revised message bubbles, long-text wrapping, reply links, playback controls, and a panel that fits the viewport. Shift+Enter added a line and Enter sent the message. The browser intercepted the reply for this layout check.
+- Chrome verified that the Services **Enquire now** links for tours, vehicles and events open Contact and that the form displays **Subject**. A live concierge pricing question directed the visitor to call and gave no amount. Simulated browser voices verified that a known female voice takes priority over the locale default.
+- In mobile Chrome, a general Munnar trip request asked for traveller count and trip duration. Changing the language translated the full visible thread into Malayalam and updated the controls. Live Malayalam Gemini audio played, paused and resumed. The local speech endpoint also returned valid WAV audio for Hindi and Tamil.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.
