@@ -18,6 +18,7 @@
 
 ## Home enquiry panels
 
+- The Home event enquiry check selects an occasion and verifies that the form omits the occasion details card before submitting through an intercepted response.
 - Checked the animated headings and reduced-motion setting in each panel. Expanded and collapsed preview details, checked the phone format indicator and personalized note, and toggled a suggestion while preserving typed notes. Confirmed the full phone number fits at 320 pixels after stacking contact fields.
 - Opened Tours, Vehicles and Events from the local homepage in Chrome at 1440 × 900. Checked their scenic headers and preview cards at 390 pixels and verified all three panels fit at 320 pixels with reduced motion enabled. The regression check now verifies each panel loads its matching local scene image.
 - Checked that the quantity buttons update the summary, a three-day tour starting on 12 May shows 12–14 May, and a group exceeding the selected vehicle’s capacity sees the extra seats needed.

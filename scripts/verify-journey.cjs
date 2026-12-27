@@ -284,6 +284,7 @@ async function monitor(page) {
       await panel.getByLabel("Passengers").fill("2");
     } else if (kind === "EVENT") {
       await panel.getByLabel("Occasion").selectOption({ index: 2 });
+      assert.equal(await panel.locator(".gj-preview").count(), 0);
       await panel.getByLabel("Preferred event date").fill("2030-05-12");
       await panel.getByLabel("Event location").fill("Thrissur");
       await panel.getByLabel("Guest count").fill("14");
