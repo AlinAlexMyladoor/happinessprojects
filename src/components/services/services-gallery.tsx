@@ -11,6 +11,7 @@ import "@/components/journey/journey.css";
 import { services, servicePhones, type Service } from "./services-data";
 import styles from "./services.module.css";
 
+const mobileQuery = "(max-width: 1023px)";
 const initialIndex = 1;
 const photoDelay = 5000;
 const copies = [...services, ...services];
@@ -171,6 +172,7 @@ export function ServicesGallery() {
   const stage = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const stepRef = useRef(initialIndex);
+  const snapY = useRef<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState<number | null>(null);
   const [photosPaused, setPhotosPaused] = useState(false);
@@ -222,6 +224,20 @@ export function ServicesGallery() {
     }
     const maxScroll = Math.max(0, trackEl.offsetHeight - stageEl.offsetHeight);
     const trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
+    if (matchMedia(mobileQuery).matches) {
+      // Let the spring finish the swipe without scrolling back through earlier cards.
+      const next = initialIndex + clampedSlot;
+      const current = position.get();
+      const cycles = Math.round((next - current) / services.length);
+      if (cycles) position.jump(current + cycles * services.length);
+      stepRef.current = next;
+      setStep(next);
+      if (reduced) position.jump(next);
+      else position.set(next);
+      snapY.current = trackTop + clampedSlot / (services.length - 1) * maxScroll;
+      window.scrollTo({ top: snapY.current, behavior: "instant" });
+      return;
+    }
     const targetY = trackTop + SLOT_PROGRESS[clampedSlot] * maxScroll;
     window.scrollTo({ top: targetY, behavior: reduced ? "instant" : "smooth" });
   }, [position, reduced]);
@@ -238,11 +254,16 @@ export function ServicesGallery() {
     let raf = 0;
     let trackTop = 0;
     let maxScroll = 0;
+    const mobile = matchMedia(mobileQuery);
+    let settleTimer = 0;
+    const atSnap = () => mobile.matches && snapY.current !== null && Math.abs(window.scrollY - snapY.current) <= 1;
     const syncFromScroll = () => {
       raf = 0;
       if (drag.current?.captured || maxScroll <= 0) return;
+      if (atSnap()) return;
+      snapY.current = null;
       const progress = Math.max(0, Math.min(1, (window.scrollY - trackTop) / maxScroll));
-      const targetPos = initialIndex + progressToOffset(progress);
+      const targetPos = initialIndex + (mobile.matches ? progress * (services.length - 1) : progressToOffset(progress));
       if (position.get() !== targetPos) position.jump(targetPos);
       const rounded = Math.round(targetPos);
       if (rounded !== stepRef.current) {
@@ -250,8 +271,20 @@ export function ServicesGallery() {
         setStep(rounded);
       }
     };
+    const settle = () => {
+      if (!mobile.matches || drag.current || atSnap() || !maxScroll) return;
+      const slot = (window.scrollY - trackTop) / maxScroll * (services.length - 1);
+      scrollToSlot(Math.max(0, Math.min(services.length - 1, Math.round(slot))));
+    };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(syncFromScroll);
+    };
+    const onScroll = () => {
+      schedule();
+      if (mobile.matches && !("onscrollend" in document)) {
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(settle, 160);
+      }
     };
     const measure = () => {
       trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
@@ -262,15 +295,18 @@ export function ServicesGallery() {
     observer.observe(trackEl);
     observer.observe(stageEl);
     measure();
-    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scrollend", settle);
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
+      window.clearTimeout(settleTimer);
       cancelAnimationFrame(raf);
       observer.disconnect();
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scrollend", settle);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
     };
-  }, [position]);
+  }, [position, scrollToSlot]);
 
   useEffect(() => {
     if (enquiryOpen || whatsappModal.open || assistantOpen) return;

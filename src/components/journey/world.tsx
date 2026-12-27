@@ -26,7 +26,8 @@ function Stage({ rig, loaded, failed, software }: WorldProps & { software: boole
       s.total += Math.min(0.2, dt);
       if (++s.count === 42) s.slow = s.total > 1.65;
     }
-    if (!software && !s.slow) return;
+    const mobile = size.width <= 1023;
+    if (!mobile && !software && !s.slow) return;
     // Keep the HTML sharp. Temporarily lower the framebuffer budget during motion.
     const now = performance.now();
     if (s.last !== rig.current.progress) {
@@ -36,7 +37,8 @@ function Stage({ rig, loaded, failed, software }: WorldProps & { software: boole
     const moving = !rig.current.paused && now < s.movingUntil;
     const pixels = size.width * size.height;
     const budget = software ? (moving ? 125000 : 610000) : moving ? 670000 : 1250000;
-    const dpr = Math.min(software ? 1 : 1.15, window.devicePixelRatio, Math.sqrt(budget / Math.max(1, pixels)));
+    const cap = mobile && moving ? 0.85 : software ? 1 : s.slow ? 1.15 : 1.35;
+    const dpr = Math.min(cap, window.devicePixelRatio, Math.sqrt(budget / Math.max(1, pixels)));
     if (Math.abs(gl.getPixelRatio() - dpr) > 0.015) setDpr(dpr);
   });
   return (

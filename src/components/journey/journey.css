@@ -1,3 +1,7 @@
+@media (max-width: 1023px) {
+  html:has(.gj-stage) { overscroll-behavior-y: none; }
+}
+
 .gj {
   position: relative;
   min-height: 740svh;
