@@ -161,6 +161,9 @@ model Booking {
   advancePaise BigInt?                @map("advance_paise")
   invoiceNo    String?                @map("invoice_no")
   quoteNote    String?                @map("quote_note")
+  dispatchPassengers Int?             @map("dispatch_passengers")
+  dispatchNotes String?               @map("dispatch_notes")
+  dispatchCostPaise BigInt?            @map("dispatch_cost_paise")
 
   @@index([status])
   @@map("bookings")
@@ -572,6 +575,7 @@ model AdminUser {
   active       Boolean        @default(true)
   mfaSecret    String?        @map("mfa_secret")
   mfaEnabled   Boolean        @default(false) @map("mfa_enabled")
+  mfaRequired  Boolean?       @map("mfa_required")
   failedLogins Int            @default(0) @map("failed_logins")
   lockedUntil  DateTime?      @map("locked_until")
   lastLoginAt  DateTime?      @map("last_login_at")

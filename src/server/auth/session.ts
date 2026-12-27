@@ -25,6 +25,7 @@ export async function requireUser() {
 /** Page guard: staff only, with permission. Drivers are sent to their own interface. */
 export async function requirePermission(p: Permission) {
   const user = await requireUser();
+  if (user.mfaRequired && !user.mfaEnabled) redirect("/admin/setup");
   if (!isStaff(user.role)) redirect("/admin/driver");
   if (!can(user.role, p)) redirect("/admin/forbidden");
   return user;
@@ -34,6 +35,7 @@ export async function requirePermission(p: Permission) {
 export async function authorize(p: Permission) {
   const s = await currentUser();
   if (!s) throw new Error("Not signed in");
+  if (s.user.mfaRequired && !s.user.mfaEnabled) throw new Error("You don't have permission until two-factor setup is complete");
   if (!can(s.user.role, p)) {
     await db().auditLog.create({ data: { actorId: s.user.id, action: "auth.forbidden", entityType: "Permission", entityId: p } }).catch(() => {});
     throw new Error("You don't have permission to do that");

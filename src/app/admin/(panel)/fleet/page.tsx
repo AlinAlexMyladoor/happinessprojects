@@ -1,235 +1,138 @@
 import Link from "next/link";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { requirePermission } from "@/server/auth/session";
 import { db, nullOrMissing } from "@/server/db";
-import { fmtDate, istDay } from "@/lib/format";
+import { fmtDateTime, istDay } from "@/lib/format";
 import { addDays, calendarRange, validDay, type CalView } from "@/lib/calendar";
 import { can } from "@/lib/permissions";
-import { OpForm, fieldCls } from "@/components/admin/op-form";
-import { pricingRuleAction, vehicleAction } from "../content-actions";
-import { imageAction } from "../media-actions";
+import { fieldCls, OpForm } from "@/components/admin/op-form";
+import { saveVehicleRegistrationAction } from "../ops-actions";
 
 export const metadata = { title: "Fleet & calendar", robots: { index: false } };
-const STATUS_TONE = { ACTIVE: "bg-emerald/10 text-emerald", MAINTENANCE: "bg-gold/30 text-navy", ARCHIVED: "bg-navy/10 text-navy/60" } as const;
+const views: CalView[] = ["month", "week", "day", "agenda"];
+const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const midnight = (date: string) => new Date(`${date}T00:00:00+05:30`);
+const clock = (instant: Date) => new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(instant);
 
-export default async function Fleet({ searchParams }: { searchParams: Promise<{ view?: string; d?: string; m?: string }> }) {
+export default async function Fleet({ searchParams }: { searchParams: Promise<{ view?: string; d?: string; m?: string; vehicle?: string }> }) {
   const user = await requirePermission("fleet.read");
   const sp = await searchParams;
-  const view: CalView = (["month", "week", "day", "agenda"] as const).find((v) => v === sp.view) ?? "month";
-  const anchor = validDay(sp.d) ? sp.d! : /^\d{4}-\d{2}$/.test(sp.m ?? "") ? `${sp.m}-01` : istDay(new Date());
-  const r = calendarRange(view, anchor);
-  const from = new Date(`${r.start}T00:00:00+05:30`);
-  const to = new Date(from.getTime() + r.days * 86_400_000);
+  const today = istDay(new Date());
+  const view = views.find((key) => key === sp.view) ?? "month";
+  const monthAnchor = sp.m ? `${sp.m}-01` : undefined;
+  const anchor = (validDay(sp.d) && sp.d) || (validDay(monthAnchor) && monthAnchor) || today;
+  const range = calendarRange(view, anchor);
+  const lead = view === "month" ? (new Date(`${range.start}T00:00:00Z`).getUTCDay() + 6) % 7 : 0;
+  const gridStart = addDays(range.start, -lead);
+  const gridDays = view === "month" ? Math.ceil((lead + range.days) / 7) * 7 : range.days;
   const vehicles = await db().vehicle.findMany({
     where: nullOrMissing("deletedAt"),
     orderBy: { sort: "asc" },
-    include: {
-      pricingRule: true,
-      assignments: {
-        where: { ...nullOrMissing("releasedAt"), startAt: { lt: to }, endAt: { gt: from } },
-        orderBy: { startAt: "asc" },
-        include: { booking: { select: { id: true, ref: true, status: true } }, driver: { select: { name: true } } },
-      },
-    },
+    select: { id: true, name: true, seats: true, registration: true },
   });
-
-  const q = (o: Record<string, string>) => `?${new URLSearchParams({ view, ...o })}`;
-  const dayList = Array.from({ length: view === "agenda" ? 0 : r.days }, (_, i) => addDays(r.start, i));
-  const wide = view === "week" || view === "day";
-  const agenda = vehicles.flatMap((v) => v.assignments.map((a) => ({ a, v }))).sort((x, y) => x.a.startAt.getTime() - y.a.startAt.getTime());
+  const selected = vehicles.find((vehicle) => vehicle.id === sp.vehicle);
+  const assignments = await db().vehicleAssignment.findMany({
+    where: {
+      ...nullOrMissing("releasedAt"),
+      vehicleId: selected ? selected.id : { in: vehicles.map(({ id }) => id) },
+      startAt: { lt: midnight(addDays(gridStart, gridDays)) },
+      endAt: { gt: midnight(gridStart) },
+    },
+    include: { vehicle: { select: { name: true } }, driver: { select: { name: true } }, booking: { select: { id: true, ref: true } } },
+    orderBy: { startAt: "asc" },
+  });
+  const canOpenBookings = can(user.role, "bookings.read");
+  const href = (nextView: CalView, date: string) => `/admin/fleet?${new URLSearchParams({ view: nextView, d: date, ...(selected ? { vehicle: selected.id } : {}) })}`;
+  const days = Array.from({ length: gridDays }, (_, i) => addDays(gridStart, i));
+  const actionClass = "grid h-9 w-9 place-items-center rounded-lg border border-navy/15 text-emerald hover:bg-ivory";
+  const bookingHref = (id: string) => `/admin/bookings/${id}#dispatch`;
 
   return (
-    <div>
-      <h1 className="font-display text-4xl text-navy">Fleet &amp; calendar</h1>
-      <div className="mt-4 flex flex-wrap items-center gap-3 text-sm font-semibold">
-        <div className="flex overflow-hidden rounded-full border border-navy/15 bg-white">
-          {(["month", "week", "day", "agenda"] as const).map((v) => (
-            <Link key={v} href={`?${new URLSearchParams({ view: v, d: anchor })}`} className={`px-3.5 py-1.5 capitalize ${v === view ? "bg-emerald text-white" : "hover:bg-ivory"}`}>
-              {v}
-            </Link>
-          ))}
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div><h1 className="font-display text-4xl">Fleet &amp; calendar</h1><p className="mt-1 text-sm text-navy/70">Vehicle and driver assignments · India Standard Time</p></div>
+        {canOpenBookings && <Link href="/admin/bookings" className="btn-ghost !h-9 text-sm">Open bookings</Link>}
+      </header>
+
+      <section aria-label="Dispatch calendar" className="overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 p-3 sm:p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={href(view, today)} className="rounded-lg border border-navy/15 px-3 py-2 text-sm font-semibold text-emerald hover:bg-ivory">Today</Link>
+            <Link href={href(view, range.prev)} className={actionClass} aria-label="Previous period"><ChevronLeft className="h-4 w-4" aria-hidden /></Link>
+            <Link href={href(view, range.next)} className={actionClass} aria-label="Next period"><ChevronRight className="h-4 w-4" aria-hidden /></Link>
+            <h2 className="font-display text-2xl sm:ml-2">{range.label}</h2>
+          </div>
+          <div className="flex flex-wrap gap-1 rounded-lg bg-[#eef3ee] p-1">
+            {views.map((item) => (
+              <Link key={item} href={href(item, anchor)} aria-current={item === view ? "page" : undefined} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold capitalize ${item === view ? "bg-white text-emerald shadow-sm" : "text-navy/70 hover:bg-white/60"}`}>{item}</Link>
+            ))}
+          </div>
         </div>
-        <Link href={q({ d: r.prev })} className="btn-ghost !h-9 !px-3" aria-label="Previous">
-          ←
-        </Link>
-        <span className="min-w-40 text-center text-base">{r.label}</span>
-        <Link href={q({ d: r.next })} className="btn-ghost !h-9 !px-3" aria-label="Next">
-          →
-        </Link>
-        <Link href={q({ d: istDay(new Date()) })} className="text-emerald hover:underline">
-          Today
-        </Link>
-      </div>
-
-      {view === "agenda" ? (
-        <ul className="mt-4 divide-y divide-navy/10 rounded-2xl border border-navy/10 bg-white text-sm">
-          {agenda.map(({ a, v }) => (
-            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-              <span>
-                <b>{fmtDate(a.startAt)}</b> → {fmtDate(new Date(a.endAt.getTime() - 1))} · {v.name}
-                {a.driver ? ` · ${a.driver.name}` : " · no driver"}
-              </span>
-              <Link className="font-semibold text-emerald" href={`/admin/bookings/${a.booking.id}`}>
-                {a.booking.ref}
-              </Link>
-            </li>
-          ))}
-          {agenda.length === 0 && <li className="p-8 text-center text-navy/60">No assignments in this period.</li>}
-        </ul>
-      ) : (
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-navy/10 bg-white">
-          <table className="border-collapse text-xs">
-            <thead>
-              <tr>
-                <th className="sticky left-0 z-10 min-w-44 bg-white p-2 text-left">Vehicle</th>
-                {dayList.map((d) => {
-                  const dt = new Date(`${d}T00:00:00Z`);
-                  return (
-                    <th key={d} className={`p-1 text-center font-semibold text-navy/60 ${wide ? "min-w-24" : "w-7"}`}>
-                      {wide ? dt.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : dt.getUTCDate()}
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {vehicles.map((v) => (
-                <tr key={v.id} className="border-t border-navy/10">
-                  <th className="sticky left-0 z-10 bg-white p-2 text-left font-semibold">
-                    {v.name}
-                    <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[v.status]}`}>{v.status.toLowerCase()}</span>
-                    <span className="block font-normal text-navy/50">
-                      {v.seats} seats{v.registration ? ` · ${v.registration}` : ""}
-                    </span>
-                  </th>
-                  {dayList.map((d, i) => {
-                    const ds = new Date(`${d}T00:00:00+05:30`),
-                      de = new Date(ds.getTime() + 86_400_000);
-                    const a = v.assignments.find((x) => x.startAt < de && x.endAt > ds);
-                    return (
-                      <td key={d} className={`h-9 border-l border-navy/5 p-0 text-center ${a ? "bg-emerald/80" : v.status !== "ACTIVE" ? "bg-navy/5" : ""}`}>
-                        {a && (
-                          <Link
-                            href={`/admin/bookings/${a.booking.id}`}
-                            title={`${a.booking.ref} (${a.booking.status})${a.driver ? ` · ${a.driver.name}` : ""}`}
-                            className="block h-9 px-1 leading-9 text-white"
-                            aria-label={`${v.name} booked day ${i + 1}: ${a.booking.ref}`}
-                          >
-                            {wide ? a.booking.ref : "●"}
-                          </Link>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <p className="mt-3 text-xs text-navy/60">
-        Green = held for a booking. Grey = vehicle not active. The database refuses overlapping holds for the same vehicle, so a day can never be double-booked.
-      </p>
-
+        <form action="/admin/fleet" className="flex flex-wrap items-center gap-2 border-b border-navy/10 px-3 py-2.5 sm:px-4">
+          <input type="hidden" name="view" value={view} /><input type="hidden" name="d" value={anchor} />
+          <label className="text-sm font-semibold" htmlFor="calendar-vehicle">Vehicle</label>
+          <select id="calendar-vehicle" name="vehicle" defaultValue={selected?.id ?? ""} className="max-w-full rounded-lg border border-navy/15 bg-white p-1.5 text-sm">
+            <option value="">All vehicles</option>{vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.name}</option>)}
+          </select>
+          <button className="rounded-lg border border-navy/15 px-3 py-1.5 text-xs font-semibold text-emerald hover:bg-ivory">Filter</button>
+        </form>
+        {view === "month" || view === "week" ? (
+          <>
+            <div className="grid grid-cols-7 border-b border-navy/10 bg-[#f5f7f4] text-center text-[10px] font-semibold text-navy/65 sm:text-xs">
+              {weekdays.map((name) => <span key={name} className="py-2.5">{name}</span>)}
+            </div>
+            <div className="grid grid-cols-7">
+              {days.map((date) => {
+                const events = assignments.filter((item) => item.startAt < midnight(addDays(date, 1)) && item.endAt > midnight(date));
+                const outside = view === "month" && date.slice(0, 7) !== range.start.slice(0, 7);
+                return (
+                  <div key={date} className={`min-w-0 border-b border-r border-navy/10 p-1 last:border-r-0 sm:p-2 ${view === "week" ? "min-h-40" : "min-h-[5.5rem]"} ${outside ? "bg-[#f6f7f3]" : ""}`}>
+                    <Link aria-label={date} aria-current={date === today ? "date" : undefined} href={href("day", date)} className={`mb-1 grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${date === today ? "bg-emerald text-white" : outside ? "text-navy/50 hover:bg-ivory" : "hover:bg-ivory"}`}>{Number(date.slice(-2))}</Link>
+                    <div className="space-y-1">
+                      {events.slice(0, 3).map((event) => {
+                        const title = `${event.booking.ref} · ${event.vehicle.name}${event.driver ? ` · ${event.driver.name}` : ""}`;
+                        const content = <><span className="hidden sm:inline">{istDay(event.startAt) === date ? clock(event.startAt) + " · " : ""}</span>{event.vehicle.name}</>;
+                        const cls = "block truncate rounded bg-[#e0efe4] px-1 py-1 text-[10px] font-semibold text-[#103b2d] sm:px-1.5 sm:text-xs";
+                        return canOpenBookings
+                          ? <Link key={event.id} href={bookingHref(event.booking.id)} title={title} aria-label={title} className={cls}>{content}</Link>
+                          : <p key={event.id} title={event.vehicle.name} className={cls}>{content}</p>;
+                      })}
+                      {events.length > 3 && <Link href={href("day", date)} className="block text-[10px] font-semibold text-emerald hover:underline">+{events.length - 3} more</Link>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <ul className="divide-y divide-navy/10">
+            {assignments.map((event) => (
+              <li key={event.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <div className="flex gap-3">
+                  <CalendarDays className="mt-1 h-4 w-4 shrink-0 text-emerald" aria-hidden />
+                  <div><p className="font-semibold">{event.vehicle.name}</p><p className="text-xs text-navy/70">{fmtDateTime(event.startAt)} – {fmtDateTime(event.endAt)} · {event.driver?.name ?? "Driver pending"}</p></div>
+                </div>
+                {canOpenBookings && <Link href={bookingHref(event.booking.id)} className="text-sm font-semibold text-emerald hover:underline">{event.booking.ref} · Edit assignment</Link>}
+              </li>
+            ))}
+            {assignments.length === 0 && <li className="p-8 text-center text-sm text-navy/65">No assignments in this period.</li>}
+          </ul>
+        )}
+      </section>
       {can(user.role, "fleet.write") && (
-        <section className="mt-8 space-y-6">
-          <div>
-            <h2 className="font-display text-2xl">Vehicles &amp; specifications</h2>
-            <p className="text-sm text-navy/60">Taking a vehicle out of service is refused while it has upcoming assignments.</p>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {vehicles.map((v) => (
-              <div key={v.id} className="space-y-4 rounded-2xl border border-navy/10 bg-white p-4">
-                <OpForm action={vehicleAction} hidden={{ id: v.id }} submit="Save vehicle & specs" className="space-y-3">
-                  <p className="font-semibold">
-                    {v.name} <span className="font-normal text-navy/50">· {v.seats} seats</span>
-                  </p>
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    <label className="text-xs font-semibold">
-                      Status
-                      <select name="status" defaultValue={v.status} className={`${fieldCls} mt-1 font-normal`}>
-                        <option value="ACTIVE">Active</option>
-                        <option value="MAINTENANCE">Maintenance</option>
-                        <option value="ARCHIVED">Archived</option>
-                      </select>
-                    </label>
-                    <label className="text-xs font-semibold">
-                      Registration
-                      <input name="registration" defaultValue={v.registration ?? ""} maxLength={20} className={`${fieldCls} mt-1 font-normal`} />
-                    </label>
-                    <label className="text-xs font-semibold">
-                      From ₹
-                      <input name="startingPrice" defaultValue={v.startingPrice ? Number(v.startingPrice) : ""} inputMode="numeric" className={`${fieldCls} mt-1 font-normal`} />
-                    </label>
-                  </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <label className="text-xs font-semibold">
-                      Luggage capacity
-                      <input name="luggage" defaultValue={v.luggage ?? ""} placeholder="e.g. 12 large suitcases" className={`${fieldCls} mt-1 font-normal`} />
-                    </label>
-                    <label className="text-xs font-semibold">
-                      Air conditioning
-                      <select name="airConditioned" defaultValue={v.airConditioned === true ? "yes" : v.airConditioned === false ? "no" : "unknown"} className={`${fieldCls} mt-1 font-normal`}>
-                        <option value="unknown">Confirmed on enquiry</option>
-                        <option value="yes">Yes (A/C)</option>
-                        <option value="no">No (Non-A/C)</option>
-                      </select>
-                    </label>
-                  </div>
-                  <label className="block text-xs font-semibold">
-                    Summary
-                    <input name="summary" defaultValue={v.summary} maxLength={400} className={`${fieldCls} mt-1 font-normal`} />
-                  </label>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <label className="text-xs font-semibold">
-                      Amenities (one per line)
-                      <textarea name="amenities" rows={3} defaultValue={v.amenities.join("\n")} className={`${fieldCls} mt-1 h-auto py-2 font-normal`} />
-                    </label>
-                    <label className="text-xs font-semibold">
-                      Suitable for (one per line)
-                      <textarea name="suitableFor" rows={3} defaultValue={v.suitableFor.join("\n")} className={`${fieldCls} mt-1 h-auto py-2 font-normal`} />
-                    </label>
-                  </div>
+        <details className="rounded-xl border border-navy/10 bg-white px-4 py-3">
+          <summary className="cursor-pointer font-semibold text-emerald">Vehicle registrations</summary>
+          <ul className="mt-2 divide-y divide-navy/10">
+            {vehicles.map((vehicle) => (
+              <li key={vehicle.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <span className="text-sm"><b>{vehicle.name}</b> · {vehicle.seats} seats</span>
+                <OpForm action={saveVehicleRegistrationAction} hidden={{ id: vehicle.id }} submit="Save" className="flex flex-wrap items-center gap-2">
+                  <input name="registration" aria-label={`${vehicle.name} registration`} defaultValue={vehicle.registration ?? ""} maxLength={20} placeholder="Registration number" className={`${fieldCls} !w-44`} />
                 </OpForm>
-
-                <OpForm action={pricingRuleAction} hidden={{ vehicleId: v.id }} submit="Save estimator rates" className="border-t border-navy/10 pt-3">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-navy/60">Indicative Estimator Rates</p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <label className="text-[11px] font-semibold">
-                      ₹/km
-                      <input name="ratePerKm" type="number" step="0.5" required defaultValue={v.pricingRule?.ratePerKm ?? 20} className={`${fieldCls} mt-1 font-normal`} />
-                    </label>
-                    <label className="text-[11px] font-semibold">
-                      Min km/day
-                      <input name="minKmPerDay" type="number" required defaultValue={v.pricingRule?.minKmPerDay ?? 250} className={`${fieldCls} mt-1 font-normal`} />
-                    </label>
-                    <label className="text-[11px] font-semibold">
-                      Driver/day
-                      <input name="driverAllowancePerDay" type="number" required defaultValue={v.pricingRule?.driverAllowancePerDay ?? 800} className={`${fieldCls} mt-1 font-normal`} />
-                    </label>
-                    <label className="text-[11px] font-semibold">
-                      Night ₹
-                      <input name="nightChargePerNight" type="number" required defaultValue={v.pricingRule?.nightChargePerNight ?? 300} className={`${fieldCls} mt-1 font-normal`} />
-                    </label>
-                  </div>
-                  <label className="mt-2 flex items-center gap-2 text-xs">
-                    <input type="checkbox" name="isDemo" defaultChecked={v.pricingRule?.isDemo ?? true} /> Mark rates as demo / indicative
-                  </label>
-                </OpForm>
-              </div>
+              </li>
             ))}
-          </div>
-
-          <h3 className="mt-6 font-display text-xl">Vehicle photos</h3>
-          <div className="mt-2 grid gap-3 md:grid-cols-2">
-            {vehicles.map((v) => (
-              <OpForm key={v.id} action={imageAction} hidden={{ kind: "vehicle", id: v.id, alt: `${v.name} vehicle` }} submit="Upload photo" className="flex flex-wrap items-end gap-2 rounded-2xl border border-navy/10 bg-white p-4">
-                <p className="w-full text-sm font-semibold">{v.name}</p>
-                <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required aria-label={`Photo for ${v.name}`} className="text-xs" />
-              </OpForm>
-            ))}
-          </div>
-        </section>
+          </ul>
+        </details>
       )}
     </div>
   );

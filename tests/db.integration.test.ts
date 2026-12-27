@@ -41,6 +41,18 @@ d("database (integration)", () => {
   afterAll(async () => { if (URL_) await db().$disconnect(); });
 
   describe("enquiries", () => {
+    it("receives a website booking once without confirming or allocating it", async () => {
+      const input = vehicleInput({ source: "booking" });
+      const result = await createEnquiry(input as never, "booking");
+      const repeated = await createEnquiry(input as never, "booking");
+      expect(repeated).toMatchObject({ id: result.id, ref: result.ref, duplicate: true });
+      const enquiry = await db().enquiry.findUniqueOrThrow({
+        where: { id: result.id }, include: { booking: { include: { assignments: true, history: true } } },
+      });
+      expect(enquiry.status).toBe("NEW");
+      expect(enquiry.booking).toMatchObject({ status: "NEW_ENQUIRY", assignments: [], history: [{ toStatus: "NEW_ENQUIRY" }] });
+      expect(await db().booking.count()).toBe(1);
+    });
     it("stores a Contact request for Admin and queues its notification", async () => {
       const result = await createEnquiry({
         ...base,
