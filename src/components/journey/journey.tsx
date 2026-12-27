@@ -65,25 +65,24 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   const [paused, setPaused] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [reduced, setReduced] = useState(false);
-  // Wait for the viewport before importing the 3D engine. Mobile only needs it for vehicle rotation.
+  // Select the loading preview and respect reduced motion before starting WebGL.
   const [mobile, setMobile] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
-  const [inspectVehicle, setInspectVehicle] = useState(false);
   useEffect(() => {
     const query = matchMedia(mobileQuery);
-    const update = () => {
-      if (query.matches && !inspectVehicle) setReady(false);
-      setMobile(query.matches);
-    };
+    const update = () => setMobile(query.matches);
+    setReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
-  }, [inspectVehicle]);
+  }, []);
   const [failed, setFailed] = useState(false);
   const [introDone, setIntroDone] = useState(false);
-  const lightweight = mobile && !reduced;
-  const showWorld = !failed && (mobile === false || inspectVehicle);
-  const useScenes = lightweight && !(ready && inspectVehicle && chapter === 2);
+  const showWorld = mobile !== null && !failed && !(mobile && reduced);
+  const preview = mobile && !ready && showWorld;
+  useEffect(() => {
+    if (!showWorld) setReady(false);
+  }, [showWorld]);
   const success = useCallback(() => setReady(true), []);
   const failure = useCallback(() => setFailed(true), []);
 
@@ -298,7 +297,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
               : idx === 3
                 ? 1 - ease(0.79, 0.84, p)
                 : 1;
-      const veil = still || mobile ? 0 : ease(0.955, loopStart, p);
+      const veil = still ? 0 : ease(0.955, loopStart, p);
       const copyVal = still ? 1 : reveal * conceal;
       host.style.setProperty("--gj-veil", String(veil));
       host.style.setProperty("--gj-copy", String(copyVal));
@@ -306,12 +305,6 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.style.setProperty("--gj-lift", still ? "0px" : `${(1 - reveal) * 22 - (1 - conceal) * 18}px`);
       host.style.setProperty("--gj-clip", still ? "0%" : `${(1 - reveal) * 27 + (1 - conceal) * 29}%`);
 
-      if (mobile) {
-        // A requested 3D inspection stays at the vehicle stop and redraws only on drag.
-        ribbonFrame.current.progress = chapters[2].stop;
-        ribbonFrame.current.paused = true;
-        return;
-      }
       ribbonFrame.current.progress = still ? chapters[idx].stop : p;
       ribbonFrame.current.paused = still || locked.current;
       ribbonFrame.current.invalidate?.();
@@ -373,7 +366,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.removeEventListener("pointermove", pointer);
       host.removeEventListener("pointerleave", resetPointer);
     };
-  }, [mobile, lightweight, paused, wrapToOpening]);
+  }, [mobile, preview, paused, wrapToOpening]);
 
   const initialGo = useRef(go);
   useEffect(() => {
@@ -405,7 +398,6 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   ];
 
   function rotate(node: HTMLElement, angle: number) {
-    if (mobile && !inspectVehicle) setInspectVehicle(true);
     const r = ribbonFrame.current;
     r.turn = Math.max(-0.698, Math.min(0.698, angle));
     node.setAttribute("aria-valuenow", String(Math.round((r.turn * 180) / Math.PI)));
@@ -418,12 +410,12 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         className="gj-stage"
         ref={stage}
         data-light="true"
-        data-paused={paused || reduced || !!mobile}
+        data-paused={paused || reduced}
         data-entered={!mobile && (ready || failed) && introDone}
         data-chapter={scene.id}
-        data-renderer={useScenes ? "mobile" : failed || (mobile && reduced) ? "fallback" : ready ? "webgl" : "loading"}
+        data-renderer={failed || (mobile && reduced) ? "fallback" : ready ? "webgl" : "loading"}
       >
-        {lightweight && chapters.map(({ id }, index) => (
+        {preview && chapters.map(({ id }, index) => (
           <picture key={id} className="gj-mobile-scene" aria-hidden="true">
             <source media="(orientation: portrait)" srcSet={`/journey/mobile/${id}-portrait.webp`} />
             <img alt="" decoding="async" fetchPriority={index ? "low" : "high"}
@@ -435,7 +427,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
             />
           </picture>
         ))}
-        {!lightweight && (!ready || failed || mobile) && (
+        {!preview && (!ready || !showWorld) && (
           <picture key={"fallback-" + scene.id} className="gj-fallback" aria-hidden="true">
             {mobile === null && (
               <>
@@ -461,7 +453,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         {showWorld && (
           <div className="gj-world" aria-hidden="true">
             <StageBoundary failed={failure}>
-              <World rig={ribbonFrame} loaded={success} failed={failure} still={!!mobile || paused || reduced || !!panel} />
+              <World rig={ribbonFrame} loaded={success} failed={failure} still={paused || reduced || !!panel} />
             </StageBoundary>
           </div>
         )}

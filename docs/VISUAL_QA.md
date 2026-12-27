@@ -1,7 +1,12 @@
 
 # The Golden Journey · real-time verification
 
-## Mobile Home and Services scrolling
+## Mobile Home 3D journey
+
+- At 390 × 844 in local Chrome, checked that WebGL starts without a vehicle gesture and the camera travels through the arch and along the hillside road to the coach and reception. The same canvas stayed mounted across all 16 scroll positions, including the return to Opening. The mobile illustrations are loading previews. With WebGL disabled, verified the vehicle portrait after chapter navigation with both reduced and normal motion preferences.
+- Chrome used software rendering. The earlier preview-only timings below do not measure the restored WebGL experience. Physical-device frame rates and load times remain unverified.
+
+## Earlier mobile Home preview and Services scrolling
 
 - Checked Home and Services with Chrome touch emulation at 320 × 568, 390 × 844 and 844 × 390. Swiped through Services, reversed vertical scroll, and used Next to wrap to the first card. The visible stage reached the bottom edge within one CSS pixel. Verified the three Home enquiry panels in portrait and landscape.
 - The production 390 × 844 Journey matrix covered all 16 positions and the return to Opening. Normal mobile scrolling loaded no WebGL canvas or GLB models. With 150 ms simulated network latency and 200 KB/s download, checked all three chapters, then restored bandwidth and requested vehicle rotation. A single canvas loaded and the lightweight scenes resumed on return to Opening.

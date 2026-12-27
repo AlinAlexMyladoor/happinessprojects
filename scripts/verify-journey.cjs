@@ -42,7 +42,7 @@ async function ready(page) {
   await page.waitForFunction(() => document.querySelector(".gj-stage").dataset.ready === "true");
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(
-    () => ["webgl", "fallback", "mobile"].includes(document.querySelector(".gj-stage").dataset.renderer),
+    () => ["webgl", "fallback"].includes(document.querySelector(".gj-stage").dataset.renderer),
     null,
     { timeout: 60000 },
   );
@@ -69,12 +69,6 @@ async function shot(page, path) {
 function seen(page) {
   return page.evaluate(() => {
     const s = document.querySelector(".gj-stage");
-    if (s.dataset.renderer === "mobile") {
-      const layers = [...s.querySelectorAll(".gj-mobile-scene")];
-      const visible = layers.reverse().find(el => Number(getComputedStyle(el).opacity) >= .5);
-      const img = visible?.querySelector("img");
-      return [img?.naturalWidth ? img.currentSrc.split("/").pop().split("-")[0] : ""];
-    }
     const c = s.querySelector("canvas");
     if (s.dataset.renderer === "webgl" && c && c.width > 0 && getComputedStyle(c).visibility === "visible")
       return [s.dataset.chapter];
@@ -160,12 +154,7 @@ async function monitor(page) {
     await ready(page);
     await page.waitForTimeout(850);
     assert.equal((await seen(page))[0], "opening");
-    const lightweight = width <= 1023;
-    if (lightweight) {
-      assert.equal(await stage(page).getAttribute("data-renderer"), "mobile");
-      await page.locator(".gj-mobile-scene img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
-    }
-    await page.evaluate(() => { window.initialCanvas = document.querySelector("canvas"); });
+    await page.evaluate(() => (window.initialCanvas = document.querySelector("canvas")));
     const shots = [];
     for (const pct of width === 768 ? [0, 17, 30, 43, 56, 70, 78, 84, 100] : positions) {
       if (pct === 100) {
@@ -189,10 +178,7 @@ async function monitor(page) {
       );
       assert(
         await page.evaluate(
-          (lightweight) => lightweight
-            ? !document.querySelector("canvas") && !performance.getEntriesByType("resource").some(r => r.name.endsWith(".glb"))
-            : window.initialCanvas === document.querySelector("canvas") && !!window.initialCanvas,
-          lightweight,
+          () => window.initialCanvas === document.querySelector("canvas") && !!window.initialCanvas,
         ),
       );
       if (pct === 100) {
