@@ -39,8 +39,9 @@ describe("calculateEstimate", () => {
 describe("suggestVehicle", () => {
   it("picks the smallest vehicle that fits", () => {
     expect(suggestVehicle(vehicles, 12)?.slug).toBe("force-urbania");
-    expect(suggestVehicle(vehicles, 13)?.slug).toBe("traveller-14-seater");
-    expect(suggestVehicle(vehicles, 15)?.slug).toBe("traveller-17-seater");
+    expect(suggestVehicle(vehicles, 13)?.slug).toBe("force-urbania-16");
+    expect(suggestVehicle(vehicles, 16)?.slug).toBe("force-urbania-16");
+    expect(suggestVehicle(vehicles, 17)?.slug).toBe("traveller-17-seater");
     expect(suggestVehicle(vehicles, 18)?.slug).toBe("traveller-20-seater");
     expect(suggestVehicle(vehicles, 25)?.slug).toBe("traveller-26-seater");
     expect(suggestVehicle(vehicles, 30)?.slug).toBe("bharatbenz-35-seater");

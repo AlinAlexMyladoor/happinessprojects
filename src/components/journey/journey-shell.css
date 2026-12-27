@@ -162,8 +162,8 @@
   margin-inline: 2px;
 }
 
-.gj-top-nav a:not([aria-current="page"]):hover {
-  color: #a67418;
+.gj-top-nav a:not([aria-current="page"]):is(:hover, :focus-visible) {
+  color: #946221;
 }
 
 .gj-float-stack {

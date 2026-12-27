@@ -1,45 +1,14 @@
-// All coordinates are in the original 1536 × 1024 artwork, including on phones.
-export const groups = ["Compact Sedan", "Innova", "BharatBenz", "Travellers", "Bus", "Urbania"] as const;
+// Coordinates map to the original 1536 × 1024 road artwork.
+export const groups = ["Cars", "Innova", "Urbania", "Travellers", "Bus", "BharatBenz Glider"] as const;
 export type Group = (typeof groups)[number];
 
-type VehicleLayer = {
-  box: [number, number, number, number];
-  silhouette: string;
-  lamps: [number, number][];
-  slope: number;
-};
-
-export const layers: Record<Group, VehicleLayer> = {
-  Bus: {
-    box: [1028, 187, 255, 136], slope: .068,
-    silhouette: "M1031 279 L1032 240 Q1032 222 1043 219 L1094 204 Q1116 185 1182 190 Q1248 189 1253 207 Q1279 207 1280 235 Q1275 240 1273 233 L1270 218 L1255 212 L1267 266 L1268 305 L1251 309 L1214 312 Q1202 324 1190 313 L1152 311 Q1149 320 1140 320 Q1127 320 1125 305 L1066 298 Q1064 308 1056 305 Q1049 305 1047 292 L1032 286 Z",
-    lamps: [[1203,289],[1262,288]],
-  },
-  BharatBenz: {
-    box: [742, 251, 239, 136], slope: -.115,
-    silhouette: "M745 364 L745 325 L751 313 L747 308 L753 283 Q756 265 766 264 Q790 258 854 260 L861 255 L919 254 L925 261 L961 264 Q973 265 975 298 L977 341 L952 350 Q949 369 934 365 L929 356 L863 368 Q858 386 843 384 Q836 384 833 374 L789 372 Q777 385 767 371 L746 367 Z",
-    lamps: [[750,346],[809,348]],
-  },
-  Travellers: {
-    box: [1124, 349, 248, 145], slope: .087,
-    silhouette: "M1128 445 L1129 402 Q1134 372 1146 366 Q1161 358 1223 352 Q1284 350 1306 367 Q1322 380 1336 402 L1341 389 L1346 393 L1346 407 Q1367 414 1366 444 L1369 451 L1368 466 L1354 469 Q1350 489 1327 482 L1321 474 L1273 475 Q1266 493 1253 491 Q1237 490 1233 469 L1170 460 Q1166 477 1152 473 Q1143 470 1141 452 L1129 449 Z",
-    lamps: [[1287,434],[1361,433]],
-  },
-  Innova: {
-    box: [833, 433, 238, 122], slope: -.084,
-    silhouette: "M837 527 Q833 505 843 492 Q848 476 881 469 L879 465 L886 462 Q919 434 943 437 L1017 436 Q1042 438 1049 447 L1063 469 L1068 505 L1056 515 Q1054 538 1041 537 Q1029 537 1026 524 L974 532 Q970 551 955 551 Q941 550 939 536 L884 534 Q873 550 856 542 L850 532 Z",
-    lamps: [[848,493],[922,492]],
-  },
-  Urbania: {
-    box: [1070, 545, 267, 181], slope: -.037,
-    silhouette: "M1074 688 L1078 640 L1088 624 Q1081 625 1084 607 L1096 604 Q1118 553 1148 552 L1200 548 Q1214 548 1230 553 L1316 578 Q1331 582 1334 657 L1333 682 L1321 688 Q1319 707 1305 705 Q1290 704 1287 692 L1227 700 Q1222 723 1207 722 Q1186 722 1184 701 L1129 699 Q1124 715 1104 711 L1093 696 L1075 693 Z",
-    lamps: [[1081,651],[1159,653]],
-  },
-  "Compact Sedan": {
-    box: [728, 615, 217, 115], slope: .073,
-    silhouette: "M731 687 Q728 661 737 651 L749 642 Q759 621 779 620 Q823 615 855 623 Q865 625 892 646 Q900 645 901 649 L925 656 Q939 664 941 702 L929 707 Q923 727 901 717 L896 712 L829 714 Q822 729 807 725 Q798 725 795 708 L751 698 Q745 712 737 702 Z",
-    lamps: [[844,672],[931,670]],
-  },
+export const layers: Record<Group, { box: [number, number, number, number]; image: string }> = {
+  Cars: { box: [728, 611, 216, 119], image: "reference/cars.webp" },
+  Innova: { box: [829, 432, 245, 125], image: "reference/innova.webp" },
+  Bus: { box: [721, 262, 252, 128], image: "studio/bus-49-seater.webp" },
+  Urbania: { box: [1073, 548, 270, 181], image: "reference/urbania.webp" },
+  Travellers: { box: [1101, 350, 249, 138], image: "reference/travellers.webp" },
+  "BharatBenz Glider": { box: [1027, 185, 256, 139], image: "studio/glider-53-reference.webp" },
 };
 
 // Two continuous rails, from the crown of the arch through the hairpins.
@@ -122,96 +91,28 @@ function ribbon(ctx: Context, route: DOMPoint[], progress: number, power: number
   return point;
 }
 
-type Layer = VehicleLayer & { group: Group; clip: Path2D; focus: number; light: number };
-
-function drawVehicle(ctx: Context, photo: HTMLImageElement, layer: Layer, cameraX: number, cameraY: number) {
-  const { box: [x,y,w,h], slope, focus, light } = layer;
-  const cx = x + w / 2, foot = y + h - 10;
-  // Project the nearer bends farther across the camera, keeping the tyres grounded.
-  const depth = (foot - 160) / 560;
-  const scale = 1 + focus * .097 + light * .038;
-  ctx.save();
-  ctx.translate(cx + cameraX * (3 + 7 * depth), foot + cameraY * (1 + 3 * depth));
-  ctx.scale(scale, scale);
-  ctx.save();
-  ctx.rotate(slope);
-  ctx.scale(w * .59, 17 + depth * 5);
-  const shadow = ctx.createRadialGradient(0, 0, .04, 0, 0, 1);
-  shadow.addColorStop(0, "#100c09f5");
-  shadow.addColorStop(.58, "#110e0b96");
-  shadow.addColorStop(1, "#130f0b00");
-  ctx.fillStyle = shadow;
-  ctx.fillRect(-1,-1,2,2);
-  ctx.restore();
-  ctx.translate(-cx, -foot);
-  ctx.save();
-  ctx.clip(layer.clip);
-  ctx.drawImage(photo, x, y, w, h, x, y, w, h);
-  const intensity = Math.min(1, focus + light);
-  if (intensity > .01) {
-    ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = intensity;
-    const glint = ctx.createLinearGradient(x, y, x + w, y + h * .45);
-    const center = .2 + .51 * intensity + cameraX * .12;
-    glint.addColorStop(0, "#ffde8b00");
-    glint.addColorStop(center - .055, "#ffdc8d0a");
-    glint.addColorStop(center, "#fff6cf69");
-    glint.addColorStop(center + .13, "#ffdf9400");
-    ctx.fillStyle = glint;
-    ctx.fillRect(x, y, w, h * .68);
-  }
-  ctx.restore();
-  ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = intensity;
-  for (const [lx,ly] of layer.lamps) {
-    glow(ctx, lx, ly, 19, "#ffbd5ce5");
-    glow(ctx, lx, ly, 6, "#ffffff");
-  }
-  ctx.restore();
-}
-
 export function mountRoad(canvas: HTMLCanvasElement) {
   const parent = canvas.parentElement;
   const context = canvas.getContext("2d");
   if (!parent || !context || !window.Path2D || !window.ResizeObserver || !window.IntersectionObserver) return;
   const scene = parent, ctx = context;
-  const photo = new Image();
-  const background = new Image();
-  photo.src = "/journey/fleet/road.webp";
-  background.src = "/journey/fleet/empty-road.webp";
-  const fleet: Layer[] = groups.map(group => ({
-    ...layers[group], group, clip: new Path2D(layers[group].silhouette), focus: 0, light: 0,
-  }));
   const a = sample(outer), b = sample(inner);
-  let frame = 0, last = 0, clock = .35, ready = false, disposed = false, visible = false, paused = false;
-  let cameraX = 0, cameraY = 0, targetX = 0, targetY = 0;
+  let frame = 0, last = 0, clock = .35, disposed = false, visible = false, paused = false;
   function paint(now: number) {
     const dt = last ? Math.min((now - last) / 1000, .05) : 0;
     clock += dt;
     last = now;
-    const ease = 1 - Math.exp(-dt * 9);
-    cameraX += (targetX - cameraX) * ease;
-    cameraY += (targetY - cameraY) * ease;
     const t = (clock % 9) / 7.55;
     ctx.clearRect(500, 0, 1036, 820);
-    const heads = [ribbon(ctx, a, t, 1), ribbon(ctx, b, t, .78)];
-    for (const item of fleet) {
-      const [x,y,w,h] = item.box;
-      const distance = Math.min(...heads.map(head =>
-        head ? Math.hypot(head.x - x - w / 2, head.y - y - h * .88) : Infinity));
-      const lit = Math.max(0, 1 - distance / 205);
-      item.light += (lit - item.light) * ease;
-      const focus = scene.dataset.highlight === item.group ? 1 : 0;
-      item.focus += (focus - item.focus) * ease;
-      drawVehicle(ctx, photo, item, cameraX, cameraY);
-    }
+    ribbon(ctx, a, t, 1);
+    ribbon(ctx, b, t, .78);
     if (!scene.dataset.ready) scene.dataset.ready = "true";
     if (!paused) frame = requestAnimationFrame(paint);
   }
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    if (!disposed && ready && visible && !document.hidden) frame = requestAnimationFrame(paint);
+    if (!disposed && visible && !document.hidden) frame = requestAnimationFrame(paint);
   }
   function resize() {
     const scale = Math.min(1.45, Math.max(1, canvas.clientWidth * window.devicePixelRatio / 1036));
@@ -220,34 +121,19 @@ export function mountRoad(canvas: HTMLCanvasElement) {
     ctx.setTransform(canvas.width / 1036, 0, 0, canvas.height / 820, -500 * canvas.width / 1036, 0);
     if (paused) sync();
   }
-  function look(event: PointerEvent) {
-    if (event.pointerType === "touch") return;
-    const rect = canvas.getBoundingClientRect();
-    targetX = Math.max(-1, 2 * (event.clientX - rect.left) / rect.width - 1);
-    targetY = 2 * (event.clientY - rect.top) / rect.height - 1;
-  }
-  function reset() { targetX = targetY = 0; }
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
   const size = new ResizeObserver(resize);
   observer.observe(canvas);
   size.observe(canvas);
-  scene.addEventListener("pointermove", look);
-  scene.addEventListener("pointerleave", reset);
   document.addEventListener("visibilitychange", sync);
-  Promise.all([photo.decode(), background.decode()]).then(() => {
-    if (disposed) return;
-    resize();
-    ready = true;
-    sync();
-  }).catch(() => { /* Keep the complete, static illustrated road. */ });
+  resize();
+  sync();
   function dispose() {
     disposed = true;
     observer.disconnect();
     size.disconnect();
     cancelAnimationFrame(frame);
     delete scene.dataset.ready;
-    scene.removeEventListener("pointermove", look);
-    scene.removeEventListener("pointerleave", reset);
     document.removeEventListener("visibilitychange", sync);
   }
   return { dispose, pause(value: boolean) { paused = value; sync(); } };
