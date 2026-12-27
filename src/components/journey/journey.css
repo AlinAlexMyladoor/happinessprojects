@@ -2573,8 +2573,7 @@
   .gj-preloader { display: none; }
   .gj-stage .gj-copy-opening { filter: none; }
   .gj-stage .gj-bottom-pill { backdrop-filter: none; }
-  .gj-stage[data-renderer="mobile"] .gj-mobile-scene { will-change: transform, opacity; }
-  .gj-stage[data-renderer="webgl"] .gj-mobile-scene { visibility: hidden; }
+  .gj-stage[data-renderer="loading"] .gj-mobile-scene { will-change: transform, opacity; }
 }
 
 /* Let the compositor follow native momentum while React switches chapters. */

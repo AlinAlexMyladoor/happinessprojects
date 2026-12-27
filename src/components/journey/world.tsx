@@ -7,7 +7,7 @@ import { Landscape, Veranda } from "./landscape";
 import { Coach, Reception, preloadReception } from "./subjects";
 
 type WorldProps = Control & { loaded: () => void; failed: () => void; still: boolean };
-function Stage({ rig, loaded, failed, software }: WorldProps & { software: boolean }) {
+function Stage({ rig, loaded, failed, software, compact }: WorldProps & { software: boolean; compact: boolean }) {
   const gl = useThree((state) => state.gl);
   const sent = useRef(false);
   const samples = useRef({ count: 0, total: 0, last: -1, movingUntil: 0, slow: false });
@@ -44,7 +44,7 @@ function Stage({ rig, loaded, failed, software }: WorldProps & { software: boole
   return (
     <>
       <CameraRig rig={rig} />
-      <Landscape rig={rig} software={software} />
+      <Landscape rig={rig} software={software || compact} />
       <Veranda rig={rig} />
       <Coach rig={rig} />
       <Reception rig={rig} />
@@ -52,6 +52,8 @@ function Stage({ rig, loaded, failed, software }: WorldProps & { software: boole
   );
 }
 export default memo(function World(props: WorldProps) {
+  // Keep the same renderer and geometry through orientation and toolbar changes.
+  const [compact] = useState(() => matchMedia("(max-width: 1023px)").matches);
   const [hidden, setHidden] = useState(false);
   const [software, setSoftware] = useState<boolean | null>(null);
   const { failed } = props;
@@ -79,14 +81,14 @@ export default memo(function World(props: WorldProps) {
     <Canvas
       resize={{ scroll: false }}
       shadows="percentage"
-      gl={{ antialias: !software, alpha: false }}
+      gl={{ antialias: !software && !compact, alpha: false }}
       camera={{ near: 0.065, far: 330, fov: 44 }}
-      dpr={[1, 1.35]}
+      dpr={compact ? 1 : [1, 1.35]}
       frameloop={hidden ? "never" : props.still ? "demand" : "always"}
     >
       <color attach="background" args={["#ead9be"]} />
       <Suspense fallback={null}>
-        <Stage {...props} software={software} />
+        <Stage {...props} software={software} compact={compact} />
       </Suspense>
     </Canvas>
   );
