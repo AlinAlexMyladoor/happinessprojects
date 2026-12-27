@@ -110,6 +110,10 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
   const { state, submit } = useEnquiry();
   const pending = useRef(false);
   const feedback = useRef<HTMLDivElement>(null);
+  const tripFields = useRef<HTMLDivElement>(null);
+  const continueButton = useRef<HTMLButtonElement>(null);
+  const stepHeadings = useRef<{ trip: HTMLHeadingElement | null; contact: HTMLHeadingElement | null }>({ trip: null, contact: null });
+  const [stage, setStage] = useState<"trip" | "contact">("trip");
   const [firstName, setFirstName] = useState("");
   const [phoneReady, setPhoneReady] = useState(false);
   const [place, setPlace] = useState(request.destination ?? "");
@@ -151,6 +155,15 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending.current) return;
+    if (continueButton.current?.getClientRects().length) {
+      for (const field of tripFields.current?.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select") ?? []) {
+        if (!field.reportValidity()) return;
+      }
+      setStage("contact");
+      requestAnimationFrame(() => stepHeadings.current.contact?.focus());
+      return;
+    }
+    if (!event.currentTarget.reportValidity()) return;
     const form = new FormData(event.currentTarget);
     const read = (key: string) => String(form.get(key) ?? "").trim();
     const number = (key: string) => read(key) ? Number(read(key)) : undefined;
@@ -185,10 +198,11 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
   }
 
   return (
-    <form className="gj-form" onSubmit={handleSubmit}>
+    <form className="gj-form" data-service={type} data-stage={stage} onSubmit={handleSubmit} noValidate>
       <fieldset disabled={sending} className="gj-fields">
         <legend className="sr-only">Plan your {type === "tours" ? "journey" : type === "vehicles" ? "ride" : "event"}</legend>
-        <h3 className="gj-section-title gj-wide"><Icon size={19} aria-hidden="true" />{type === "events" ? "Event details" : "Trip details"}</h3>
+        <div className="gj-form-stage gj-form-trip" ref={tripFields}>
+        <h3 className="gj-section-title gj-wide" tabIndex={-1} ref={(node) => { stepHeadings.current.trip = node; }}><Icon size={19} aria-hidden="true" />{type === "events" ? "Event details" : "Trip details"}</h3>
         {type === "tours" && <>
           <Field name="destinationFilter" label="Destination">
             <select {...attrs("destinationFilter")} value={place} onChange={(event) => setPlace(event.target.value)}>
@@ -273,7 +287,9 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
             : dates && <span key={`dates-${dates}`}><Calendar size={15} aria-hidden="true" />{dates}</span>}
           {seatsNeeded <= 0 && Number(count) > 0 && <span key={count}>{count} {person}{Number(count) !== 1 && "s"}</span>}
         </div>
-        <h3 className="gj-section-title gj-wide"><User size={19} aria-hidden="true" />Your details</h3>
+        </div>
+        <div className="gj-form-stage gj-form-contact">
+        <h3 className="gj-section-title gj-wide" tabIndex={-1} ref={(node) => { stepHeadings.current.contact = node; }}><User size={19} aria-hidden="true" />Your details</h3>
         <Field name="name" label="Your name" error={errors.name}>
           <input {...attrs("name")} autoComplete="name" onBlur={(event) => setFirstName(event.target.value.trim().split(/\s+/)[0])} minLength={2} maxLength={80} required />
         </Field>
@@ -285,10 +301,16 @@ function ServiceForm({ request }: { request: { type: Service; destination?: stri
           <input {...attrs("email")} type="email" autoComplete="email" maxLength={120} />
         </Field>
         <Requirements type={type} error={errors.message} />
+        </div>
         <div className="gj-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       </fieldset>
       {state.status === "error" && <div className="gj-feedback gj-feedback-error" role="alert" ref={feedback} tabIndex={-1}>{state.message}</div>}
-      <button className="gj-button" type="submit" disabled={sending || (type === "events" && !occasion)}>
+      <button ref={continueButton} className="gj-button gj-stage-next" type="submit">Your details <ArrowRight size={17} aria-hidden="true" /></button>
+      <button className="gj-stage-back" type="button" disabled={sending} onClick={() => {
+        setStage("trip");
+        requestAnimationFrame(() => stepHeadings.current.trip?.focus());
+      }}>Back to {type === "events" ? "event" : "trip"} details</button>
+      <button className="gj-button gj-stage-submit" type="submit" disabled={sending || (type === "events" && !occasion)}>
         {sending ? <><Loader2 className="gj-sending" size={17} aria-hidden="true" /> Sending enquiry…</>
           : <>Send enquiry <ArrowRight size={17} aria-hidden="true" /></>}
       </button>
@@ -324,7 +346,7 @@ export function ServicePanel({ request, onClose, estimator }: { request: PanelRe
   }, []);
 
   return (
-    <dialog ref={dialog} className="gj-dialog" aria-labelledby={title} onCancel={(event) => { event.preventDefault(); onClose(); }}
+    <dialog ref={dialog} className="gj-dialog" data-fixed-shell={current !== "estimator" && current !== "contact" ? current : undefined} aria-labelledby={title} onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="gj-drawer">
         <div className="gj-drawer-top" data-scene="true" key={current}>
@@ -348,7 +370,9 @@ export function ServicePanel({ request, onClose, estimator }: { request: PanelRe
           <a href={`tel:${settings.phoneE164}`}>{settings.phoneDisplay}</a>
           <a href={`mailto:${settings.email}`}>{settings.email}</a>
           <a href={whatsappLink(settings.whatsappE164, waMessages.general())}>WhatsApp <ArrowUpRight size={15} aria-hidden="true" /></a>
-        </div> : <ServiceForm request={{ type: current, destination: request.type === "tours" ? request.destination : undefined }} />}
+        </div> : <div className="gj-drawer-content">
+          <ServiceForm request={{ type: current, destination: request.type === "tours" ? request.destination : undefined }} />
+        </div>}
       </div>
     </dialog>
   );

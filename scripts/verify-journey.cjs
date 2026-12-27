@@ -269,6 +269,18 @@ async function monitor(page) {
     const scene = panel.locator(".gj-panel-scene");
     assert.equal(await scene.count(), 1);
     assert.ok(await scene.isVisible());
+    assert.equal(await panel.evaluate((element) => getComputedStyle(element).overflowY), "clip");
+    assert.equal(await panel.locator(".gj-drawer-content").evaluate((element) => getComputedStyle(element).overflowY), "clip");
+    const headerShift = await panel.evaluate((element) => {
+      const header = element.querySelector(".gj-drawer-top");
+      const content = element.querySelector(".gj-drawer-content");
+      const before = header.getBoundingClientRect().top;
+      content.scrollTop = content.scrollHeight;
+      const shift = header.getBoundingClientRect().top - before;
+      content.scrollTop = 0;
+      return shift;
+    });
+    assert.ok(Math.abs(headerShift) < 1, "Scrolling the form moved the drawer header");
     assert.ok((await scene.getAttribute("style")).includes(`/journey/services/${label.toLowerCase()}.webp`));
     if (kind === "VEHICLE") {
       const fleetLink = panel.getByRole("link", { name: "View the fleet", exact: true });

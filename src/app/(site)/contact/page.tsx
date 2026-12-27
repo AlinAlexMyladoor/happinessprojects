@@ -4,6 +4,7 @@ import { JourneyHeader, QuickContact } from "@/components/journey/journey-contro
 import { content } from "@/lib/content";
 import { whatsappLink, waMessages } from "@/lib/whatsapp";
 import { EnquiryButton } from "./enquiry-button";
+import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
   title: "Contact — Thrissur, Kerala",
@@ -22,49 +23,51 @@ export default async function ContactPage() {
   ];
 
   return (
-    <>
+    <div className={`gj-theme ${styles.page}`}>
       <JourneyHeader standalone />
       <QuickContact />
-      <section className="bg-emerald py-14 text-ivory sm:py-20">
-        <div className="container">
-          <p className="eyebrow text-gold-300">Contact</p>
-          <h1 className="mt-4 font-display text-display-lg font-medium">Let&rsquo;s plan <em>something good.</em></h1>
-          <p className="mt-4 text-lg">Tell us your dates and ideas. A member of our team will reply.</p>
-          <div id="enquiry" className="mt-6 scroll-mt-5">
-            <EnquiryButton />
+      <div className={styles.layout}>
+        <section className={styles.hero} aria-labelledby="contact-title">
+          <div className={styles.heroCopy}>
+            <h1 id="contact-title">Let&rsquo;s plan <em>something special.</em></h1>
+            <p>Tell us what you have in mind for your trip, ride or event.</p>
+            <div id="enquiry" className={styles.heroAction}>
+              <EnquiryButton />
+            </div>
           </div>
-        </div>
-      </section>
-      <div className="container py-12 sm:py-16">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {links.map(({ Icon, label, text, href, external }) => (
-            <a key={label} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
-              className="rounded-xl2 bg-white p-6 shadow-soft transition-shadow hover:shadow-lift">
-              <Icon className="h-6 w-6 text-gold-700" aria-hidden="true" />
-              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-navy/60">{label}</p>
-              <p className="mt-1 break-words font-semibold text-navy">{text}</p>
-            </a>
-          ))}
-        </div>
-        <section className="mt-8 grid overflow-hidden rounded-xl2 bg-white shadow-soft lg:grid-cols-[1fr_1.5fr]" aria-labelledby="location-heading">
-          <div className="p-6 sm:p-10">
-            <h2 id="location-heading" className="font-display text-3xl text-navy">Visit us in {settings.city}</h2>
-            <p className="mt-4 flex items-start gap-2">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-gold-700" aria-hidden="true" />{address}
-            </p>
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6">
-              Get directions <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+        </section>
+        <section className={styles.panel} aria-labelledby="channels-heading">
+          <h2 id="channels-heading">Get in touch</h2>
+          <div className={styles.channels}>
+            {links.map(({ Icon, label, text, href, external }) => (
+              <a key={label} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+                <span className={styles.icon}><Icon aria-hidden="true" /></span>
+                <span className={styles.channelCopy}><span>{label}</span><strong>{text}</strong></span>
+                <ArrowUpRight className={styles.arrow} aria-hidden="true" />
+              </a>
+            ))}
           </div>
-          <iframe
-            title={`Map of ${settings.city}`}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            src={`https://www.google.com/maps?q=${mapQuery}&z=13&output=embed`}
-            className="h-72 w-full border-0 lg:h-full lg:min-h-80"
-          />
+          <section className={styles.location} aria-labelledby="location-heading">
+            <div className={styles.locationInfo}>
+              <span className={styles.icon}><MapPin aria-hidden="true" /></span>
+              <div>
+                <h3 id="location-heading">Visit us in {settings.city}</h3>
+                <p>{address}</p>
+                <a href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`} target="_blank" rel="noopener noreferrer">
+                  Get directions <ArrowUpRight className={styles.arrow} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+            <iframe
+              title={`Map of ${settings.city}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              src={`https://www.google.com/maps?q=${mapQuery}&z=13&output=embed`}
+              className={styles.map}
+            />
+          </section>
         </section>
       </div>
-    </>
+    </div>
   );
 }
