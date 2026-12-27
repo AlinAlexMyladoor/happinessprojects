@@ -59,6 +59,16 @@ export async function createEnquiry(input: EnquiryInput, source = "website"): Pr
       : { ...base, contactEmail: input.email };
     const enquiry = await tx.enquiry.create({ data });
 
+    if (source === "booking" && input.kind === "VEHICLE") {
+      await tx.booking.create({
+        data: {
+          ref: await nextReference(tx, "booking"),
+          enquiryId: enquiry.id,
+          history: { create: { toStatus: "NEW_ENQUIRY", reason: "Website booking request received" } },
+        },
+      });
+    }
+
     if (input.kind === "ITINERARY") {
       await tx.customItinerary.create({
         data: { enquiryId: enquiry.id, vehicleSlug: input.vehicleSlug, travellers: input.passengers,

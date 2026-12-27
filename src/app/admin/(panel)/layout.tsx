@@ -1,26 +1,6 @@
 
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  LayoutDashboard,
-  Inbox,
-  CalendarCheck,
-  Car,
-  Users,
-  Route,
-  PartyPopper,
-  Wallet,
-  ScrollText,
-  LogOut,
-  IdCard,
-  ListChecks,
-  Trash2,
-  Search,
-  MessageSquareText,
-  BarChart3,
-  MapPin,
-  Globe,
-} from "lucide-react";
+import { ArrowUpRight, LayoutDashboard, Inbox, CalendarCheck, Car, LogOut, Search } from "lucide-react";
 import { can, isStaff, type Permission } from "@/lib/permissions";
 import { requireUser } from "@/server/auth/session";
 import { redirect } from "next/navigation";
@@ -30,132 +10,12 @@ import { logoutAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-const navigationGroups = [
-  "Operations",
-  "Catalogue",
-  "Administration",
-] as const;
-
-const NAV: {
-  href: string;
-  label: string;
-  perm: Permission;
-  icon: typeof Inbox;
-  group: (typeof navigationGroups)[number];
-}[] = [
-  {
-    href: "/admin",
-    label: "Dashboard",
-    perm: "dashboard.view",
-    icon: LayoutDashboard,
-    group: "Operations",
-  },
-  {
-    href: "/admin/enquiries",
-    label: "Enquiries",
-    perm: "enquiries.read",
-    icon: Inbox,
-    group: "Operations",
-  },
-  {
-    href: "/admin/bookings",
-    label: "Bookings",
-    perm: "bookings.read",
-    icon: CalendarCheck,
-    group: "Operations",
-  },
-  {
-    href: "/admin/fleet",
-    label: "Fleet & calendar",
-    perm: "fleet.read",
-    icon: Car,
-    group: "Operations",
-  },
-  {
-    href: "/admin/drivers",
-    label: "Drivers",
-    perm: "drivers.read",
-    icon: IdCard,
-    group: "Operations",
-  },
-  {
-    href: "/admin/customers",
-    label: "Customers",
-    perm: "customers.read",
-    icon: Users,
-    group: "Operations",
-  },
-  {
-    href: "/admin/packages",
-    label: "Packages",
-    perm: "packages.read",
-    icon: Route,
-    group: "Catalogue",
-  },
-  {
-    href: "/admin/destinations",
-    label: "Destinations",
-    perm: "packages.read",
-    icon: MapPin,
-    group: "Catalogue",
-  },
-  {
-    href: "/admin/events",
-    label: "Events",
-    perm: "events.read",
-    icon: PartyPopper,
-    group: "Catalogue",
-  },
-  {
-    href: "/admin/content",
-    label: "Website settings",
-    perm: "settings.write",
-    icon: Globe,
-    group: "Administration",
-  },
-  {
-    href: "/admin/reports",
-    label: "Reports",
-    perm: "reports.read",
-    icon: BarChart3,
-    group: "Administration",
-  },
-  {
-    href: "/admin/finance",
-    label: "Finance",
-    perm: "finance.read",
-    icon: Wallet,
-    group: "Administration",
-  },
-  {
-    href: "/admin/templates",
-    label: "Templates",
-    perm: "enquiries.write",
-    icon: MessageSquareText,
-    group: "Administration",
-  },
-  {
-    href: "/admin/tasks",
-    label: "Follow-ups",
-    perm: "tasks.write",
-    icon: ListChecks,
-    group: "Operations",
-  },
-  {
-    href: "/admin/recycle",
-    label: "Recycle bin",
-    perm: "recycle.manage",
-    icon: Trash2,
-    group: "Administration",
-  },
-  {
-    href: "/admin/audit",
-    label: "Audit log",
-    perm: "audit.read",
-    icon: ScrollText,
-    group: "Administration",
-  },
-];
+const NAV = [
+  { href: "/admin", label: "Dashboard", perm: "dashboard.view", Icon: LayoutDashboard },
+  { href: "/admin/enquiries", label: "Enquiries", perm: "enquiries.read", Icon: Inbox },
+  { href: "/admin/bookings", label: "Bookings", perm: "bookings.read", Icon: CalendarCheck },
+  { href: "/admin/fleet", label: "Fleet & calendar", perm: "fleet.read", Icon: Car },
+] satisfies { href: string; label: string; perm: Permission; Icon: typeof Inbox }[];
 
 export default async function PanelLayout({
   children,
@@ -168,19 +28,12 @@ export default async function PanelLayout({
     redirect("/admin/driver");
   }
 
-  const groups = navigationGroups
-    .map((label) => ({
-      label,
-      items: NAV.filter(
-        (item) =>
-          item.group === label && can(user.role, item.perm),
-      ),
-    }))
-    .filter((group) => group.items.length);
+  if (user.mfaRequired && !user.mfaEnabled) redirect("/admin/setup");
+  const items = NAV.filter(({ perm }) => can(user.role, perm));
 
   return (
     <div className="admin-panel min-h-dvh bg-[#f6f7f3] text-navy md:flex">
-      <aside className="flex flex-col bg-[#0c3229] text-ivory md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 lg:w-64">
+      <aside className="flex flex-col bg-[#0c3528] bg-[radial-gradient(ellipse_at_bottom_left,#1b5341,transparent_65%)] text-ivory md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 lg:w-64">
         <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-3.5 md:border-b md:border-white/10 md:py-5">
           <Logo
             variant="mark"
@@ -198,31 +51,13 @@ export default async function PanelLayout({
 
         <nav
           aria-label="Admin"
-          className="flex min-h-0 gap-1 overflow-x-auto px-3 pb-2 md:flex-1 md:flex-col md:gap-4 md:overflow-x-hidden md:overflow-y-auto md:px-4 md:py-4"
+          className="flex min-h-0 gap-1 overflow-x-auto px-3 pb-2 md:flex-1 md:flex-col md:gap-1 md:overflow-x-hidden md:overflow-y-auto md:px-4 md:py-4"
         >
-          {groups.map((group) => (
-            <div
-              key={group.label}
-              className="contents md:block"
-            >
-              <h2 className="hidden px-3 pb-1.5 text-xs font-semibold text-white/55 md:block">
-                {group.label}
-              </h2>
-
-              <div className="contents md:grid md:gap-0.5">
-                {group.items.map(
-                  ({ href, label, icon: Icon }) => (
-                    <AdminNavLink key={href} href={href}>
-                      <Icon
-                        className="h-4 w-4 shrink-0"
-                        aria-hidden
-                      />
-                      {label}
-                    </AdminNavLink>
-                  ),
-                )}
-              </div>
-            </div>
+          {items.map(({ href, label, Icon }) => (
+            <AdminNavLink key={href} href={href}>
+              <Icon className="h-4 w-4 shrink-0" aria-hidden />
+              {label}
+            </AdminNavLink>
           ))}
         </nav>
 

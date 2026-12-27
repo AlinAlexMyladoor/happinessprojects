@@ -77,7 +77,7 @@ export async function validateToken(token: string | undefined, now = new Date())
   if (!token || token.length < 20 || token.length > 200) return null;
   const s = await db().adminSession.findUnique({ where: { tokenHash: sha256(token) }, include: { user: true } });
   if (!s || s.expiresAt <= now || !s.user.active || s.user.deletedAt) return null;
-  return { sessionId: s.id, user: { id: s.user.id, email: s.user.email, name: s.user.name, role: s.user.role, mfaEnabled: s.user.mfaEnabled } };
+  return { sessionId: s.id, user: { id: s.user.id, email: s.user.email, name: s.user.name, role: s.user.role, mfaEnabled: s.user.mfaEnabled, mfaRequired: s.user.mfaRequired === true } };
 }
 
 export const revokeToken = (token: string) => db().adminSession.deleteMany({ where: { tokenHash: sha256(token) } });
