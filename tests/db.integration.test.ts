@@ -124,6 +124,19 @@ d("database (integration)", () => {
       expect(s.done).toBe(2); expect(sent.sort()).toEqual(["c@d.co", "owner@x.co"]);
       expect(await db().outboxEvent.count({ where: { status: "DONE" } })).toBe(2);
     });
+    it("sends only the requested booking's admin email ahead of the scheduled worker", async () => {
+      await createEnquiry(vehicleInput() as never);
+      const booking = await createEnquiry(vehicleInput({ email: "customer@example.test" }) as never, "booking");
+      const sent: string[] = [];
+      const options = { adminEnquiryId: booking.id, sender: okSender(sent), admin: "owner@example.test" };
+
+      expect(await db().enquiry.findUnique({ where: { id: booking.id } })).toMatchObject({ source: "booking", ref: booking.ref });
+      expect(await db().notification.count({ where: { enquiryId: booking.id } })).toBe(1);
+      expect(await processOutbox(options)).toMatchObject({ done: 1 });
+      expect(await processOutbox(options)).toMatchObject({ done: 0 });
+      expect(sent).toEqual(["owner@example.test"]);
+      expect(await db().outboxEvent.count({ where: { status: "PENDING" } })).toBe(2);
+    });
     it("retries with backoff, then fails permanently and alerts the admin", async () => {
       await createEnquiry(vehicleInput() as never);
       const bad = () => ({ async send() { throw new Error("smtp down"); } });

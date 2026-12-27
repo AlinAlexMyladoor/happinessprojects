@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, BriefcaseBusiness, Building2, CalendarDays, CarFront, Check,
-  ChevronLeft, ChevronRight, ClipboardCheck, GraduationCap, Heart, Landmark, Map, MapPin, Phone, Plane, Printer,
-  Route, UserRound, Users,
+  ChevronLeft, ChevronRight, ClipboardCheck, GraduationCap, Clock3, Flag, Heart, Landmark, Luggage, MapPin, MoreHorizontal, Phone, Plane, Printer,
+  Snowflake, UserRound, Users,
 } from "lucide-react";
 import { useEnquiry } from "@/components/forms/use-enquiry";
 import { VehiclePhoto } from "@/components/fleet/vehicle-photo";
-import { JourneyHeader, WhatsAppIcon } from "@/components/journey/journey-controls";
+import { JourneyHeader, QuickContact, WhatsAppIcon } from "@/components/journey/journey-controls";
 import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
 import { normalisePhone } from "@/lib/phone-client";
@@ -26,26 +26,24 @@ const steps = [
 
 const tripTypes = [
   { label: "Airport transfer", icon: Plane },
-  { label: "Outstation tour", icon: Map },
+  { label: "Outstation tour", icon: Luggage },
   { label: "Corporate trip", icon: BriefcaseBusiness },
   { label: "Wedding", icon: Heart },
   { label: "School trip", icon: GraduationCap },
   { label: "Pilgrimage", icon: Landmark },
   { label: "City transfer", icon: Building2 },
-  { label: "Other", icon: Route },
+  { label: "Other", icon: MoreHorizontal },
 ];
 
 const vehiclesPerPage = 3;
-const reviewSections = ["Trip", "Contact", "Price"] as const;
-
 const bookingDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
 const displayDate = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", dateStyle: "medium" });
 const formatDate = (date: string) => displayDate.format(new Date(`${date}T00:00:00Z`));
 
-function Field({ label, children, optional }: { label: string; children: ReactNode; optional?: boolean }) {
+function Field({ label, children, optional, icon: Icon }: { label: string; children: ReactNode; optional?: boolean; icon?: typeof MapPin }) {
   return (
     <label className={styles.field}>
-      <span>{label}{optional && <small>Optional</small>}</span>
+      <span>{Icon && <Icon aria-hidden="true" />}{label}{optional && <small>Optional</small>}</span>
       {children}
     </label>
   );
@@ -60,25 +58,62 @@ function DetailRows({ rows }: { rows: [string, string][] }) {
 }
 
 function VehicleChoice({ vehicle, checked, choose }: { vehicle: Vehicle; checked: boolean; choose: () => void }) {
-  const amenities = [...new Set([
-    ...(vehicle.airConditioned ? ["Air conditioning"] : []),
-    ...vehicle.amenities,
-  ])].slice(0, 3);
+  const details = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const amenities = [...new Set(vehicle.amenities.map((amenity) => amenity.trim()).filter(Boolean))];
+  const airConditioning = vehicle.airConditioned == null
+    ? "Confirm with our team"
+    : vehicle.airConditioned ? "Air-conditioned cabin" : "Non-air-conditioned cabin";
+  const luggage = vehicle.luggage?.trim();
+  const idealFor = vehicle.suitableFor[0];
 
+  const rate = vehicle.startingPrice && !vehicle.startingPrice.illustrative
+    ? `From ${inr(vehicle.startingPrice.amount)}`
+    : "Price on request";
   return (
-    <label className={styles.vehicleChoice}>
-      <input type="radio" name="vehicle" checked={checked} onChange={choose} aria-label={vehicle.name} />
-      <span className={styles.vehiclePhoto}><VehiclePhoto vehicle={vehicle} /></span>
-      <span className={styles.choiceCheck} aria-hidden="true"><Check /></span>
-      <span className={styles.vehicleInfo}>
-        <strong>{vehicle.name}</strong>
-        <span className={styles.vehicleSeats}><Users aria-hidden="true" /> {vehicle.seats} passengers</span>
-        {!!amenities.length && <span className={styles.amenities}>{amenities.map((amenity) => <span key={amenity}>{amenity}</span>)}</span>}
-        <span className={styles.rate}>{vehicle.startingPrice && !vehicle.startingPrice.illustrative
-          ? `From ${inr(vehicle.startingPrice.amount)}`
-          : "Price on request"}</span>
-      </span>
-    </label>
+    <div className={styles.vehicleCard}>
+      <label className={styles.vehicleChoice}>
+        <input type="checkbox" name="vehicle" checked={checked} onChange={choose} aria-label={vehicle.name} />
+        <span className={styles.vehiclePhoto}><VehiclePhoto vehicle={vehicle} /></span>
+        <span className={styles.choiceCheck} aria-hidden="true"><Check /></span>
+        <span className={styles.vehicleInfo}>
+          <strong>{vehicle.name}</strong>
+          <span className={styles.vehicleSeats}><Users aria-hidden="true" /> {vehicle.seats} passengers</span>
+          <span className={styles.vehicleHighlights}>
+            {amenities.slice(0, 2).map((amenity) => <span key={amenity}>{amenity}</span>)}
+            {idealFor && <span className={styles.vehicleUse}>Ideal for · {idealFor}</span>}
+            {!amenities.length && !idealFor && <span>{airConditioning}</span>}
+          </span>
+          <span className={styles.vehicleFacts}>
+            <span><Snowflake aria-hidden="true" /><span>{vehicle.airConditioned == null ? "Confirm A/C" : vehicle.airConditioned ? "Air-conditioned" : "Non-A/C"}</span></span>
+            <span><Luggage aria-hidden="true" /><span>{luggage || "Share your bag count"}</span></span>
+          </span>
+          <span className={styles.rate}>{rate}</span>
+        </span>
+      </label>
+      <button type="button" className={styles.vehicleDetails} aria-label={`View specs for ${vehicle.name}`} onClick={() => details.current?.showModal()}>Specs</button>
+      <dialog className={styles.vehicleDialog} ref={details} aria-labelledby={title}>
+        <h3 id={title}>{vehicle.name}</h3>
+        <DetailRows rows={[
+          ["Passengers", String(vehicle.seats)],
+          ["Air conditioning", airConditioning],
+          ["Luggage", luggage || "Share your bag count"],
+          ...(vehicle.suitableFor.length ? [["Ideal for", vehicle.suitableFor.join(", ")] as [string, string]] : []),
+          ...(amenities.length ? [["Amenities", amenities.join(", ")] as [string, string]] : []),
+          ["Rate", rate],
+        ]} />
+        <button type="button" className={styles.secondary} onClick={() => details.current?.close()}>Close</button>
+      </dialog>
+    </div>
+  );
+}
+
+function JourneyRouteIcon() {
+  return (
+    <svg className={styles.previewIcon} viewBox="5 3 38 41" fill="currentColor" aria-hidden="true">
+      <path fillRule="evenodd" d="M13 16a7 7 0 0 0-7 7c0 4.5 5 11.5 6.3 13a.9.9 0 0 0 1.4 0C15 34.5 20 27.5 20 23a7 7 0 0 0-7-7Zm0 3.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6ZM37 4a5 5 0 0 0-5 5c0 3.2 3.5 8.2 4.4 9.3a.8.8 0 0 0 1.2 0C38.5 17.2 42 12.2 42 9a5 5 0 0 0-5-5Zm0 2.3a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4Z" />
+      <path d="M14 39c3.2 5.8 8.8 4.1 12.2.5 4.2-4.5 1.3-11.3 3.3-16.3 1-2.6 3.4-3.7 5-4.1" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -88,26 +123,24 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
   const { state, submit, reset } = useEnquiry();
   const [step, setStep] = useState(0);
   const [vehiclePage, setVehiclePage] = useState(0);
-  const [reviewSection, setReviewSection] = useState<(typeof reviewSections)[number]>("Trip");
-  const [trip, setTrip] = useState({ tripType: "", pickup: "", destination: "", startDate: "", endDate: "", passengers: "" });
+  const [trip, setTrip] = useState({ tripType: tripTypes[0].label, pickup: "", destination: "", startDate: "", endDate: "", passengers: "" });
   const [contact, setContact] = useState({ name: "", phone: "", email: "", message: "", website: "" });
   const [selectedSlug, setSelectedSlug] = useState<string | null>(preferredVehicle || null);
   const [estimateResponse, setEstimateResponse] = useState<{ request: string; estimate: EstimateResult | null }>();
   const heading = useRef<HTMLHeadingElement>(null);
-  const tripPicker = useRef<HTMLSelectElement>(null);
-  const firstTripType = useRef<HTMLInputElement>(null);
   const recommendation = useRef<HTMLInputElement>(null);
   const focusHeading = useRef(false);
   const inFlight = useRef(false);
   const sending = state.status === "sending";
-  const done = state.status === "done";
+  const done = state.status === "done" || state.status === "preview";
 
   const passengers = Number(trip.passengers);
   const vehicles = catalog.vehicles.filter((v) => v.status === "active" && v.seats >= passengers)
     .sort((a, b) => a.seats - b.seats || a.name.localeCompare(b.name));
   const vehicle = vehicles.find((v) => v.slug === selectedSlug);
   const pageCount = Math.ceil(vehicles.length / vehiclesPerPage);
-  const visibleVehicles = vehicles.slice(vehiclePage * vehiclesPerPage, (vehiclePage + 1) * vehiclesPerPage);
+  const firstVehicle = Math.min(vehiclePage * vehiclesPerPage, Math.max(0, vehicles.length - vehiclesPerPage));
+  const displayedVehicles = vehicles.slice(firstVehicle, firstVehicle + vehiclesPerPage);
   const chosen = selectedSlug === "" || !!vehicle;
   const normalizedDestination = trip.destination.trim().toLowerCase();
   const destination = catalog.destinations.find((d) => d.name.toLowerCase() === normalizedDestination || d.slug === normalizedDestination);
@@ -145,7 +178,7 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
   useEffect(() => {
     if (!focusHeading.current && !done) return;
     focusHeading.current = false;
-    heading.current?.focus({ preventScroll: true });
+    heading.current?.focus();
   }, [step, done]);
 
   function goTo(next: number) {
@@ -155,7 +188,6 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
       const index = vehicles.findIndex((option) => option.slug === selectedSlug);
       setVehiclePage(Math.floor(Math.max(0, index) / vehiclesPerPage));
     }
-    if (next === 3) setReviewSection("Trip");
     focusHeading.current = true;
     setStep(next);
   }
@@ -182,10 +214,6 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
     }
 
     if (step === 0) {
-      if (!trip.tripType) {
-        const control = tripPicker.current?.getClientRects().length ? tripPicker.current : firstTripType.current;
-        return reportError(control, "Choose your trip type.");
-      }
       if (trip.pickup.trim().length < 2) return validate("pickup", "Enter your pickup location.");
       if (trip.destination.trim().length < 2) return validate("destination", "Enter your destination.");
       if (trip.endDate && trip.endDate < trip.startDate) return validate("endDate", "Choose a return date on or after pickup.");
@@ -205,6 +233,7 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
     inFlight.current = true;
     void submit({
       kind: "VEHICLE",
+      source: "booking",
       ...trip,
       pickup: trip.pickup.trim(),
       destination: trip.destination.trim(),
@@ -227,36 +256,66 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
     ...(trip.endDate ? [["Return date", formatDate(trip.endDate)] as [string, string]] : []),
     ["Passengers", trip.passengers],
   ];
+  const StepIcon = step === 0 ? Plane : steps[step].icon;
   const routeReady = trip.pickup.trim() && trip.destination.trim();
   const vehicleName = vehicle?.name ?? "Help me choose";
+  const reference = state.status === "done" ? state.ref : undefined;
+  const acknowledgementRows: [string, string][] = [
+    ["Customer name", contact.name.trim()],
+    ["Phone number", contact.phone.trim()],
+    ["Trip type", trip.tripType],
+    ["Vehicle", vehicleName],
+    ["Pickup location", trip.pickup.trim()],
+    ["Destination", trip.destination.trim()],
+    ["Pickup date", trip.startDate ? formatDate(trip.startDate) : ""],
+    ["Return date", trip.endDate ? formatDate(trip.endDate) : "One way"],
+    ["Passengers", trip.passengers],
+    ...(contact.email.trim() ? [["Email", contact.email.trim()] as [string, string]] : []),
+  ];
   const whatsappMessage = [
-    "Hello Happiness Projects, I’d like a quote for this trip.",
-    ...tripRows.map(([label, value]) => `${label}: ${value}`),
-    `Vehicle: ${vehicleName}`,
+    "Hello Happiness Project, I’d like a quote for this trip.",
+    ...(reference ? [`Request reference: ${reference}`] : []),
+    ...acknowledgementRows.map(([label, value]) => `${label}: ${value}`),
     ...(contact.message.trim() ? [`Notes: ${contact.message.trim()}`] : []),
   ].join("\n");
 
   return (
-    <div className={`gj-theme ${styles.page}`}>
-      <JourneyHeader />
+    <div className={`gj-theme ${styles.page}`} data-vehicle-step={step === 1 && !done ? "" : undefined}>
+      <JourneyHeader disableHover />
       <section className={styles.hero} aria-labelledby="booking-title">
         <div className={styles.heroInner}>
-          <Link href="/fleet" className={styles.backLink}><ArrowLeft aria-hidden="true" /> Explore the fleet</Link>
-          <h1 id="booking-title">Book your <em>journey</em></h1>
+          <div className={styles.heroTitle}>
+            <span className={styles.flight} aria-hidden="true"><Plane /></span>
+            <h1 id="booking-title">Book your <em>journey</em></h1>
+          </div>
           <p>Choose a vehicle for your trip and request a personalised quote.</p>
+          <Link href="/fleet" className={styles.backLink} aria-label="Explore the fleet" title="Explore the fleet"><ArrowLeft aria-hidden="true" /> <span>Explore the fleet</span></Link>
         </div>
       </section>
 
       <div className={styles.container}>
-        {state.status === "done" ? (
+        {state.status === "done" || state.status === "preview" ? (
           <section className={styles.receipt} aria-labelledby="request-title">
-            <span className={styles.successIcon}><Check aria-hidden="true" /></span>
-            <h2 ref={heading} tabIndex={-1} id="request-title">Booking request received</h2>
-            <p>Our team will contact you to confirm availability and share your quote.</p>
-            <p className={styles.reference} role="status">Request reference <strong>{state.ref}</strong></p>
-            <DetailRows rows={[...tripRows, ["Vehicle preference", vehicleName]]} />
+            <img className={styles.letterhead} src="/journey/booking/letterhead.webp" alt="Happiness Project letterhead" />
+            <div className={styles.receiptBody}>
+              <div className={styles.receiptHeading}>
+                <h2 ref={heading} tabIndex={-1} id="request-title">Booking acknowledgement</h2>
+                {reference && <p className={styles.reference}>Request reference <strong>{reference}</strong></p>}
+              </div>
+              <p className={styles.receiptStatus} role="status">{state.status === "preview" ? "Booking preview complete" : "Request received"}</p>
+              <DetailRows rows={acknowledgementRows} />
+              <p className={styles.receiptNote}>
+                {state.status === "preview" && <span className={styles.previewReceiptNotice}>This is a local preview. Your request was neither saved nor sent. </span>}
+                Your trip will be confirmed only after our team calls you and confirms availability and the final quote.
+              </p>
+            </div>
             <div className={styles.receiptActions}>
-              <button type="button" className={styles.primary} onClick={() => window.print()}><Printer aria-hidden="true" /> Print <span className={styles.printLabel}>acknowledgement</span></button>
+              <button type="button" className={styles.primary} onClick={() => window.print()}><Printer aria-hidden="true" /> Print acknowledgement</button>
+              {settings.whatsappE164 && (
+                <button type="button" className={styles.secondary} onClick={() => openWhatsappPreview(whatsappMessage, "Vehicle booking")}>
+                  <WhatsAppIcon /> WhatsApp enquiry
+                </button>
+              )}
               <Link href="/fleet" className={styles.secondary}>Back to fleet <ArrowRight aria-hidden="true" /></Link>
             </div>
           </section>
@@ -272,51 +331,54 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
             </ol>
 
             <div className={styles.layout}>
-              <form className={styles.panel} aria-labelledby="booking-step-heading" onSubmit={handleSubmit} aria-busy={sending}>
-                <h2 id="booking-step-heading" tabIndex={-1} ref={heading}>{steps[step].title}</h2>
+              <form id="booking-form" className={styles.panel} aria-labelledby="booking-step-heading" onSubmit={handleSubmit} aria-busy={sending}>
+                <div className={styles.panelHeading}>
+                  <span className={styles.headingIcon}><StepIcon aria-hidden="true" /></span>
+                  <h2 id="booking-step-heading" tabIndex={-1} ref={heading}>{steps[step].title}</h2>
+                </div>
 
                 <div className={styles.stepContent} key={step}>
                   {step === 0 && (
                     <>
-                      <fieldset className={`${styles.choices} ${styles.tripTypeCards}`}>
-                        <legend>Trip type</legend>
+                      <fieldset className={`${styles.choices} ${styles.tripOptions}`}>
+                        <legend><Luggage aria-hidden="true" /> Trip type</legend>
                         <div className={styles.tripTypes}>
-                          {tripTypes.map(({ label, icon: Icon }, index) => (
+                          {tripTypes.map(({ label, icon: Icon }) => (
                             <label key={label} className={styles.tripChoice}>
-                              <input ref={index === 0 ? firstTripType : undefined} type="radio" name="tripType" checked={trip.tripType === label} onChange={() => updateTrip("tripType", label)} />
+                              <input type="radio" name="tripType" checked={trip.tripType === label} onChange={() => updateTrip("tripType", label)} />
                               <Icon aria-hidden="true" />
                               {label}
+                              <span className={styles.tripCheck} aria-hidden="true"><Check /></span>
                             </label>
                           ))}
                         </div>
                       </fieldset>
-                      <div className={styles.tripTypeSelect}>
-                        <Field label="Trip type">
-                          <select ref={tripPicker} value={trip.tripType} onChange={(e) => updateTrip("tripType", e.target.value)}>
-                            <option value="">Choose a trip type</option>
+                      <div className={styles.tripSelect}>
+                        <Field label="Trip type" icon={Luggage}>
+                          <select value={trip.tripType} onChange={(e) => updateTrip("tripType", e.target.value)}>
                             {tripTypes.map(({ label }) => <option key={label}>{label}</option>)}
                           </select>
                         </Field>
                       </div>
                       <div className={`${styles.fields} ${styles.routeFields}`}>
-                        <Field label="Pickup location">
+                        <Field label="Pickup location" icon={MapPin}>
                           <input name="pickup" required minLength={2} maxLength={120} placeholder="e.g. Thrissur" value={trip.pickup} onChange={(e) => updateTrip("pickup", e.target.value)} />
                         </Field>
-                        <Field label="Destination">
+                        <Field label="Destination" icon={Flag}>
                           <input name="destination" list="booking-destinations" required minLength={2} maxLength={120} placeholder="e.g. Munnar" value={trip.destination} onChange={(e) => updateTrip("destination", e.target.value)} />
                           <datalist id="booking-destinations">
                             {catalog.destinations.map(({ slug, name }) => <option key={slug} value={name} />)}
                           </datalist>
                         </Field>
-                        <Field label="Passengers">
+                        <Field label="Passengers" icon={Users}>
                           <input name="passengers" type="number" inputMode="numeric" required min={1} max={200} placeholder="e.g. 4" value={trip.passengers} onChange={(e) => updateTrip("passengers", e.target.value)} />
                         </Field>
                       </div>
                       <div className={styles.dates}>
-                        <Field label="Pickup date">
+                        <Field label="Pickup date" icon={CalendarDays}>
                           <input name="startDate" type="date" min={bookingDate.format(new Date())} max="9999-12-31" required value={trip.startDate} onChange={(e) => updateTrip("startDate", e.target.value)} />
                         </Field>
-                        <Field label="Return date" optional>
+                        <Field label="Return date" icon={Clock3} optional>
                           <input name="endDate" type="date" min={trip.startDate || bookingDate.format(new Date())} max="9999-12-31" value={trip.endDate} onChange={(e) => updateTrip("endDate", e.target.value)} />
                         </Field>
                       </div>
@@ -325,37 +387,43 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
 
                   {step === 1 && (
                     <>
-                      <fieldset className={styles.choices}>
+                      <fieldset className={`${styles.choices} ${styles.vehiclePicker}`}>
                         <legend className="sr-only">Vehicle preference</legend>
                         {pageCount > 1 && (
                           <div className={styles.pager} role="group" aria-label="Browse vehicles">
                             <button type="button" aria-label="Previous vehicles" aria-disabled={vehiclePage === 0}
                               onClick={() => setVehiclePage((current) => Math.max(0, current - 1))}><ChevronLeft aria-hidden="true" /></button>
-                            <span aria-live="polite">Page {vehiclePage + 1} of {pageCount}</span>
+                            <span aria-live="polite">{firstVehicle + 1}–{firstVehicle + displayedVehicles.length} of {vehicles.length}</span>
                             <button type="button" aria-label="Next vehicles" aria-disabled={vehiclePage >= pageCount - 1}
                               onClick={() => setVehiclePage((current) => Math.min(pageCount - 1, current + 1))}><ChevronRight aria-hidden="true" /></button>
                           </div>
                         )}
-                        {!!visibleVehicles.length && (
-                          <div className={styles.vehicles}>
-                            {visibleVehicles.map((option) => (
-                              <VehicleChoice key={option.slug} vehicle={option} checked={selectedSlug === option.slug} choose={() => setSelectedSlug(option.slug)} />
+                        {displayedVehicles.length ? (
+                          <div className={styles.vehicleGrid}>
+                            {displayedVehicles.map((option) => (
+                              <VehicleChoice key={option.slug} vehicle={option} checked={selectedSlug === option.slug}
+                                choose={() => setSelectedSlug((current) => current === option.slug ? null : option.slug)} />
                             ))}
                           </div>
-                        )}
-                        <label className={styles.recommend}>
-                          <input ref={recommendation} type="radio" name="vehicle" checked={selectedSlug === ""} onChange={() => setSelectedSlug("")} />
-                          <CarFront aria-hidden="true" />
-                          <span><strong>Help me choose</strong><small>Ask our team to suggest a vehicle.</small></span>
-                          <span className={styles.choiceCheck} aria-hidden="true"><Check /></span>
-                        </label>
+                        ) : <p className={styles.intro}>Ask our team to suggest a vehicle for your group.</p>}
+                        <div className={styles.vehicleOptions}>
+                          <label className={styles.recommend}>
+                            <input ref={recommendation} type="checkbox" name="vehicle" checked={selectedSlug === ""} onChange={() => setSelectedSlug((current) => current === "" ? null : "")} />
+                            <CarFront aria-hidden="true" />
+                            <strong>Help me choose</strong>
+                            <span className={styles.choiceCheck} aria-hidden="true"><Check /></span>
+                          </label>
+                          {displayedVehicles.length > 0 && (
+                            <button type="button" className={styles.clearVehicle} disabled={!vehicle} onClick={() => setSelectedSlug(null)}>Clear selection</button>
+                          )}
+                        </div>
                       </fieldset>
                     </>
                   )}
 
                   {step === 2 && (
                     <>
-                        <div className={styles.fields}>
+                      <div className={styles.fields}>
                         <Field label="Full name">
                           <input name="name" autoComplete="name" required minLength={2} maxLength={80} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} />
                         </Field>
@@ -375,18 +443,12 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
 
                   {step === 3 && (
                     <>
-                      <div className={styles.reviewSections} role="group" aria-label="Review sections">
-                        {reviewSections.map((section) => (
-                          <button key={section} type="button" aria-pressed={reviewSection === section}
-                            onClick={() => setReviewSection(section)}>{section}</button>
-                        ))}
-                      </div>
                       <div className={styles.review}>
-                        <section data-review-active={reviewSection === "Trip"}>
+                        <section>
                           <h3>Trip summary</h3>
                           <DetailRows rows={tripRows} />
                         </section>
-                        <section data-review-active={reviewSection === "Contact"}>
+                        <section>
                           <h3>Vehicle and contact</h3>
                           <div className={styles.reviewVehicle}>
                             {vehicle ? <VehiclePhoto vehicle={vehicle} /> : <CarFront aria-hidden="true" />}
@@ -400,7 +462,7 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
                           ]} />
                         </section>
                       </div>
-                      <section className={styles.quote} aria-labelledby="quote-heading" data-review-active={reviewSection === "Price"}>
+                      <section className={styles.quote} aria-labelledby="quote-heading">
                         <h3 id="quote-heading">Estimated price</h3>
                         {estimate ? (
                           <>
@@ -431,7 +493,8 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
                   {step > 0 && <button type="button" className={styles.secondary} disabled={sending} onClick={() => goTo(step - 1)}><ArrowLeft aria-hidden="true" /> Back</button>}
                   {step < 3 ? (
                     <button key={step} type="submit" className={styles.primary}>
-                      {["Choose vehicle", "Your details", "Review request"][step]} <ArrowRight aria-hidden="true" />
+                      {["Choose vehicle", "Your details", "Review request"][step]}
+                      <span className={styles.actionIcon}><ArrowRight aria-hidden="true" /></span>
                     </button>
                   ) : (
                     <button key="send" type="submit" className={styles.primary} disabled={sending}>
@@ -443,8 +506,10 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
 
               <aside className={styles.sidebar} aria-labelledby="trip-preview-title">
                 <div className={styles.preview}>
-                  <span className={styles.previewIcon}><Route aria-hidden="true" /></span>
-                  <h2 id="trip-preview-title">Your journey</h2>
+                  <div className={styles.previewHeading}>
+                    <JourneyRouteIcon />
+                    <h2 id="trip-preview-title">Your journey</h2>
+                  </div>
                   {routeReady ? (
                     <>
                       <div className={styles.route}><span>{trip.pickup.trim()}</span><span>{trip.destination.trim()}</span></div>
@@ -453,17 +518,28 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
                         {passengers > 0 && <p><Users aria-hidden="true" /> {passengers} {passengers === 1 ? "passenger" : "passengers"}</p>}
                       </div>
                     </>
-                  ) : <p>Add your pickup and destination to see your route here.</p>}
-                  {vehicle && (
-                    <div className={styles.previewVehicle}><CarFront aria-hidden="true" /><span><small>Vehicle preference</small><strong>{vehicle.name}</strong></span></div>
-                  )}
+                  ) : <p className={styles.routeHint}>Add your pickup and destination to see your route here.</p>}
+                  <div className={styles.previewVehicle}>
+                    <CarFront aria-hidden="true" />
+                    <span><small>Vehicle preference</small><strong>{vehicle || selectedSlug === "" ? vehicleName : "Choose a vehicle"}</strong></span>
+                    {step === 0 && (
+                      <button type="submit" form="booking-form" aria-label="Continue to vehicle preference">
+                        <ChevronRight aria-hidden="true" />
+                      </button>
+                    )}
+                    {step > 1 && (
+                      <button type="button" aria-label="Change vehicle preference" disabled={sending} onClick={() => goTo(1)}>
+                        <ChevronRight aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className={styles.support}>
                   <h3>Need a hand?</h3>
                   {settings.phoneE164 && <a href={`tel:${settings.phoneE164}`}><Phone aria-hidden="true" /> {settings.phoneDisplay || "Call our team"}</a>}
                   {settings.whatsappE164 && (
                     <button type="button" onClick={() => openWhatsappPreview(step === 3 ? whatsappMessage : "Hello Happiness Projects, I’d like help planning a vehicle booking.", "Vehicle booking")}>
-                      <WhatsAppIcon /> <span>{step === 3 ? "Send enquiry on WhatsApp" : "Chat on WhatsApp"}</span>
+                      <WhatsAppIcon /> <span>{step === 3 ? "Send enquiry on WhatsApp" : "Chat on WhatsApp"}</span><ChevronRight aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -472,6 +548,7 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
           </>
         )}
       </div>
+      <QuickContact />
     </div>
   );
 }

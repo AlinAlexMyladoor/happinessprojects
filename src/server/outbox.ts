@@ -8,7 +8,7 @@ export const MAX_ATTEMPTS = 5;
 export const backoffMs = (attempt: number) => Math.min(60 * 60_000, 60_000 * 2 ** Math.max(0, attempt - 1));
 
 /** Claims due jobs in one transaction. Expired claims are eligible for another worker. */
-export async function processOutbox(opts: { limit?: number; sender?: () => EmailSender; admin?: string } = {}) {
+export async function processOutbox(opts: { limit?: number; sender?: () => EmailSender; admin?: string; adminEnquiryId?: string } = {}) {
   const prisma = db();
   const sender = opts.sender ?? defaultSender;
   const adminEmail = opts.admin ?? process.env.ADMIN_NOTIFY_EMAIL;
@@ -20,7 +20,14 @@ export async function processOutbox(opts: { limit?: number; sender?: () => Email
       { status: "PENDING" as const, nextAttemptAt: { lte: now } },
       { status: "PROCESSING" as const, lockedAt: { lt: new Date(now.getTime() - 10 * 60_000) } },
     ] };
-    const jobs = await tx.outboxEvent.findMany({ where: due, orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: opts.limit ?? 20 });
+    const jobs = await tx.outboxEvent.findMany({
+      where: {
+        ...due,
+        ...(opts.adminEnquiryId ? { dedupeKey: `enquiry:${opts.adminEnquiryId}:email:admin` } : {}),
+      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: opts.limit ?? 20,
+    });
     if (jobs.length) {
       await tx.outboxEvent.updateMany({
         where: { id: { in: jobs.map((job) => job.id) } },

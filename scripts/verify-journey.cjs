@@ -269,7 +269,7 @@ async function monitor(page) {
     const scene = panel.locator(".gj-panel-scene");
     assert.equal(await scene.count(), 1);
     assert.ok(await scene.isVisible());
-    assert.ok((await scene.getAttribute("style")).includes(`/journey/services/${kind.toLowerCase()}.webp`));
+    assert.ok((await scene.getAttribute("style")).includes(`/journey/services/${label.toLowerCase()}.webp`));
     if (kind === "VEHICLE") {
       const fleetLink = panel.getByRole("link", { name: "View the fleet", exact: true });
       assert.equal(await fleetLink.getAttribute("href"), "/fleet");

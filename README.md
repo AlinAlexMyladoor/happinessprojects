@@ -49,7 +49,7 @@ DATABASE_URL_TEST="$DATABASE_URL" npm test
 ```
 
 ## NOT verified / not active — read before launch
-- **Email/WhatsApp delivery is not active.** Outbox jobs queue and retry, but no provider is configured; set `RESEND_API_KEY`/`EMAIL_FROM`/`ADMIN_NOTIFY_EMAIL` (email). WhatsApp Business Cloud API is **not integrated** (links to wa.me only; no unofficial automation).
+- Configure `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_NOTIFY_EMAIL` to deliver enquiry email. Booking page requests appear under Admin → Enquiries and trigger an admin email attempt after the response. The outbox scheduler handles pending jobs and retries. WhatsApp opens editable drafts through wa.me.
 - **Google Maps** embed and **Unsplash photos** could not be loaded in the build sandbox (network allow-list); designed fallbacks show. Photos are temporary licensed Unsplash URLs with credits — replace with your own.
 - Never tested on Vercel/AWS, with real traffic, or on real phones/Safari. No load or penetration test has been done.
 - Demo content: prices, packages, pricing rules and testimonials are **labelled demo**; review the street address and GST details before launch. Replace before launch.

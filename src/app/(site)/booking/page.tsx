@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BookingPage } from "@/components/booking/booking-page";
 
 export const metadata: Metadata = {
-  title: "Book a Vehicle",
+  title: "Book your journey",
   description: "Plan your vehicle booking with Happiness Projects. Tell us about your trip, choose from our fleet and request a personalised quote.",
   alternates: { canonical: "/booking" },
 };
