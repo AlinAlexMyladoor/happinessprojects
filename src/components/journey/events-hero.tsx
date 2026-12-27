@@ -26,7 +26,7 @@ export function EventsHero({ paused, onAction }: EventsHeroProps) {
 
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || paused) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = gsap.context(() => {
@@ -231,7 +231,7 @@ export function EventsHero({ paused, onAction }: EventsHeroProps) {
           tl.to(sparkleInner, { opacity: 0.85, scale: 0.92, duration: 0.35, ease: "sine.out" }, 2.66);
         }
 
-        if (reduced || paused) {
+        if (reduced) {
           tl.progress(1);
           if (sparkle && sparkleInner) {
             const end = evalCubicBezier(UNDERLINE_PTS, 0.68);
@@ -251,7 +251,7 @@ export function EventsHero({ paused, onAction }: EventsHeroProps) {
       <p className="gj-kicker gj-eh-kicker" aria-label={kickerText}>
         <span className="gj-eh-line gj-eh-line-left" aria-hidden="true" />
         <span className="gj-eh-kicker-wrap" aria-hidden="true">
-          {kickerText.split("").map((ch, idx) => (
+          {(paused ? [kickerText] : kickerText.split("")).map((ch, idx) => (
             <span key={idx} className="gj-eh-kicker-char">
               {ch === " " ? "\u00A0" : ch}
             </span>
@@ -261,9 +261,9 @@ export function EventsHero({ paused, onAction }: EventsHeroProps) {
         <span className="gj-eh-line gj-eh-line-right" aria-hidden="true" />
       </p>
 
-      <h1 id="gj-heading" className="gj-eh-heading">
+      <h1 id="gj-heading-events" className="gj-eh-heading">
         <span className="gj-eh-moments" aria-label="Moments">
-          {"Moments".split("").map((ch, idx) => (
+          {(paused ? ["Moments"] : "Moments".split("")).map((ch, idx) => (
             <span key={idx} className="gj-eh-char" aria-hidden="true">
               <span className="gj-3d-face">{ch}</span>
             </span>

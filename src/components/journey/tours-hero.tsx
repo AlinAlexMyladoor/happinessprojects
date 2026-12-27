@@ -25,7 +25,7 @@ export function ToursHero({ paused, onAction }: ToursHeroProps) {
 
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || paused) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -213,7 +213,7 @@ export function ToursHero({ paused, onAction }: ToursHeroProps) {
             onComplete: () => {
               // Gentle buoyant hover on inner wrapper so parent translate/rotate stays intact
               const floatEl = plane.querySelector<SVGGElement>(".gj-th-plane-float");
-              if (floatEl && !reduced && !paused) {
+              if (floatEl && !reduced) {
                 gsap.to(floatEl, {
                   y: -2.4,
                   duration: 2.2,
@@ -237,7 +237,7 @@ export function ToursHero({ paused, onAction }: ToursHeroProps) {
         tl.to(sparkle, { opacity: 0.68, scale: 0.82, duration: 0.55, ease: "sine.out" }, 2.42);
       }
 
-      if (reduced || paused) {
+      if (reduced) {
         tl.progress(1);
         if (plane) {
           const end = evalCubicBezier(UNDERLINE_PTS, 1);
@@ -263,11 +263,11 @@ export function ToursHero({ paused, onAction }: ToursHeroProps) {
         <span className="gj-th-line gj-th-line-right" aria-hidden="true" />
       </p>
 
-      <h1 id="gj-heading" className="gj-th-heading">
+      <h1 id="gj-heading-tours" className="gj-th-heading">
         <span className="gj-th-plan" aria-label="Plan Your">
           {words.map((word, wIdx) => (
             <span key={word} className="gj-th-word" aria-hidden="true">
-              {word.split("").map((ch, cIdx) => (
+              {(paused ? [word] : word.split("")).map((ch, cIdx) => (
                 <span key={`${wIdx}-${cIdx}`} className="gj-th-char">
                   <span className="gj-3d-face">{ch}</span>
                 </span>

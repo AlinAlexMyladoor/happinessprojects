@@ -85,7 +85,7 @@ export function HeroSupporting({
 
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || paused) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = gsap.context(() => {
@@ -145,7 +145,7 @@ export function HeroSupporting({
           );
         }
 
-        if (reduced || paused) {
+        if (reduced) {
           tl.progress(1);
         }
     }, root);
@@ -160,7 +160,7 @@ export function HeroSupporting({
           <span key={word} className="gj-sup-pillar-group" aria-hidden="true">
             {wIdx > 0 && <span className="gj-sup-char gj-sup-sep">/</span>}
             <span className="gj-sup-word">
-              {word.split("").map((ch, cIdx) => (
+              {(paused ? [word] : word.split("")).map((ch, cIdx) => (
                 <span key={`${wIdx}-${cIdx}`} className="gj-sup-char">
                   {ch}
                 </span>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { JourneyHeader, QuickContact } from "./journey-controls";
@@ -19,6 +19,12 @@ import "@fontsource-variable/cormorant-garamond/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource-variable/manrope/wght.css";
 
+const mobileQuery = "(max-width: 1023px)";
+const serviceHeroes = [
+  { id: "tours", Hero: ToursHero },
+  { id: "vehicles", Hero: VehiclesHero },
+  { id: "events", Hero: EventsHero },
+] as const;
 const World = dynamic(() => import("./world"), { ssr: false });
 class StageBoundary extends Component<{ children: ReactNode; failed: () => void }> {
   state = { error: false };
@@ -59,9 +65,25 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   const [paused, setPaused] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [reduced, setReduced] = useState(false);
+  // Wait for the viewport before importing the 3D engine. Mobile only needs it for vehicle rotation.
+  const [mobile, setMobile] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
+  const [inspectVehicle, setInspectVehicle] = useState(false);
+  useEffect(() => {
+    const query = matchMedia(mobileQuery);
+    const update = () => {
+      if (query.matches && !inspectVehicle) setReady(false);
+      setMobile(query.matches);
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, [inspectVehicle]);
   const [failed, setFailed] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  const lightweight = mobile && !reduced;
+  const showWorld = !failed && (mobile === false || inspectVehicle);
+  const useScenes = lightweight && !(ready && inspectVehicle && chapter === 2);
   const success = useCallback(() => setReady(true), []);
   const failure = useCallback(() => setFailed(true), []);
 
@@ -109,7 +131,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (matchMedia(mobileQuery).matches || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setIntroDone(true);
       return;
     }
@@ -211,6 +233,8 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     let paintedStill = false;
     let paintedLocked = false;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const nativeScenes = CSS.supports("animation-timeline: scroll(root)") && CSS.supports("animation-range: 0% 100%");
+    const slides = nativeScenes ? null : host.querySelectorAll<HTMLElement>(".gj-mobile-scene");
     const minimal = () => motion.matches || paused;
 
     function paint() {
@@ -246,6 +270,14 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         active.current = idx;
         setChapter(idx);
       }
+      // Crossfade the rendered views over the same camera intervals as the text.
+      slides?.forEach((slide, index) => {
+        const start = [0, .09, .33, .59, .79][index];
+        const end = [.22, .46, .74, .91, 1][index];
+        const opacity = index === 0 ? 1 : ease(start, start + .12, p);
+        slide.style.opacity = String(opacity);
+        slide.style.transform = `scale(${1 + .12 * clamp((p - start) / (end - start))})`;
+      });
       const light = 1 - ease(0.145, 0.215, p);
       const decor = 1 - ease(0.005, 0.065, p);
       host.style.setProperty("--gj-light", still ? (idx === 0 ? "1" : "0") : String(light));
@@ -266,7 +298,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
               : idx === 3
                 ? 1 - ease(0.79, 0.84, p)
                 : 1;
-      const veil = still ? 0 : ease(0.955, loopStart, p);
+      const veil = still || mobile ? 0 : ease(0.955, loopStart, p);
       const copyVal = still ? 1 : reveal * conceal;
       host.style.setProperty("--gj-veil", String(veil));
       host.style.setProperty("--gj-copy", String(copyVal));
@@ -274,6 +306,12 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.style.setProperty("--gj-lift", still ? "0px" : `${(1 - reveal) * 22 - (1 - conceal) * 18}px`);
       host.style.setProperty("--gj-clip", still ? "0%" : `${(1 - reveal) * 27 + (1 - conceal) * 29}%`);
 
+      if (mobile) {
+        // A requested 3D inspection stays at the vehicle stop and redraws only on drag.
+        ribbonFrame.current.progress = chapters[2].stop;
+        ribbonFrame.current.paused = true;
+        return;
+      }
       ribbonFrame.current.progress = still ? chapters[idx].stop : p;
       ribbonFrame.current.paused = still || locked.current;
       ribbonFrame.current.invalidate?.();
@@ -335,7 +373,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.removeEventListener("pointermove", pointer);
       host.removeEventListener("pointerleave", resetPointer);
     };
-  }, [paused, wrapToOpening]);
+  }, [mobile, lightweight, paused, wrapToOpening]);
 
   const initialGo = useRef(go);
   useEffect(() => {
@@ -354,10 +392,12 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   }, [open]);
 
   const scene = copy[chapter];
-  const request = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (scene.id === "opening") open({ type: "tours" }, event.currentTarget);
-    else open({ type: scene.id === "closing" ? "contact" : scene.id }, event.currentTarget);
-  };
+  // Build the mobile titles once so crossing a chapter boundary doesn't create
+  // new SVG elements or lay out each letter during a swipe.
+  const titles = useMemo(() => serviceHeroes.map(({ id, Hero }) => ({
+    id,
+    content: <Hero paused={!!mobile || paused || reduced} onAction={event => open({ type: id }, event.currentTarget)} />,
+  })), [mobile, paused, reduced, open]);
   const serviceRail = [
     { num: "01", id: "tours" as Chapter, label: "TOURS", aria: "Tours", start: 0, span: 0.43 },
     { num: "02", id: "vehicles" as Chapter, label: "VEHICLES", aria: "Vehicles", start: 0.43, span: 0.27 },
@@ -365,6 +405,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   ];
 
   function rotate(node: HTMLElement, angle: number) {
+    if (mobile && !inspectVehicle) setInspectVehicle(true);
     const r = ribbonFrame.current;
     r.turn = Math.max(-0.698, Math.min(0.698, angle));
     node.setAttribute("aria-valuenow", String(Math.round((r.turn * 180) / Math.PI)));
@@ -377,19 +418,37 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         className="gj-stage"
         ref={stage}
         data-light="true"
-        data-paused={paused || reduced}
-        data-entered={(ready || failed) && introDone}
+        data-paused={paused || reduced || !!mobile}
+        data-entered={!mobile && (ready || failed) && introDone}
         data-chapter={scene.id}
-        data-renderer={failed ? "fallback" : ready ? "webgl" : "loading"}
+        data-renderer={useScenes ? "mobile" : failed || (mobile && reduced) ? "fallback" : ready ? "webgl" : "loading"}
       >
-        {(!ready || failed) && (
+        {lightweight && chapters.map(({ id }, index) => (
+          <picture key={id} className="gj-mobile-scene" aria-hidden="true">
+            <source media="(orientation: portrait)" srcSet={`/journey/mobile/${id}-portrait.webp`} />
+            <img alt="" decoding="async" fetchPriority={index ? "low" : "high"}
+              src={`/journey/mobile/${id}-wide.webp`}
+              onError={({ currentTarget: image }) => {
+                image.parentElement?.querySelector("source")?.remove();
+                if (!image.src.endsWith(fallbacks[id])) image.src = fallbacks[id];
+              }}
+            />
+          </picture>
+        ))}
+        {!lightweight && (!ready || failed || mobile) && (
           <picture key={"fallback-" + scene.id} className="gj-fallback" aria-hidden="true">
-            {failed && (
+            {mobile === null && (
+              <>
+                <source media="(max-width: 1023px) and (orientation: portrait)" srcSet="/journey/mobile/opening-portrait.webp" />
+                <source media="(max-width: 1023px)" srcSet="/journey/mobile/opening-wide.webp" />
+              </>
+            )}
+            {(failed || mobile) && (
               <source media="(max-aspect-ratio:3/4)" srcSet={"/journey/" + scene.id + "-portrait.webp"} />
             )}
             <img
               alt=""
-              src={failed ? "/journey/" + scene.id + ".webp" : "/story/studio.webp"}
+              src={failed || mobile ? "/journey/" + scene.id + ".webp" : "/story/studio.webp"}
               fetchPriority="high"
               onError={(event) => {
                 const node = event.currentTarget;
@@ -399,14 +458,14 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
             />
           </picture>
         )}
-        {!failed && (
+        {showWorld && (
           <div className="gj-world" aria-hidden="true">
             <StageBoundary failed={failure}>
-              <World rig={ribbonFrame} loaded={success} failed={failure} still={paused || reduced || !!panel} />
+              <World rig={ribbonFrame} loaded={success} failed={failure} still={!!mobile || paused || reduced || !!panel} />
             </StageBoundary>
           </div>
         )}
-        {scene.id === "vehicles" && !failed && (
+        {scene.id === "vehicles" && !failed && (!mobile || !reduced) && (
           <div
             className="gj-orbit"
             role="slider"
@@ -466,79 +525,76 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
           }}
         />
 
-        <section className={scene.id === "opening" ? "gj-copy gj-copy-opening" : "gj-copy"} aria-labelledby="gj-heading" key={scene.id}>
-          {scene.id === "tours" ? (
-            <ToursHero paused={paused || reduced} onAction={request} />
-          ) : scene.id === "vehicles" ? (
-            <VehiclesHero paused={paused || reduced} onAction={request} />
-          ) : scene.id === "events" ? (
-            <EventsHero paused={paused || reduced} onAction={request} />
-          ) : (
-            <>
-              {scene.label && <p className="gj-kicker">{scene.label}</p>}
-              <h1 id="gj-heading">
-                {scene.lines.map((line, i) => (
-                  <span key={line} className={scene.id === "opening" ? `gj-line-${i}` : `gj-sline-${i}`}>
-                    {line}
+        {titles.map(({ id, content }) => (mobile || scene.id === id) && (
+          <section key={id} className="gj-copy" inert={scene.id !== id} aria-labelledby={`gj-heading-${id}`}>
+            {content}
+          </section>
+        ))}
+        {(scene.id === "opening" || scene.id === "closing") && (
+          <section className={scene.id === "opening" ? "gj-copy gj-copy-opening" : "gj-copy"} aria-labelledby="gj-heading" key={scene.id}>
+            {scene.label && <p className="gj-kicker">{scene.label}</p>}
+            <h1 id="gj-heading">
+              {scene.lines.map((line, i) => (
+                <span key={line} className={scene.id === "opening" ? `gj-line-${i}` : `gj-sline-${i}`}>
+                  {line}
+                </span>
+              ))}
+            </h1>
+            {scene.id === "opening" && (
+              <svg className="gj-gold-swoosh" viewBox="0 0 260 28" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gj-swoosh-grad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#c78312" />
+                    <stop offset="50%" stopColor="#eab035" />
+                    <stop offset="100%" stopColor="#cf8b18" />
+                  </linearGradient>
+                </defs>
+                <path d="M4 22 C74 10, 168 4, 254 5 C170 9, 76 16, 4 22 Z" fill="url(#gj-swoosh-grad)" />
+              </svg>
+            )}
+            {scene.description && (
+              <p className="gj-description">
+                {scene.description.split("\n").map((part, idx, arr) => (
+                  <span key={part}>
+                    {part}
+                    {idx < arr.length - 1 && <br />}
                   </span>
                 ))}
-              </h1>
-              {scene.id === "opening" && (
-                <svg className="gj-gold-swoosh" viewBox="0 0 260 28" fill="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="gj-swoosh-grad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#c78312" />
-                      <stop offset="50%" stopColor="#eab035" />
-                      <stop offset="100%" stopColor="#cf8b18" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M4 22 C74 10, 168 4, 254 5 C170 9, 76 16, 4 22 Z" fill="url(#gj-swoosh-grad)" />
-                </svg>
-              )}
-              {scene.description && (
-                <p className="gj-description">
-                  {scene.description.split("\n").map((part, idx, arr) => (
-                    <span key={part}>
-                      {part}
-                      {idx < arr.length - 1 && <br />}
-                    </span>
+              </p>
+            )}
+            {scene.id === "opening" ? (
+              <div className="gj-actions">
+                <Link className="gj-book-btn" href="/booking">
+                  <span className="gj-book-label">{scene.action}</span>
+                  <span className="gj-book-arrow" aria-hidden="true">
+                    <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M1 7h21M16 1l6 6-6 6" />
+                    </svg>
+                  </span>
+                </Link>
+              </div>
+            ) : (
+              <div className="gj-actions">
+                <button className="gj-button" type="button" onClick={event => open({ type: "contact" }, event.currentTarget)}>
+                  {scene.action} <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            {scene.id === "closing" && (
+              <div className="gj-contact-inline">
+                <a href={`tel:${catalog.settings.phoneE164}`}>{catalog.settings.phoneDisplay}</a>
+                <a href="/journey/kerala/credits.txt" target="_blank" rel="noreferrer">3D credits</a>
+                {Object.entries(catalog.settings.social)
+                  .filter(([, url]) => Boolean(url))
+                  .map(([name, url]) => (
+                    <a key={name} href={url}>
+                      {name}
+                    </a>
                   ))}
-                </p>
-              )}
-              {scene.id === "opening" ? (
-                <div className="gj-actions">
-                  <Link className="gj-book-btn" href="/booking">
-                    <span className="gj-book-label">{scene.action}</span>
-                    <span className="gj-book-arrow" aria-hidden="true">
-                      <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M1 7h21M16 1l6 6-6 6" />
-                      </svg>
-                    </span>
-                  </Link>
-                </div>
-              ) : (
-                <div className="gj-actions">
-                  <button className="gj-button" type="button" onClick={request}>
-                    {scene.action} <ArrowRight aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-          {scene.id === "closing" && (
-            <div className="gj-contact-inline">
-              <a href={`tel:${catalog.settings.phoneE164}`}>{catalog.settings.phoneDisplay}</a>
-              <a href="/journey/kerala/credits.txt" target="_blank" rel="noreferrer">3D credits</a>
-              {Object.entries(catalog.settings.social)
-                .filter(([, url]) => Boolean(url))
-                .map(([name, url]) => (
-                  <a key={name} href={url}>
-                    {name}
-                  </a>
-                ))}
-            </div>
-          )}
-        </section>
+              </div>
+            )}
+          </section>
+        )}
 
         <QuickContact />
 
@@ -599,7 +655,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
             </nav>
           </div>
         </div>
-        <div className="gj-preloader" data-done={(ready || failed) && introDone} aria-hidden="true">
+        {!mobile && <div className="gj-preloader" data-done={(ready || failed) && introDone} aria-hidden="true">
           <div className="gj-preloader-inner">
             <div className="gj-preloader-halo" />
             <div className="gj-preloader-orbit" />
@@ -719,7 +775,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
               <span />
             </div>
           </div>
-        </div>
+        </div>}
       </div>
       {panel && <ServicePanel request={panel} onClose={close} estimator={estimator} />}
     </div>

@@ -720,3 +720,12 @@ body:has(.dialog[open]) { overflow: hidden; }
   .dots button::before { width: 9px; height: 9px; }
   .explore { font-size: max(23px, calc(13px / var(--scale))); }
 }
+
+@media (max-width: 1023px) {
+  .card { will-change: transform; }
+  .page .card .print, .page .card[data-active] .photo img,
+  .page .card[data-active] .copy :is(path, h2 span, p),
+  .page .card[data-active] .copy h2::after, .page .explore span {
+    animation: none;
+  }
+}
