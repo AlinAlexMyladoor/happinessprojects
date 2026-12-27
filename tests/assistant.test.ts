@@ -1,5 +1,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { answer, firstTripQuestion, type AssistantData } from "@/lib/assistant";
+import { assistantPageFromPath, assistantPageGuides, distinctAssistantSuggestions } from "@/lib/assistant-context";
+import { POST as askConcierge } from "@/app/api/assistant/route";
 import { POST as translateConversation } from "@/app/api/assistant/translate/route";
 import { modelAnswer } from "@/server/assistant-model";
 import * as seed from "@/lib/content/seed";
@@ -38,7 +40,7 @@ describe("travel assistant", () => {
       .flatMap((question) => answer(question, data).links);
     expect(links.some((link) => link.href === "/contact#enquiry")).toBe(true);
     expect(links.filter((link) => link.href.startsWith("/")).every((link) =>
-      ["/fleet", "/services", "/contact", "/contact#enquiry", "/#estimator"].includes(link.href),
+      ["/fleet", "/services", "/contact", "/contact#enquiry", "/booking"].includes(link.href),
     )).toBe(true);
   });
   it("gives the real phone number from settings", () => { expect(answer("what's your phone number", data).text).toContain(seed.settings.phoneDisplay); });
@@ -53,6 +55,40 @@ describe("travel assistant", () => {
     expect(firstTripQuestion("Can you help plan a trip to Munnar?")).toMatch(/people.*days/);
     expect(firstTripQuestion("Plan a two-day trip to Munnar")).toBe("How many people will be travelling?");
     expect(firstTripQuestion("Plan a two-day trip to Munnar for four adults")).toBeNull();
+  });
+});
+
+describe("concierge navigation and recommendations", () => {
+  it("gives each public page a distinct starting guide", () => {
+    expect(assistantPageFromPath("/fleet/")).toBe("fleet");
+    expect(assistantPageFromPath("/unrecognised")).toBe("home");
+    expect(assistantPageGuides.fleet.links).toContain("booking");
+    expect(assistantPageGuides.booking.links).toContain("fleet");
+    expect(assistantPageGuides.contact.links).toContain("enquiry");
+    const prompts = Object.values(assistantPageGuides).flatMap((guide) => guide.prompts);
+    expect(new Set(prompts).size).toBe(prompts.length);
+  });
+
+  it("removes previously offered or duplicate prompts without dropping different ones", () => {
+    expect(distinctAssistantSuggestions(
+      ["Compare luggage space!", "Show a quieter route", "Show a quieter route?", "മൂന്നാർ യാത്ര"],
+      ["compare luggage space"],
+    )).toEqual(["Show a quieter route", "മൂന്നാർ യാത്ര"]);
+  });
+
+  it("routes an explicit enquiry request directly to Contact", async () => {
+    const response = await askConcierge(new Request("http://localhost/api/assistant", {
+      method: "POST",
+      body: JSON.stringify({ page: "fleet", message: "Open the enquiry form" }),
+    }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ links: [{ href: "/contact#enquiry" }], suggestions: [] });
+  });
+
+  it("offers the booking guide and explains the after-request step in catalogue mode", () => {
+    const reply = answer("What details do I need to book a vehicle?", data, "", "booking");
+    expect(reply.text).toMatch(/pickup.*travel dates.*passenger count/);
+    expect(answer("What happens after I send my booking request?", data).text).toMatch(/team reviews.*calls to confirm/);
   });
 });
 
@@ -85,11 +121,15 @@ describe("model-backed concierge", () => {
     }));
     vi.stubGlobal("fetch", fetchModel);
     const history = [{ role: "user" as const, content: "Plan a trip to Munnar" }];
-    const result = await modelAnswer("Two days", history, "ml-Malabar", data, new AbortController().signal);
+    const result = await modelAnswer("Two days", history, "ml-Malabar", data, new AbortController().signal, {
+      page: "services", recentSuggestions: ["Compare Kerala tour options"],
+    });
     const payload = JSON.parse(fetchModel.mock.calls[0][1].body as string);
     expect(payload.systemInstruction.parts[0].text).toContain("Malabar Malayalam");
     expect(payload.contents.slice(-2)).toEqual([...history, { role: "user", content: "Two days" }].map(({ role, content }) => ({ role, parts: [{ text: content }] })));
     expect(payload.contents[0].parts[0].text).not.toContain("startingPrice");
+    expect(payload.contents[0].parts[0].text).toContain("Page context: Services.");
+    expect(payload.contents[0].parts[0].text).toContain("Compare Kerala tour options");
     expect(fetchModel.mock.calls[0][0]).toContain("/models/gemini-3.5-flash-lite:generateContent");
     expect(result).toEqual({ ...draft, links: [{ label: "ടൂറുകൾ", href: "/services" }] });
   });

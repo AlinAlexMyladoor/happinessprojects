@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { JourneyHeader } from "@/components/journey/journey-controls";
+import { ConciergeLauncher, JourneyHeader } from "@/components/journey/journey-controls";
 import { content } from "@/lib/content";
 import { whatsappLink, waMessages } from "@/lib/whatsapp";
 import { ContactForm } from "./contact-form";
@@ -55,9 +55,12 @@ export default async function ContactPage() {
           ))}
         </section>
         <section className={styles.panel} id="enquiry" aria-labelledby="contact-enquiry-heading">
-          <div className={styles.panelTitle}>
-            <h2 id="contact-enquiry-heading">Send an enquiry</h2>
-            <p>Tell us what you have in mind for your trip, ride or event.</p>
+          <div className={styles.panelHeading}>
+            <div className={styles.panelTitle}>
+              <h2 id="contact-enquiry-heading">Send an enquiry</h2>
+              <p>Tell us what you have in mind for your trip, ride or event.</p>
+            </div>
+            <ConciergeLauncher />
           </div>
           <ContactForm whatsappAvailable={Boolean(settings.whatsappE164)} />
           <iframe

@@ -23,8 +23,7 @@ export const assistantLanguages = {
 export type AssistantLanguage = keyof typeof assistantLanguages;
 export const defaultAssistantLanguage: AssistantLanguage = "en-IN";
 export const assistantMessageLimit = 800;
-export const assistantHistoryLimit = 6;
-export const assistantSuggestions = ["Plan a trip to Munnar", "Find a vehicle for 12", "Plan a wedding"];
+export const assistantHistoryLimit = 10;
 
 export const assistantWelcome = {
   "en-IN": "Welcome to Happiness Projects. How can I help with your trip, transport, or event?",
