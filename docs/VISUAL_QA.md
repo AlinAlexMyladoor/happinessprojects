@@ -1,6 +1,11 @@
 
 # The Golden Journey · real-time verification
 
+## Mobile Home and Services scrolling
+
+- In Chrome touch emulation at 320 × 568, 390 × 844 and 844 × 390, checked vertical Home scrolling with the image fallback. On Services, swiped horizontally, scrolled forward and back vertically, and used Next to wrap to the first card. The stage reached the bottom edge within one CSS pixel at each stop.
+- At 390 × 844 with WebGL, checked Tours, Vehicles, Events and the return to Opening on the same canvas. The Journey interaction suite passed with the capture matrix disabled. Chrome used SwiftShader, so these checks verify behavior only. Physical phone frame rates and retracting browser toolbars remain unverified.
+
 ## Mobile layouts and desktop comparison
 
 - Checked the larger header logo on all five public pages and staff sign-in at 320, 360, 375, 390, 430, 568 and 844 pixels wide. The logo measures 80–100 pixels across and stays clear of all four navigation links. At 1440 pixels the desktop logo retains its original width.
