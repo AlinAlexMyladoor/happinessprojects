@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const settings = await content.getSettings();
-  const directions = "https://maps.app.goo.gl/z13Y6e5wgan8SfkV7";
+  const directions = "https://maps.app.goo.gl/GRwyUaYnZrH3c6fz8";
   const address = settings.streetAddress || "Olarikkara, Thrissur, Kerala 680012";
   const mapQuery = encodeURIComponent(address);
   const links = [
-    { Icon: MapPin, title: "Visit our office", text: address, action: "Get directions", href: directions, external: true },
+    { Icon: MapPin, title: "Visit our office", text: address, action: "Get directions", href: directions, external: false },
     ...(settings.phoneE164 ? [{ Icon: Phone, title: "Call us directly", text: settings.phoneDisplay, action: "Call now", href: `tel:${settings.phoneE164}` }] : []),
     ...(settings.email ? [{ Icon: Mail, title: "Send an email", text: settings.email, action: "Email us", href: `mailto:${settings.email}` }] : []),
     ...(settings.whatsappE164 ? [{ Icon: MessageCircle, title: "WhatsApp us", text: "Chat about your plans", action: "Open WhatsApp", href: whatsappLink(settings.whatsappE164, waMessages.general()), external: true }] : []),

@@ -384,6 +384,14 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - Confirmed that the Tours drawer lists destinations without a package selector. Choosing Other revealed a required text input that rejects whitespace. The intercepted submission included the typed destination.
 - Confirmed that Vehicle category filters the preferences and that changing category clears the previous preference. The gold **View the fleet** button opened the fleet page. All 12 vehicle names matched the fleet browser in the same order.
 
+## Contact enquiry delivery and directions
+
+- In Chrome at `http://localhost:3000`, submitted a synthetic Contact enquiry to the local MongoDB database. The endpoint returned HTTP 201, Contact displayed “Enquiry sent,” and the same reference appeared in Admin → Enquiries after signing in.
+- Verified that **Get directions** navigates the current tab to the supplied Google Maps URL. The browser intercepted the destination for this check.
+- After the directions update and email limit, Chrome confirmed a required email, a successful first submission, and a duplicate rejection for the same address in uppercase. Chrome also loaded Admin sign-in with the worker controlling the navigation and navigation preload enabled.
+- The isolated MongoDB integration suite passed all 17 tests, including concurrent Contact submissions from two phone numbers using the same email.
+- Type checking passed. Vitest reported 56 passed and 40 skipped. The Journey interaction and fallback smoke checks passed with the screenshot matrix skipped.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.

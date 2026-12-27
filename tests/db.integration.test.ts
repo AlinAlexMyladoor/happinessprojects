@@ -31,6 +31,7 @@ d("database (integration)", () => {
     await prisma.enquiryNote.deleteMany();
     await prisma.notification.deleteMany();
     await prisma.enquiry.deleteMany();
+    await prisma.contactEnquiryEmail.deleteMany();
     await prisma.customer.deleteMany();
     await prisma.outboxEvent.deleteMany();
     await prisma.auditLog.deleteMany();
@@ -44,6 +45,7 @@ d("database (integration)", () => {
       const result = await createEnquiry({
         ...base,
         kind: "CONTACT",
+        email: "test@example.com",
         subject: "Family trip",
         message: "Four travellers in February",
         idempotencyKey: key(),
@@ -58,6 +60,19 @@ d("database (integration)", () => {
       });
       expect(await db().notification.count({ where: { enquiryId: result.id } })).toBe(1);
       expect(await db().outboxEvent.count({ where: { dedupeKey: `enquiry:${result.id}:email:admin`, status: "PENDING" } })).toBe(1);
+    });
+    it("allows only one new Contact enquiry per email during concurrent submissions", async () => {
+      const input = { ...base, kind: "CONTACT" as const, email: "contact@example.com", subject: "Family trip", idempotencyKey: key() };
+      const submissions = await Promise.allSettled([
+        createEnquiry(input, "contact"),
+        createEnquiry({ ...input, phone: "+919999999999", idempotencyKey: key() }, "contact"),
+      ]);
+      const accepted = submissions.find((result) => result.status === "fulfilled");
+      const rejected = submissions.find((result) => result.status === "rejected");
+      expect(accepted?.value.duplicate).toBe(false);
+      expect(rejected?.reason).toBeInstanceOf((await import("../src/server/enquiries")).ContactEmailAlreadyUsedError);
+      expect(await db().enquiry.count()).toBe(1);
+      expect(await db().notification.count()).toBe(1);
     });
     it("saves enquiry + customer + notification + outbox atomically with a reference", async () => {
       const r = await createEnquiry(vehicleInput({ email: "a@b.co" }) as never);

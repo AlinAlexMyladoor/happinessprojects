@@ -12,8 +12,9 @@ describe("enquirySchema", () => {
     expect(r.phone).toBe("+918921363027");
   });
   it("accepts a direct contact enquiry with a subject and message", () => {
-    const contact = { kind: "CONTACT", name: "Anu", phone: "89213 63027", subject: "Family trip", message: "Four travellers in February", idempotencyKey: key };
-    expect(enquirySchema.parse(contact)).toMatchObject({ kind: "CONTACT", phone: "+918921363027", subject: "Family trip" });
+    const contact = { kind: "CONTACT", name: "Anu", phone: "89213 63027", email: " Anu@example.com ", subject: "Family trip", message: "Four travellers in February", idempotencyKey: key };
+    expect(enquirySchema.parse(contact)).toMatchObject({ kind: "CONTACT", phone: "+918921363027", email: "anu@example.com", subject: "Family trip" });
+    expect(enquirySchema.safeParse({ ...contact, email: "" }).success).toBe(false);
     expect(enquirySchema.safeParse({ ...contact, message: " " }).success).toBe(false);
   });
   it("rejects client-supplied unknown fields such as status or price", () => {
