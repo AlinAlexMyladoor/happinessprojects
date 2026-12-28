@@ -472,6 +472,8 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 
 - Local Chrome checked expanding Add calendar entry, switching calendar views, switching Follow-ups to Completed, and fitting both pages at 390 px. Saving Pending from a temporary enquiry opened Trip assignment. Saving Pending again from Bookings reopened the same editor.
 
+- Local Chrome verified that Finance, Staff, Activity, and My account fit at 1440 px and 390 px. Finance CSV returned a CSV response, Staff linked to Sign-in history, Activity pagination preserved the selected view, and the password control switched between masked and visible without submitting the form.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.

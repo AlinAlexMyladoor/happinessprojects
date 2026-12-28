@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight, Filter, History, Search } from "lucide-react";
+import { WorkspaceHeading, workspaceField } from "@/components/admin/workspace-heading";
+import styles from "@/components/admin/workspace.module.css";
 import { requirePermission } from "@/server/auth/session";
 import { db } from "@/server/db";
 
@@ -15,7 +18,7 @@ const outcomes: Record<string, string> = {
   "user.create": "Account created",
 };
 
-export default async function Audit({ searchParams }: { searchParams: Promise<{ q?: string; view?: string }> }) {
+export default async function Audit({ searchParams }: { searchParams: Promise<{ q?: string; view?: string; page?: string }> }) {
   await requirePermission("audit.read");
   const params = await searchParams;
   const signins = params.view === "signins";
@@ -31,33 +34,43 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
     },
     orderBy: { createdAt: "desc" }, take: 200,
   });
+  const pageSize = 10;
+  const lastPage = Math.max(1, Math.ceil(rows.length / pageSize));
+  const page = Math.min(lastPage, Math.max(1, Number.parseInt(params.page ?? "", 10) || 1));
+  const start = (page - 1) * pageSize;
+  const visible = rows.slice(start, start + pageSize);
+  function href(view: boolean, nextPage = 1) {
+    const query = new URLSearchParams();
+    if (view) query.set("view", "signins");
+    if (q) query.set("q", q);
+    if (nextPage > 1) query.set("page", String(nextPage));
+    return `/admin/audit${query.size ? `?${query}` : ""}`;
+  }
+
   return (
-    <div>
-      <h1 className="font-display text-4xl">Account activity</h1>
-      <p className="mt-1 text-sm text-navy/70">Review the latest 200 matching events. Times are shown in India Standard Time.</p>
-      <div className="mt-5 flex gap-2 text-sm font-semibold">
-        {[["All activity", "/admin/audit"], ["Sign-in history", "/admin/audit?view=signins"]].map(([label, href], index) => {
-          const active = index === Number(signins);
-          return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`rounded-full px-4 py-2 ${active ? "bg-emerald text-white" : "bg-white text-emerald"}`}>{label}</Link>;
-        })}
-      </div>
-      <form className="mt-4 flex gap-2" role="search">
+    <div className={styles.page}>
+      <WorkspaceHeading Icon={History} title="Account activity">Review the latest 200 matching events. Times are in IST.</WorkspaceHeading>
+      <nav className="flex flex-wrap gap-2" aria-label="Activity views">
+        {[false, true].map(view => <Link key={String(view)} href={href(view)} aria-current={view === signins ? "page" : undefined} className={view === signins ? "btn-primary !h-10 text-sm" : styles.linkButton}>{view ? "Sign-in history" : "All activity"}</Link>)}
+      </nav>
+      <form className={styles.searchBar} role="search" aria-label="Filter account activity">
         {signins && <input type="hidden" name="view" value="signins" />}
-        <input name="q" defaultValue={q} placeholder="Name, email, action or record ID" aria-label="Filter account activity" className="h-10 min-w-0 flex-1 rounded-lg border border-navy/15 bg-white px-3 text-sm" />
-        <button className="btn-primary !h-10 !px-4 text-sm">Filter</button>
+        <div className={styles.searchInput}><Search size={18} aria-hidden /><input name="q" defaultValue={q} placeholder="Name, email, action or record ID" aria-label="Search account activity" className={workspaceField} /></div>
+        <button className={styles.linkButton}><Filter size={16} aria-hidden /> Filter</button>
       </form>
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-navy/10 bg-white">
+      <div className={`${styles.card} ${styles.tableCard}`}>
+        <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Account activity results">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead><tr><th>Time (IST)</th><th>Account</th><th>Activity</th><th>{signins ? "IP address" : "Record"}</th></tr></thead>
           <tbody className="divide-y divide-navy/10">
-            {rows.map(row => {
+            {visible.map(row => {
               const member = row.actorId ? members.get(row.actorId) : undefined;
               const ip = row.meta && typeof row.meta === "object" && "ip" in row.meta ? row.meta.ip : null;
               return (
                 <tr key={row.id}>
                   <td className="whitespace-nowrap">{row.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
-                  <td>{member ? <><strong>{member.name}</strong><p className="text-navy/65">{member.email}</p><span className="text-xs capitalize">{member.role.replaceAll("_", " ").toLowerCase()}</span></> : row.actorId ? "Former account" : "System or visitor"}</td>
-                  <td className="font-semibold">{outcomes[row.action] ?? row.action.replace(/[._]/g, " ")}</td>
+                  <td>{member ? <><strong>{member.name}</strong><p className="text-navy/65">{member.email}</p><span className={`capitalize ${styles.pill}`}>{member.role.replaceAll("_", " ").toLowerCase()}</span></> : row.actorId ? "Former account" : "System or visitor"}</td>
+                  <td><span className={styles.pill}>{outcomes[row.action] ?? row.action.replace(/[._]/g, " ")}</span></td>
                   <td className="text-navy/70">{signins ? (typeof ip === "string" ? ip : "Unavailable") : `${row.entityType} · ${row.entityId.slice(0, 10)}`}</td>
                 </tr>
               );
@@ -65,6 +78,15 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
             {!rows.length && <tr><td colSpan={4} className="text-center">No activity matches these filters.</td></tr>}
           </tbody>
         </table>
+        </div>
+        <footer className={styles.tableFooter}>
+          <span>{rows.length ? `Showing ${start + 1}–${start + visible.length} of ${rows.length} results` : "0 results"}</span>
+          <nav aria-label="Activity pages">
+            {page > 1 && <Link href={href(signins, page - 1)} aria-label="Previous page"><ChevronLeft size={16} aria-hidden /></Link>}
+            <span aria-current="page" aria-label={`Page ${page}`}>{page}</span>
+            {page < lastPage && <Link href={href(signins, page + 1)} aria-label="Next page"><ChevronRight size={16} aria-hidden /></Link>}
+          </nav>
+        </footer>
       </div>
     </div>
   );
