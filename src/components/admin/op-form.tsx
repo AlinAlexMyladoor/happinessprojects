@@ -4,8 +4,8 @@ import { CircleCheck, Loader2 } from "lucide-react";
 import type { OpState } from "@/app/admin/(panel)/ops-actions";
 
 /** Wraps a server action with pending, error and success states. Hidden fields carry ids. */
-export function OpForm({ action, hidden, children, submit, secondaryAction, onSuccess, dimAfterSave, resetOnSuccess, className = "", tone = "primary" }: {
-  action: (s: OpState, fd: FormData) => Promise<OpState>; hidden?: Record<string, string>; children?: React.ReactNode; submit: string; secondaryAction?: React.ReactNode; onSuccess?: () => void; dimAfterSave?: boolean; resetOnSuccess?: boolean; className?: string; tone?: "primary" | "ghost" | "danger";
+export function OpForm({ action, hidden, children, submit, secondaryAction, onSuccess, dimAfterSave, resetOnSuccess, className = "", size = "default", tone = "primary" }: {
+  action: (s: OpState, fd: FormData) => Promise<OpState>; hidden?: Record<string, string>; children?: React.ReactNode; submit: string; secondaryAction?: React.ReactNode; onSuccess?: () => void; dimAfterSave?: boolean; resetOnSuccess?: boolean; className?: string; size?: "default" | "compact"; tone?: "primary" | "ghost" | "danger";
 }) {
   // Submitted manually (not via the form `action` prop) because React 19 resets uncontrolled fields after an action,
   // which would wipe what the user typed whenever the server returns a validation error.
@@ -18,7 +18,7 @@ export function OpForm({ action, hidden, children, submit, secondaryAction, onSu
     start(async () => { try { const result = await action({}, fd); setS(result); if (result.ok && !result.error) { if (resetOnSuccess) form.reset(); onSuccess?.(); } } catch (error) { if ((error as { digest?: string })?.digest?.startsWith("NEXT_REDIRECT")) throw error; setS({ error: "The request failed (network problem or file too large). Nothing was changed — please try again." }); } });
   };
   const btn = tone === "primary" ? "btn-primary" : tone === "danger" ? "btn bg-coral text-white hover:bg-coral-600" : "btn-ghost";
-  const submitButton = <button disabled={pending || saved} className={`${btn} !h-10 !px-4 text-sm disabled:opacity-60`}>{pending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}{saved ? "Saved" : submit}</button>;
+  const submitButton = <button disabled={pending || saved} className={`${size === "compact" ? "inline-flex min-h-8 items-center rounded-full border border-[#b8d2bf] bg-[#e3f1e7] px-3 py-1 text-xs font-semibold text-[#12472e] hover:bg-[#cde7d5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald" : `${btn} !h-10 !px-4 text-sm`} disabled:opacity-60`}>{pending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}{saved ? "Saved" : submit}</button>;
   return (
     <form onSubmit={run} onChange={saved ? () => setS({}) : undefined} className={className}>
       {Object.entries(hidden ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}

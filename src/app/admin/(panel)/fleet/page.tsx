@@ -1,17 +1,20 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarCheck, CalendarDays, CarFront, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { requirePermission } from "@/server/auth/session";
 import { db, nullOrMissing } from "@/server/db";
 import { fmtDateTime, istDay } from "@/lib/format";
 import { addDays, calendarRange, validDay, type CalView } from "@/lib/calendar";
 import { can } from "@/lib/permissions";
-import { fieldCls, OpForm } from "@/components/admin/op-form";
+import { OpForm } from "@/components/admin/op-form";
 import { createCalendarTripAction } from "../ops-actions";
 
 export const metadata = { title: "Fleet & calendar", robots: { index: false } };
 import { scheduledBookingStatuses } from "@/lib/admin-booking-stage";
 
+import styles from "@/components/admin/schedule.module.css";
+
+const fieldCls = "h-10 w-full rounded-lg border border-navy/15 bg-white px-3 text-sm text-navy";
 const views: CalView[] = ["month", "week", "day", "agenda"];
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const midnight = (date: string) => new Date(`${date}T00:00:00+05:30`);
@@ -54,14 +57,14 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
   const bookingHref = (id: string) => `/admin/bookings/${id}#dispatch`;
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-4xl">Fleet &amp; calendar</h1><p className="mt-1 text-sm text-navy/70">Schedule vehicles and drivers. All times are in IST.</p></div>
-        {canOpenBookings && <Link href="/admin/bookings" className="btn-ghost !h-9 text-sm">Open bookings</Link>}
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.heading}><span><CarFront size={24} aria-hidden /></span><div><h1 className="font-display">Fleet &amp; calendar</h1><p>Schedule vehicles and drivers. All times are in IST.</p></div></div>
+        {canOpenBookings && <Link href="/admin/bookings" className={styles.outline}><CalendarCheck size={16} aria-hidden /> Open bookings</Link>}
       </header>
 
-      {canAdd && <details className="rounded-2xl border border-emerald/15 bg-white p-4 shadow-sm">
-        <summary className="cursor-pointer font-semibold text-emerald">Add calendar entry</summary>
+      {canAdd && <details className={`${styles.card} ${styles.entry}`}>
+        <summary><ChevronDown size={17} aria-hidden /> Add calendar entry</summary>
         <p className="mt-2 text-sm text-navy/65">Choose a vehicle and dates. Confirmed trips appear on the calendar. Pending trips stay in Bookings and hold their assigned slot.</p>
         <OpForm action={createCalendarTripAction} hidden={{ key: randomUUID() }} submit="Save trip" className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <label className="text-sm">Passenger name<input name="name" required maxLength={100} className={fieldCls} /></label>
@@ -83,17 +86,17 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
         </OpForm>
       </details>}
 
-      <section aria-label="Dispatch calendar" className="overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 p-3 sm:p-4">
+      <section aria-label="Dispatch calendar" className={`${styles.card} ${styles.calendar}`}>
+        <div className={styles.toolbar}>
           <div className="flex flex-wrap items-center gap-2">
             <Link href={href(view, today)} className="rounded-lg border border-navy/15 px-3 py-2 text-sm font-semibold text-emerald hover:bg-ivory">Today</Link>
             <Link href={href(view, range.prev)} className={actionClass} aria-label="Previous period"><ChevronLeft className="h-4 w-4" aria-hidden /></Link>
             <Link href={href(view, range.next)} className={actionClass} aria-label="Next period"><ChevronRight className="h-4 w-4" aria-hidden /></Link>
             <h2 className="font-display text-2xl sm:ml-2">{range.label}</h2>
           </div>
-          <div className="flex flex-wrap gap-1 rounded-lg bg-[#eef3ee] p-1">
+          <div className={styles.segments}>
             {views.map((item) => (
-              <Link key={item} href={href(item, anchor)} aria-current={item === view ? "page" : undefined} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold capitalize ${item === view ? "bg-white text-emerald shadow-sm" : "text-navy/70 hover:bg-white/60"}`}>{item}</Link>
+              <Link key={item} href={href(item, anchor)} aria-current={item === view ? "page" : undefined} className="capitalize">{item}</Link>
             ))}
           </div>
         </div>
@@ -106,21 +109,21 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
           <button className="rounded-lg border border-navy/15 px-3 py-1.5 text-xs font-semibold text-emerald hover:bg-ivory">Filter</button>
         </form>
         {view === "month" || view === "week" ? (
-          <>
-            <div className="grid grid-cols-7 border-b border-navy/10 bg-[#f5f7f4] text-center text-[10px] font-semibold text-navy/65 sm:text-xs">
+          <div className={styles.monthGrid}>
+            <div className={styles.weekdays}>
               {weekdays.map((name) => <span key={name} className="py-2.5">{name}</span>)}
             </div>
-            <div className="grid grid-cols-7">
+            <div className={styles.days}>
               {days.map((date) => {
                 const events = assignments.filter((item) => item.startAt < midnight(addDays(date, 1)) && item.endAt > midnight(date));
                 const outside = view === "month" && date.slice(0, 7) !== range.start.slice(0, 7);
                 return (
-                  <div key={date} className={`min-w-0 border-b border-r border-navy/10 p-1 last:border-r-0 sm:p-2 ${view === "week" ? "min-h-40" : "min-h-[5.5rem]"} ${outside ? "bg-[#f6f7f3]" : ""}`}>
-                    <Link aria-label={date} aria-current={date === today ? "date" : undefined} href={href("day", date)} className={`mb-1 grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${date === today ? "bg-emerald text-white" : outside ? "text-navy/50 hover:bg-ivory" : "hover:bg-ivory"}`}>{Number(date.slice(-2))}</Link>
+                  <div key={date} className={`min-w-0 border-b border-r border-navy/10 p-1 sm:p-2 ${view === "week" ? "min-h-40" : "min-h-[5.5rem]"} ${outside ? "bg-[#f6f7f3]" : ""}`}>
+                    <Link aria-label={date} aria-current={date === today ? "date" : undefined} href={href("day", date)} className={`mb-1 grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${date === today ? "bg-[#0a4831] text-white" : outside ? "text-navy/50 hover:bg-ivory" : "hover:bg-ivory"}`}>{Number(date.slice(-2))}</Link>
                     <div className="space-y-1">
                       {events.slice(0, 3).map((event) => {
-                        const title = `${event.booking.ref} · ${event.vehicle.name}${event.driver ? ` · ${event.driver.name}` : ""}`;
-                        const content = <><span className="hidden sm:inline">{istDay(event.startAt) === date ? clock(event.startAt) + " · " : ""}</span>{event.vehicle.name}</>;
+                        const title = `${event.booking.ref} · ${event.vehicle.name}${(event.driverName ?? event.driver?.name) ? ` · ${event.driverName ?? event.driver?.name}` : ""}`;
+                        const content = <><CarFront size={13} className="mr-1 hidden sm:inline" aria-hidden /><span className="hidden sm:inline">{istDay(event.startAt) === date ? clock(event.startAt) + " · " : ""}</span>{event.vehicle.name}</>;
                         const cls = "block truncate rounded bg-[#e0efe4] px-1 py-1 text-[10px] font-semibold text-[#103b2d] sm:px-1.5 sm:text-xs";
                         return canOpenBookings
                           ? <Link key={event.id} href={bookingHref(event.booking.id)} title={title} aria-label={title} className={cls}>{content}</Link>
@@ -132,7 +135,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
                 );
               })}
             </div>
-          </>
+          </div>
         ) : (
           <ul className="divide-y divide-navy/10">
             {assignments.map((event) => (
