@@ -69,10 +69,10 @@ export async function transitionAction(_: OpState, fd: FormData) {
 }
 export async function assignAction(_: OpState, fd: FormData) {
   return wrap(async () => { const u = await authorize("fleet.assign");
-    const p = tripTimes.extend({ id, vehicleId: id, driverId: z.string().max(40).optional(), stage: stage.optional() }).parse(Object.fromEntries(fd));
+    const p = tripTimes.extend({ id, vehicleId: id, driverId: z.string().max(40).optional(), driverName: z.string().trim().max(100).optional(), stage: stage.optional() }).parse(Object.fromEntries(fd));
     if (p.stage && !can(u.role, "bookings.write")) throw new OpsError("You do not have permission to confirm bookings.");
     const [startAt, endAt] = range(p);
-    await assignVehicle(p.id, p.vehicleId, startAt, endAt, u.id, p.driverId || null, p.stage); revalidatePath("/admin", "layout"); return { ok: "Vehicle assigned." }; });
+    await assignVehicle(p.id, p.vehicleId, startAt, endAt, u.id, p.driverId || null, p.stage, p.driverName); revalidatePath("/admin", "layout"); return { ok: "Vehicle assigned." }; });
 }
 
 export async function saveDispatchAction(_: OpState, fd: FormData) {
