@@ -184,3 +184,42 @@
 .documentLinks { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .85rem; }
 .documentLinks a { padding: .55rem .75rem; border: 1px solid #c9dacc; border-radius: .6rem; color: #154634; font-size: .85rem; font-weight: 650; }
 .documentLinks a:hover { background: #edf4ea; }
+
+.dispatchHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem 1.15rem;
+  padding-bottom: .8rem;
+  border-bottom: 1px solid #dce5d9;
+  scroll-margin-top: .75rem;
+}
+.dispatchIdentity { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; flex: 1 1 auto; }
+.assignmentPage .dispatchIdentity h1 { font-size: clamp(1.15rem, 2.5vw, 1.55rem); line-height: 1.2; }
+.dispatchIdentity a { color: #285745; font-size: .9rem; }
+.dispatchIdentity a:hover { text-decoration: underline; }
+.dispatchSummary { display: flex; align-items: center; gap: .75rem; }
+.dispatchSummary > svg { flex: none; color: #145638; }
+.dispatchSide, .dispatchExtras { display: grid; align-content: start; gap: .85rem; min-width: 0; }
+.dispatchExtras { margin-top: .85rem; }
+.dispatchActions { display: grid; gap: .55rem; margin-top: .75rem; }
+.dispatchAction { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.dispatchAction > input { flex: 1 1 12rem; max-width: 19rem; }
+.paymentCard ul { margin-top: .55rem; }
+.receiptLink, .documentLinks a { display: inline-flex; align-items: center; gap: .4rem; }
+.receiptLink { color: #185538; font-weight: 650; }
+.receiptLink:hover { text-decoration: underline; }
+
+@media (min-width: 1000px) {
+  .assignmentPage { padding-block: .35rem 1.5rem; }
+  .assignmentPage .assignmentGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .85rem; align-items: stretch; }
+  .assignmentPage .card { padding: clamp(.8rem, 1.3vw, 1.1rem); }
+  .assignmentPage .cardHeading { font-size: clamp(1.2rem, 2vw, 1.65rem); }
+  .assignmentForm { gap: .55rem; }
+  .assignmentSummary { margin-top: .55rem; }
+  .financeTotals { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+  .financeTotal { padding: .55rem .55rem; }
+  .financeTotal dd { font-size: clamp(.9rem, 1.45vw, 1.25rem); }
+  .quoteForm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.9fr); gap: .5rem; }
+}

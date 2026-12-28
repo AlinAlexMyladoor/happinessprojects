@@ -1,6 +1,6 @@
 import { fromPaise } from "@/lib/money";
 import Link from "next/link";
-import { ArrowLeft, CalendarCheck, CarFront, ClipboardList, Wallet } from "lucide-react";
+import { ArrowLeft, CalendarCheck, CarFront, ClipboardList, CreditCard, Download, FileText, Plane, Wallet } from "lucide-react";
 import styles from "@/components/admin/record-detail.module.css";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/server/auth/session";
@@ -33,19 +33,18 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
   const closed = b.status === "CANCELLED" || b.status === "COMPLETED";
   return (
     <div className={styles.assignmentPage}>
-      <header className={styles.header}>
-        <Link href="/admin/bookings" className={styles.back}><ArrowLeft size={18} aria-hidden /> Bookings</Link>
-        <div className={styles.title}>
+      <header id="dispatch" className={styles.dispatchHeader}>
+        <Link href="/admin/bookings" className={styles.back}><ArrowLeft size={17} aria-hidden /> Bookings</Link>
+        <div className={styles.dispatchIdentity}>
           <h1 className="font-display">{b.ref}</h1>
-          <span className={styles.status} data-stage={closed ? "Closed" : ["CONFIRMED", "ASSIGNED", "IN_PROGRESS"].includes(b.status) ? "Confirmed" : "Pending"}>{STATUS_LABEL[b.status]}</span>
+          <Link href={`/admin/enquiries/${e.id}`}>{e.customer.name}</Link>
         </div>
-        <p className="text-sm text-navy/70"><Link className="font-semibold text-emerald hover:underline" href={`/admin/enquiries/${e.id}`}>{e.ref}</Link> · {e.customer.name} · {fmtDate(e.startDate, true)}{e.endDate ? ` → ${fmtDate(e.endDate, true)}` : ""}</p>
+        <span className={styles.status} data-stage={closed ? "Closed" : ["CONFIRMED", "ASSIGNED", "IN_PROGRESS"].includes(b.status) ? "Confirmed" : "Pending"}>{STATUS_LABEL[b.status]}</span>
       </header>
-
-      {confirm && <p role="status" className="mt-4 rounded-xl bg-[#edf5ee] p-3 text-sm text-emerald">Choose a vehicle and trip dates, then set Calendar status to Confirmed and save.</p>}
-      <section id="dispatch" className={styles.assignmentGrid}>
+      {confirm && <p role="status" className="mt-3 rounded-xl bg-[#edf5ee] px-4 py-2 text-sm text-emerald">Choose a vehicle and trip dates, then save with Calendar status set to Confirmed.</p>}
+      <div className={styles.assignmentGrid}>
         <div className={styles.card}><h2 className={`font-display ${styles.cardHeading}`}><span><CarFront size={22} aria-hidden /></span><strong>Trip assignment</strong></h2>
-          {active ? <p className={styles.assignmentSummary}><b>{active.vehicle.name}</b>{active.vehicle.registration ? ` (${active.vehicle.registration})` : ""}{(active.driverName ?? active.driver?.name) ? ` · ${active.driverName ?? active.driver?.name}` : " · no driver yet"}<br />{fmtDateTime(active.startAt)} → {fmtDateTime(active.endAt)} IST</p> : <p className="mt-2 text-sm text-navy/60">No vehicle assigned.</p>}
+          {active ? <p className={`${styles.assignmentSummary} ${styles.dispatchSummary}`}><Plane size={20} aria-hidden /><span><b>{active.vehicle.name}</b>{active.vehicle.registration ? ` (${active.vehicle.registration})` : ""}{(active.driverName ?? active.driver?.name) ? ` · ${active.driverName ?? active.driver?.name}` : " · no driver yet"}<br />{fmtDateTime(active.startAt)} → {fmtDateTime(active.endAt)} IST</span></p> : <p className="mt-2 text-sm text-navy/60">No vehicle assigned.</p>}
           {assign && !closed && <OpForm dimAfterSave action={assignAction} hidden={{ id: b.id }} submit={active ? "Save assignment" : "Assign vehicle"} className={styles.assignmentForm}>
             <div className={styles.assignmentDates}>
             <label className="text-sm">Vehicle<select name="vehicleId" required defaultValue={active?.vehicleId ?? ""} aria-label="Vehicle" className={fieldCls}><option value="" disabled>Select a vehicle</option>{vehicles.map((v) => <option key={v.id} value={v.id}>{v.name} · {v.seats} seats</option>)}</select></label>
@@ -63,8 +62,32 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           {assign && active && !closed && <details className="mt-2"><summary className="cursor-pointer text-sm text-red-800">Remove assignment</summary><OpForm action={releaseAction} hidden={{ id: active.id }} submit="Release vehicle" tone="danger" className="mt-2" /></details>}
 
         </div>
-        <section className={styles.card}>
-        <h2 className={`font-display ${styles.cardHeading}`}><span><ClipboardList size={22} aria-hidden /></span><strong>Passengers &amp; cost</strong></h2>
+        <div className={styles.dispatchSide}>
+      {bookingActions.length > 0 && (
+        <section className={styles.card}><h2 className={`font-display ${styles.cardHeading}`}><span><CalendarCheck size={22} aria-hidden /></span><strong>Booking actions</strong></h2>
+          <div className={styles.dispatchActions}>{bookingActions.map((to: BookingStatus) => (
+              <OpForm key={to} action={transitionAction} hidden={{ id: b.id, to }} submit={to === "CANCELLED" ? "Cancel booking" : `Mark as ${STATUS_LABEL[to].toLowerCase()}`} tone={to === "CANCELLED" ? "danger" : "primary"} className={styles.dispatchAction}>
+                {needsReason(to) && <input name="reason" required minLength={3} maxLength={500} placeholder="Reason for cancelling" aria-label="Cancellation reason" className={fieldCls} />}
+              </OpForm>))}</div>
+        </section>
+      )}
+
+      {money && <section className={styles.card}><h2 className={`font-display ${styles.cardHeading}`}><span><Wallet size={22} aria-hidden /></span><strong>Finance</strong></h2>
+        <dl className={styles.financeTotals}>{[["Quoted", fin.quoted], ["Received", fin.received], ["Balance", fin.balance], ["Costs", fin.costs]].map(([k, v]) => <div key={String(k)} className={styles.financeTotal}><dt className="text-xs text-navy/60">{k}</dt><dd className="font-bold">{v == null ? "—" : inr(v as number)}</dd></div>)}</dl>
+        {can(user.role, "quotations.write") && b.status !== "CANCELLED" && <OpForm dimAfterSave action={quoteAction} hidden={{ id: b.id }} submit={b.quotedPaise == null ? "Save quote" : "Update quote"} className={`${styles.financeForm} ${styles.quoteForm}`}><label className="text-xs">Quoted ₹<input name="quoted" required inputMode="decimal" defaultValue={b.quotedPaise == null ? "" : fromPaise(b.quotedPaise)} className={fieldCls} /></label><label className="text-xs">Advance ₹<input name="advance" inputMode="decimal" defaultValue={b.advancePaise == null ? "" : fromPaise(b.advancePaise)} className={fieldCls} /></label><label className="text-xs">Line description<input name="note" maxLength={300} defaultValue={b.quoteNote ?? ""} placeholder="e.g. 12-seater, Thrissur–Munnar, 3 days" className={fieldCls} /></label></OpForm>}
+        <div className={styles.documentLinks}>{b.quotedPaise != null && can(user.role, "quotations.write") && <a href={`/admin/documents/quotation/${b.id}`} target="_blank" rel="noopener"><FileText size={15} aria-hidden /> Quotation PDF</a>}{b.quotedPaise != null && <a href={`/admin/documents/invoice/${b.id}`} target="_blank" rel="noopener"><FileText size={15} aria-hidden /> Invoice PDF</a>}{active && <a href={`/admin/documents/duty-slip/${b.id}`} target="_blank" rel="noopener"><FileText size={15} aria-hidden /> Duty slip PDF</a>}</div>
+      </section>}
+        </div>
+      </div>
+      <div className={styles.dispatchExtras}>
+      {money && <section className={`${styles.card} ${styles.paymentCard}`}>
+        <h2 className={`font-display ${styles.cardHeading}`}><span><CreditCard size={22} aria-hidden /></span><strong>Payments</strong></h2>
+        <ul className="mt-1 divide-y divide-navy/10 text-sm">{b.payments.map((p) => <li key={p.id} className={`flex flex-wrap items-center justify-between gap-2 py-2 ${p.voidedAt ? "text-navy/40 line-through" : ""}`}><span>{inr(fromPaise(p.amountPaise))} · {p.method.replace("_", " ").toLowerCase()} · {fmtDate(p.receivedOn, true)} · {p.receiptNo}{p.reference ? ` · ${p.reference}` : ""}</span><span className="flex items-center gap-3 no-underline">{!p.voidedAt && <a className={styles.receiptLink} target="_blank" rel="noopener" href={`/admin/documents/receipt/${p.id}`}>Receipt <Download size={15} aria-hidden /></a>}{p.voidedAt && <em className="no-underline">void: {p.voidReason}</em>}</span>{finW && !p.voidedAt && <OpForm action={voidPaymentAction} hidden={{ id: p.id }} submit="Void payment" tone="ghost" className="flex w-full flex-wrap items-center gap-2"><input name="reason" required minLength={3} placeholder="Reason for voiding" aria-label="Void reason" className={`${fieldCls} !max-w-60`} /></OpForm>}</li>)}{b.payments.length === 0 && <li className="py-2 text-navy/50">No payments recorded.</li>}</ul>
+        {finW && b.quotedPaise != null && b.status !== "CANCELLED" && <OpForm dimAfterSave action={paymentAction} hidden={{ id: b.id }} submit="Record payment" resetOnSuccess className={styles.financeForm}><label className="text-xs">Amount ₹<input name="amount" required inputMode="decimal" className={fieldCls} /></label><label className="text-xs">Method<select name="method" className={fieldCls}>{["CASH", "UPI", "BANK_TRANSFER", "CHEQUE", "OTHER"].map((m) => <option key={m} value={m}>{m.replace("_", " ").toLowerCase()}</option>)}</select></label><label className="text-xs">Date received<input type="date" name="receivedOn" required max={today} defaultValue={today} className={fieldCls} /></label><label className="text-xs">Reference / UTR<input name="reference" maxLength={80} className={fieldCls} /></label><input type="hidden" name="note" value="" /></OpForm>}
+      </section>}
+      <details className={`${styles.card} ${styles.assignmentDisclosure}`}>
+        <summary>
+        <h2 className={`font-display ${styles.cardHeading}`}><span><ClipboardList size={22} aria-hidden /></span><strong>Passengers &amp; cost</strong></h2></summary>
         <p className={styles.assignmentSummary}>{[e.pickup, e.destination].filter(Boolean).join(" → ") || "Route pending"}</p>
         {write && !closed ? (
           <OpForm dimAfterSave action={saveDispatchAction} hidden={{ id: b.id }} submit="Save passengers & cost" className={styles.tripForm}>
@@ -74,30 +97,13 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           </OpForm>
         ) : <p className="mt-3 whitespace-pre-wrap break-words text-sm">{b.dispatchPassengers ?? e.passengers ?? "—"} passengers{b.dispatchNotes ? ` · ${b.dispatchNotes}` : ""}</p>}
         {(money || write) && (!write || closed) && b.dispatchCostPaise != null && <p className="mt-2 text-sm">Planned trip cost {inr(fromPaise(b.dispatchCostPaise))}</p>}
-      </section>
-      </section>
-      {bookingActions.length > 0 && (
-        <details className={`mt-4 ${styles.card} ${styles.assignmentDisclosure}`}><summary><h2 className={`font-display ${styles.cardHeading}`}><span><CalendarCheck size={22} aria-hidden /></span><strong>Booking actions</strong></h2></summary>
-          <div className="mt-3 space-y-3">{bookingActions.map((to: BookingStatus) => (
-              <OpForm dimAfterSave key={to} action={transitionAction} hidden={{ id: b.id, to }} submit={to === "CANCELLED" ? "Cancel booking" : `Mark as ${STATUS_LABEL[to].toLowerCase()}`} tone={to === "CANCELLED" ? "danger" : "primary"} className="flex flex-wrap items-start gap-2">
-                {needsReason(to) && <input name="reason" required minLength={3} maxLength={500} placeholder="Reason for cancelling" aria-label="Cancellation reason" className={`${fieldCls} !w-60`} />}
-              </OpForm>))}</div>
-        </details>
-      )}
-
-      {money && <details className={`mt-4 ${styles.card} ${styles.assignmentDisclosure}`}><summary><h2 className={`font-display ${styles.cardHeading}`}><span><Wallet size={22} aria-hidden /></span><strong>Finance</strong></h2></summary>
-        <dl className={styles.financeTotals}>{[["Quoted", fin.quoted], ["Received", fin.received], ["Balance", fin.balance], ["Costs", fin.costs]].map(([k, v]) => <div key={String(k)} className={styles.financeTotal}><dt className="text-xs text-navy/60">{k}</dt><dd className="font-bold">{v == null ? "—" : inr(v as number)}</dd></div>)}</dl>
-        {can(user.role, "quotations.write") && b.status !== "CANCELLED" && <OpForm dimAfterSave action={quoteAction} hidden={{ id: b.id }} submit={b.quotedPaise == null ? "Save quote" : "Update quote"} className={styles.financeForm}><label className="text-xs">Quoted ₹<input name="quoted" required inputMode="decimal" defaultValue={b.quotedPaise == null ? "" : fromPaise(b.quotedPaise)} className={fieldCls} /></label><label className="text-xs">Advance ₹<input name="advance" inputMode="decimal" defaultValue={b.advancePaise == null ? "" : fromPaise(b.advancePaise)} className={fieldCls} /></label><label className="text-xs sm:col-span-2">Line description<input name="note" maxLength={300} defaultValue={b.quoteNote ?? ""} placeholder="e.g. 12-seater, Thrissur–Munnar, 3 days" className={fieldCls} /></label></OpForm>}
-        <div className={styles.documentLinks}>{b.quotedPaise != null && can(user.role, "quotations.write") && <a href={`/admin/documents/quotation/${b.id}`} target="_blank" rel="noopener">Quotation PDF</a>}{b.quotedPaise != null && <a href={`/admin/documents/invoice/${b.id}`} target="_blank" rel="noopener">Invoice PDF</a>}{active && <a href={`/admin/documents/duty-slip/${b.id}`} target="_blank" rel="noopener">Duty slip PDF</a>}</div>
-        <h3 className="mt-5 font-semibold">Payments</h3>
-        <ul className="mt-1 divide-y divide-navy/10 text-sm">{b.payments.map((p) => <li key={p.id} className={`flex flex-wrap items-center justify-between gap-2 py-2 ${p.voidedAt ? "text-navy/40 line-through" : ""}`}><span>{inr(fromPaise(p.amountPaise))} · {p.method.replace("_", " ").toLowerCase()} · {fmtDate(p.receivedOn, true)} · {p.receiptNo}{p.reference ? ` · ${p.reference}` : ""}</span><span className="flex items-center gap-3 no-underline">{!p.voidedAt && <a className="font-semibold text-emerald" target="_blank" rel="noopener" href={`/admin/documents/receipt/${p.id}`}>Receipt</a>}{p.voidedAt && <em className="no-underline">void: {p.voidReason}</em>}</span>{finW && !p.voidedAt && <OpForm action={voidPaymentAction} hidden={{ id: p.id }} submit="Void payment" tone="ghost" className="flex w-full flex-wrap items-center gap-2"><input name="reason" required minLength={3} placeholder="Reason" aria-label="Void reason" className={`${fieldCls} !w-52`} /></OpForm>}</li>)}{b.payments.length === 0 && <li className="py-2 text-navy/50">No payments recorded.</li>}</ul>
-        {finW && b.quotedPaise != null && b.status !== "CANCELLED" && <OpForm dimAfterSave action={paymentAction} hidden={{ id: b.id }} submit="Record payment" resetOnSuccess className={styles.financeForm}><label className="text-xs">Amount ₹<input name="amount" required inputMode="decimal" className={fieldCls} /></label><label className="text-xs">Method<select name="method" className={fieldCls}>{["CASH", "UPI", "BANK_TRANSFER", "CHEQUE", "OTHER"].map((m) => <option key={m} value={m}>{m.replace("_", " ").toLowerCase()}</option>)}</select></label><label className="text-xs">Date received<input type="date" name="receivedOn" required max={today} defaultValue={today} className={fieldCls} /></label><label className="text-xs">Reference / UTR<input name="reference" maxLength={80} className={fieldCls} /></label><input type="hidden" name="note" value="" /></OpForm>}
-        <h3 className="mt-5 font-semibold">Trip expenses</h3>
+      </details>
+      {money && <details className={`${styles.card} ${styles.assignmentDisclosure}`}>
+        <summary><h2 className={`font-display ${styles.cardHeading}`}><span><Wallet size={22} aria-hidden /></span><strong>Trip expenses</strong></h2></summary>
         <ul className="mt-1 divide-y divide-navy/10 text-sm">{b.expenses.map((x) => <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{x.category} · {inr(fromPaise(x.amountPaise))} · {fmtDate(x.spentOn, true)}</span>{finW && <OpForm action={voidExpenseAction} hidden={{ id: x.id }} submit="Delete expense" tone="ghost" />}</li>)}{b.expenses.length === 0 && <li className="py-2 text-navy/50">No expenses recorded.</li>}</ul>
         {finW && <OpForm dimAfterSave action={expenseAction} hidden={{ bookingId: b.id, vehicleId: active?.vehicleId ?? "", note: "" }} submit="Add expense" resetOnSuccess className={styles.financeForm}><label className="text-xs">Category<select name="category" className={fieldCls}>{["Fuel", "Toll", "Parking", "Driver allowance", "Permit", "Maintenance", "Other"].map((c) => <option key={c}>{c}</option>)}</select></label><label className="text-xs">Amount ₹<input name="amount" required inputMode="decimal" className={fieldCls} /></label><label className="text-xs">Date<input type="date" name="spentOn" required defaultValue={today} className={fieldCls} /></label></OpForm>}
       </details>}
-
-
+      </div>
     </div>
   );
 }
