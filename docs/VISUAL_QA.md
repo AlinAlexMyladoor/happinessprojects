@@ -443,6 +443,9 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 
 ## Admin workspace
 
+- Signed-in local Chrome verified the dashboard at 1440 px and 390 px. The Pending enquiries card replaced Website requests and opened the Enquiries page with Pending selected. Both widths fit without horizontal page scrolling.
+- Local Chrome verified the dashboard priority order, enquiry search as text was entered, immediate restoration after clearing, and live Pending, Confirmed and All statuses selection. The Enquiries page fit at 390 px without horizontal page scrolling. Chrome also confirmed the search icon clears the input text at 1440 px and 390 px, the page opens on All statuses, and Edit assignment links to the booking dispatch section.
+
 - At 320 × 568 and 1440 × 900, signed in with the local staff account, opened the dashboard and enquiries, applied the New status filter, and signed out. Verified the active navigation state and no document-level horizontal overflow.
 - At desktop width, scrolled the sidebar to Audit log and confirmed it stayed above the account controls. The enquiry checks were read-only.
 - The streamlined workspace exposes Dashboard, Enquiries, Bookings, and Fleet & Calendar, with staff access and MFA under My account. On localhost, Chrome verified sign-in, pending website booking intake, assignment time and vehicle changes, private trip costs and passenger notes, and navigation from the calendar to the booking. The original submitted details were compared before and after dispatch edits.

@@ -1,4 +1,5 @@
 import "server-only";
+import { pendingBookingStatuses } from "@/lib/admin-booking-stage";
 import type { Prisma } from "@/generated/prisma/client";
 import { db, nullOrMissing, transaction } from "./db";
 import { nextReference } from "./references";
@@ -90,3 +91,11 @@ export async function createEnquiry(input: EnquiryInput, source = "website"): Pr
     return { id: enquiry.id, ref: enquiry.ref, duplicate: false };
   }, true);
 }
+
+export const pendingEnquiryFilter = {
+  status: { not: "LOST" as const },
+  OR: [
+    { booking: { is: null } },
+    { booking: { is: { status: { in: [...pendingBookingStatuses] } } } },
+  ],
+};

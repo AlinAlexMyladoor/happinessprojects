@@ -25,7 +25,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
   return (
     <div>
       <h1 className="font-display text-4xl text-navy">Bookings</h1>
-      <p className="mt-1 text-sm text-navy/70">Review booking requests, update their status and assign vehicles.</p>
+      <p className="mt-1 text-sm text-navy/70">Review website requests, confirm bookings and assign vehicles.</p>
       <form className="mt-4 flex flex-wrap items-end gap-2 rounded-xl border border-navy/10 bg-white p-3" aria-label="Filter bookings">
         <label className="text-sm">Status<select name="status" defaultValue={status} className="h-10 rounded-lg border border-navy/15 bg-white px-3"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="all">All statuses</option></select></label>
         <button className="btn-primary !h-10 text-sm">Apply filter</button>
