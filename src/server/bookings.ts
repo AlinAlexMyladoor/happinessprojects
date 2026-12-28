@@ -156,3 +156,21 @@ export async function addEnquiryNote(enquiryId: string, body: string, actorId: s
   if (!text || text.length > 2000) throw new OpsError("Note must be 1–2000 characters.");
   await db().enquiryNote.create({ data: { enquiry: { connect: { id: enquiryId } }, body: text, authorId: actorId } });
 }
+
+export async function changeEnquiryNote(enquiryId: string, noteId: string, actorId: string, body?: string) {
+  const text = body?.trim();
+  if (body !== undefined && (!text || text.length > 2000)) throw new OpsError("Note must be 1–2000 characters.");
+
+  await transaction(async (tx) => {
+    const enquiry = await tx.enquiry.findFirst({ where: { id: enquiryId, ...live }, select: { id: true } });
+    if (!enquiry) throw new OpsError("Enquiry not found", "not_found");
+    const where = { id: noteId, enquiryId };
+    const result = text === undefined
+      ? await tx.enquiryNote.deleteMany({ where })
+      : await tx.enquiryNote.updateMany({ where, data: { body: text } });
+    if (!result.count) throw new OpsError("This note is no longer available.", "not_found");
+    await tx.auditLog.create({
+      data: { actorId, action: text === undefined ? "enquiry.note.delete" : "enquiry.note.update", entityType: "Enquiry", entityId: enquiryId, meta: { noteId } },
+    });
+  });
+}

@@ -448,6 +448,12 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 
 - Signed-in local Chrome verified that Pending rows hide Edit assignment, Confirmed rows display it, and saving a confirmed status places the success message below the controls. Assignment completion checks covered missing driver, active assignment, cost and passenger count.
 
+- Local Chrome verified the shared Bookings and Enquiries controls, live booking reference search and clearing, instant Confirmed filtering, the assignment action, and the Bookings layout at 390 px. The separate website requests panel was absent.
+
+- Confirmed and pending enquiry detail pages were checked in signed-in Chrome at 1440 px and 390 px. The cards stack at mobile width without horizontal page overflow. The check verified WhatsApp links, assignment action visibility and the internal note field.
+
+- The enquiry detail page fit without page-level scrolling at 1440 × 900, 1280 × 720, and 1024 × 640. In the localhost database, a temporary internal note was added, edited, deleted through the confirmation control, and verified absent after reloading.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.

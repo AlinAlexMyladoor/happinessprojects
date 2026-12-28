@@ -1,8 +1,8 @@
 import { assignmentComplete } from "@/lib/admin-booking-stage";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, FileText, Inbox, ListChecks, Tag, UserRound, Users } from "lucide-react";
-import { EnquiryFilters } from "./filters";
-import styles from "./enquiries.module.css";
+import { RecordFilters } from "@/components/admin/record-filters";
+import styles from "@/components/admin/records.module.css";
 import { pendingEnquiryFilter } from "@/server/enquiries";
 import { requirePermission } from "@/server/auth/session";
 import { db, nullOrMissing } from "@/server/db";
@@ -46,7 +46,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
         <div><h1 className="font-display">Enquiries</h1><p className="mt-2 text-sm text-navy/70">Review customer requests and check their booking status.</p></div>
         <span className={styles.count} role="status"><Users size={17} aria-hidden /> {total} {total === 1 ? "enquiry" : "enquiries"}</span>
       </header>
-      <EnquiryFilters query={q} status={status} />
+      <RecordFilters section="enquiries" query={q} status={status} />
       <div className={styles.panel}>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Enquiries table">
         <table className="w-full min-w-[740px] text-left text-sm">
