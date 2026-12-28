@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const removedSections = new Set(["drivers", "customers", "packages", "destinations", "events", "content", "templates", "audit", "recycle", "tasks"]);
+const removedSections = new Set(["drivers", "customers", "packages", "destinations", "events", "content", "templates", "recycle"]);
 
 /** Cheap first gate for /admin. Real validation happens server-side on every page and action. */
 export function middleware(req: NextRequest) {

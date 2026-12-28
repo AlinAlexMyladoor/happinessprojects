@@ -22,7 +22,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
     db().vehicle.findMany({ where: nullOrMissing("deletedAt"), orderBy: { name: "asc" }, select: { id: true, name: true } })]);
   const today = new Date().toISOString().slice(0, 10);
   return (<div className="max-w-5xl"><h1 className="font-display text-4xl text-navy">Finance</h1>
-    <p className="text-sm text-navy/60">Recorded payments and expenses only — cash-basis figures from what staff have entered. Not an accounting or tax statement.</p>
+    <p className="text-sm text-navy/60">Track payments and expenses as they are recorded. These cash totals are for internal use only.</p>
     <div className="mt-4 flex items-center gap-3 text-sm font-semibold"><Link href={`?m=${shift(-1)}`} className="btn-ghost !h-9 !px-3" aria-label="Previous month">←</Link><span className="min-w-28 text-center text-base">{from.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</span><Link href={`?m=${shift(1)}`} className="btn-ghost !h-9 !px-3" aria-label="Next month">→</Link>
       <a href={`/admin/finance-export?m=${m}`} className="ml-auto text-emerald hover:underline">Download CSV</a></div>
     <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">{[["Received", inr(s.received)], ["Expenses", inr(s.spent)], ["Net (received − expenses)", inr(s.net)], ["Outstanding on open quotes (all time)", inr(s.outstanding)]].map(([k, v]) => <div key={k} className="rounded-2xl border border-navy/10 bg-white p-4"><p className="text-2xl font-bold text-emerald">{v}</p><p className="mt-1 text-xs font-semibold uppercase tracking-wide text-navy/60">{k}</p></div>)}</div>

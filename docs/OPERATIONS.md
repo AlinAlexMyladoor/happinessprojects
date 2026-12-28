@@ -15,8 +15,8 @@
 ## Routine
 - Outbox health: failed jobs raise an admin notification after 5 attempts; inspect `outbox_events` where `{ status: { $ne: "DONE" } }`.
 - Sessions auto-expire after 12 h; expired rows are purged by `purgeExpiredSessions()` (wire it to a cron if volume grows).
-- Locked-out staff: wait 15 min, or an Owner can reset by re-running `admin:create` for that email (resets lock + password).
-- Everything sensitive writes `audit_logs` (who/what/when) — visible at Admin → Audit log.
+- Locked accounts unlock after 15 minutes. The `admin:create` command only creates the first owner. It cannot reset an existing password.
+- Everything sensitive writes `audit_logs` (who/what/when) — visible at Admin → Activity (owner only).
 
 ## Rolling back a bad release
 For a MongoDB-backed release, redeploy a build compatible with the current MongoDB schema. To roll back the database cutover, restore the old application build and PostgreSQL connection. Reconcile writes accepted in MongoDB after the cutover before reopening the old application.

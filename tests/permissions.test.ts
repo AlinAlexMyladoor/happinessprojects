@@ -12,6 +12,12 @@ describe("permission matrix", () => {
   it("only the owner manages users and settings", () => {
     for (const r of ROLES.filter((x) => x !== "OWNER")) { expect(can(r, "users.manage")).toBe(false); expect(can(r, "settings.write")).toBe(false); }
   });
+  it("reserves reports and sign-in history for the owner", () => {
+    for (const role of ROLES) {
+      expect(can(role, "reports.read")).toBe(role === "OWNER");
+      expect(can(role, "audit.read")).toBe(role === "OWNER");
+    }
+  });
   it("finance is limited to owner and manager", () => { for (const r of ROLES) expect(can(r, "finance.read")).toBe(r === "OWNER" || r === "MANAGER"); });
   it("booking staff can assign trips while catalogue, driver records, and finance stay restricted", () => { expect(can("BOOKING_STAFF", "fleet.assign")).toBe(true); for (const p of ["fleet.write", "drivers.read", "drivers.documents", "finance.read", "finance.write", "users.manage"] as const) expect(can("BOOKING_STAFF", p)).toBe(false); });
   it("fleet manager cannot see customer contact details or finance", () => { for (const p of ["customers.contact", "customers.read", "finance.read"] as const) expect(can("FLEET_MANAGER", p)).toBe(false); });

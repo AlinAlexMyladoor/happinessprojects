@@ -4,17 +4,17 @@ import { Loader2 } from "lucide-react";
 import type { OpState } from "@/app/admin/(panel)/ops-actions";
 
 /** Wraps a server action with pending, error and success states. Hidden fields carry ids. */
-export function OpForm({ action, hidden, children, submit, className = "", tone = "primary" }: {
-  action: (s: OpState, fd: FormData) => Promise<OpState>; hidden?: Record<string, string>; children?: React.ReactNode; submit: string; className?: string; tone?: "primary" | "ghost" | "danger";
+export function OpForm({ action, hidden, children, submit, resetOnSuccess, className = "", tone = "primary" }: {
+  action: (s: OpState, fd: FormData) => Promise<OpState>; hidden?: Record<string, string>; children?: React.ReactNode; submit: string; resetOnSuccess?: boolean; className?: string; tone?: "primary" | "ghost" | "danger";
 }) {
   // Submitted manually (not via the form `action` prop) because React 19 resets uncontrolled fields after an action,
   // which would wipe what the user typed whenever the server returns a validation error.
   const [s, setS] = useState<OpState>({});
   const [pending, start] = useTransition();
   const run = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const fd = new FormData(e.currentTarget); setS({});
+    e.preventDefault(); const form = e.currentTarget; const fd = new FormData(form); setS({});
     for (const v of fd.values()) if (v instanceof File && v.size > 3 * 1024 * 1024) { setS({ error: `“${v.name}” is larger than 3 MB. Please resize or compress it.` }); return; }
-    start(async () => { try { setS(await action({}, fd)); } catch { setS({ error: "The request failed (network problem or file too large). Nothing was changed — please try again." }); } });
+    start(async () => { try { const result = await action({}, fd); setS(result); if (resetOnSuccess && result.ok && !result.error) form.reset(); } catch { setS({ error: "The request failed (network problem or file too large). Nothing was changed — please try again." }); } });
   };
   const btn = tone === "primary" ? "btn-primary" : tone === "danger" ? "btn bg-coral text-white hover:bg-coral-600" : "btn-ghost";
   return (

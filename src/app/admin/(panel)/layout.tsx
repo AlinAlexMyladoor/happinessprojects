@@ -1,10 +1,9 @@
-
 import Link from "next/link";
-import { ArrowUpRight, LayoutDashboard, Inbox, CalendarCheck, Car, LogOut, Search, ChartNoAxesColumn, Wallet } from "lucide-react";
+import { ArrowUpRight, LayoutDashboard, Inbox, CalendarCheck, Car, LogOut, Users, History, ListChecks, ChartNoAxesColumn, Wallet } from "lucide-react";
 import { can, isStaff, type Permission } from "@/lib/permissions";
 import { requireUser } from "@/server/auth/session";
 import { redirect } from "next/navigation";
-import { AdminNavLink } from "@/components/admin/nav-link";
+import { AdminNavigation, AdminNavLink } from "@/components/admin/nav-link";
 import { Logo } from "@/components/ui/logo";
 import { logoutAction } from "../actions";
 
@@ -15,6 +14,7 @@ const NAV = [
   { href: "/admin/enquiries", label: "Enquiries", perm: "enquiries.read", Icon: Inbox },
   { href: "/admin/bookings", label: "Bookings", perm: "bookings.read", Icon: CalendarCheck },
   { href: "/admin/fleet", label: "Fleet & calendar", perm: "fleet.read", Icon: Car },
+  { href: "/admin/tasks", label: "Follow-ups", perm: "tasks.write", Icon: ListChecks },
 ] satisfies { href: string; label: string; perm: Permission; Icon: typeof Inbox }[];
 
 export default async function PanelLayout({
@@ -33,6 +33,8 @@ export default async function PanelLayout({
   const ownerMenu = user.role === "OWNER" ? [
     { href: "/admin/reports", label: "Reports", Icon: ChartNoAxesColumn },
     { href: "/admin/finance", label: "Finance", Icon: Wallet },
+    { href: "/admin/staff", label: "Staff", Icon: Users },
+    { href: "/admin/audit", label: "Activity", Icon: History },
   ] : [];
 
   return (
@@ -53,17 +55,27 @@ export default async function PanelLayout({
           </Link>
         </div>
 
-        <nav
-          aria-label="Admin"
-          className="flex min-h-0 gap-1 overflow-x-auto px-3 pb-2 md:flex-1 md:flex-col md:gap-1 md:overflow-x-hidden md:overflow-y-auto md:px-4 md:py-4"
-        >
-          {[...items, ...ownerMenu].map(({ href, label, Icon }) => (
+        <AdminNavigation>
+          {items.map(({ href, label, Icon }) => (
             <AdminNavLink key={href} href={href}>
               <Icon className="h-4 w-4 shrink-0" aria-hidden />
               {label}
             </AdminNavLink>
           ))}
-        </nav>
+          {ownerMenu.length > 0 && <span className="col-span-full px-3 pb-1 pt-4 md:pt-6 text-xs font-semibold uppercase tracking-widest text-gold md:block">Owner</span>}
+          {ownerMenu.map(({ href, label, Icon }) => (
+            <AdminNavLink key={href} href={href}>
+              <Icon className="h-4 w-4 shrink-0" aria-hidden />
+              {label}
+            </AdminNavLink>
+          ))}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 px-3 py-3 text-sm text-white/80 hover:text-white md:mt-auto">
+            <ArrowUpRight className="h-4 w-4" aria-hidden /> View website
+          </Link>
+          <form action={logoutAction} className="md:hidden">
+            <button className="flex items-center gap-2 whitespace-nowrap px-3 text-sm text-gold"><LogOut className="h-4 w-4" /> Sign out</button>
+          </form>
+        </AdminNavigation>
 
         <div className="hidden border-t border-white/15 p-4 md:block">
           <p className="truncate text-sm font-semibold">
@@ -99,62 +111,6 @@ export default async function PanelLayout({
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 bg-white px-4 py-3 sm:px-6 lg:px-8">
-          <form
-            action="/admin/search"
-            role="search"
-            className="min-w-0 flex-1 sm:max-w-sm"
-          >
-            <label className="relative block">
-              <span className="sr-only">
-                Search admin
-              </span>
-
-              <Search
-                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-emerald"
-                aria-hidden
-              />
-
-              <input
-                name="q"
-                placeholder="Search admin"
-                className="h-9 w-full rounded-lg border border-navy/10 bg-[#f6f7f3] pl-9 pr-3 text-sm outline-none focus:border-emerald focus:ring-1 focus:ring-emerald"
-              />
-            </label>
-          </form>
-
-          <div className="flex shrink-0 items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald underline-offset-4 hover:underline"
-            >
-              View website
-
-              <ArrowUpRight
-                className="h-3.5 w-3.5"
-                aria-hidden
-              />
-            </Link>
-
-            <form
-              action={logoutAction}
-              className="md:hidden"
-            >
-              <button
-                type="submit"
-                aria-label="Sign out"
-                title="Sign out"
-                className="rounded-lg border border-navy/10 p-2 text-emerald"
-              >
-                <LogOut
-                  className="h-4 w-4"
-                  aria-hidden
-                />
-              </button>
-            </form>
-          </div>
-        </header>
-
         <main className="mx-auto w-full max-w-[95rem] p-4 sm:p-6 lg:p-8">
           {children}
         </main>

@@ -42,13 +42,13 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
         <span className="text-sm tabular-nums text-navy/70">{total} {total === 1 ? "enquiry" : "enquiries"}</span>
       </div>
       <form className="mt-4 flex flex-wrap gap-2 rounded-xl border border-navy/10 bg-white p-3 shadow-sm" role="search" aria-label="Filter enquiries">
-        <input name="q" defaultValue={q} placeholder="Search reference, name, phone, destination" aria-label="Search enquiries" className="h-10 min-w-0 basis-full rounded-lg border border-navy/15 bg-[#f6f7f3] px-3 text-sm focus:outline-emerald sm:flex-1" />
+        <input name="q" defaultValue={q} placeholder="Reference, name, phone or destination" aria-label="Search enquiries" className="h-10 min-w-0 basis-full rounded-lg border border-navy/15 bg-[#f6f7f3] px-3 text-sm focus:outline-emerald sm:flex-1" />
         <select name="status" defaultValue={status} aria-label="Filter status" className="h-10 rounded-lg border border-navy/15 bg-white px-3 text-sm"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="all">All statuses</option></select>
         <button className="btn-primary !h-10 !px-4 text-sm">Apply filters</button>
       </form>
       <div className="mt-4 overflow-x-auto rounded-xl border border-navy/10 bg-white shadow-sm">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-ivory-100 text-xs uppercase tracking-wide text-navy/60"><tr><th className="p-3">Ref</th><th className="p-3">Customer</th><th className="p-3">Type</th><th className="p-3">Received</th><th className="p-3">Status</th></tr></thead>
+          <thead className="bg-ivory-100 text-xs uppercase tracking-wide text-navy/60"><tr><th className="p-3">Reference</th><th className="p-3">Customer</th><th className="p-3">Type</th><th className="p-3">Received</th><th className="p-3">Status</th></tr></thead>
           <tbody className="divide-y divide-navy/10">
             {rows.map((e) => (<tr key={e.id} className="hover:bg-ivory/60">
               <td className="p-3 font-semibold"><Link className="text-emerald hover:underline" href={`/admin/enquiries/${e.id}`}>{e.ref}</Link></td>

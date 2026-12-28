@@ -26,6 +26,8 @@ ADMIN_EMAIL=you@example.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='12+ chars, Aa
 npm run dev
 ```
 
+Run `npm run db:push` on existing installations to apply the single-owner index. Resolve any duplicate OWNER accounts before applying it. The creation command only provisions the first owner. Enable two-factor authentication in My account, then use Staff to add team members. Only the owner can open Reports, Finance, Staff and Activity.
+
 The public site is at `/`, staff sign-in at `/admin`, and the driver portal at `/admin/driver`. Set `DATABASE_URL` in `.env` to use Atlas, and include the database name in the URI. With no database URL, the public site can serve the demo content in read-only preview mode.
 
 For an existing PostgreSQL installation, follow the [data import procedure](docs/OPERATIONS.md#importing-an-existing-postgresql-installation) before seeding.

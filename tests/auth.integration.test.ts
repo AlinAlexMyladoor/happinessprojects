@@ -18,6 +18,12 @@ d("authentication (integration)", () => {
   });
   afterAll(async () => { if (URL_) await db().$disconnect(); });
 
+  it("enforces a single owner across different email addresses", async () => {
+    const { ensureOwnerIndex } = await import("../scripts/owner-index");
+    await ensureOwnerIndex(db());
+    await expect(A.createAdminUser({ email: "second@example.com", name: "Second", password: PW, role: "OWNER" })).rejects.toMatchObject({ code: "P2002" });
+    expect(await db().adminUser.count({ where: { role: "OWNER" } })).toBe(1);
+  });
   it("stores an argon2id hash, never the password", async () => {
     const u = await db().adminUser.findFirstOrThrow();
     expect(u.passwordHash).toMatch(/^\$argon2id\$/); expect(u.passwordHash).not.toContain(PW); expect(u.email).toBe("owner@example.com");
