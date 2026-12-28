@@ -1,54 +1,94 @@
-import { assignmentComplete } from "@/lib/admin-booking-stage";
 import Link from "next/link";
+import { CalendarDays, Car, ChevronLeft, ChevronRight, FileText, ListChecks, UserRound } from "lucide-react";
 import { requirePermission } from "@/server/auth/session";
 import { db, nullOrMissing } from "@/server/db";
-import { pendingBookingStatuses, scheduledBookingStatuses } from "@/lib/admin-booking-stage";
+import { assignmentComplete, pendingBookingStatuses, scheduledBookingStatuses } from "@/lib/admin-booking-stage";
 import { BookingStage } from "@/components/admin/booking-stage";
+import { RecordFilters } from "@/components/admin/record-filters";
+import styles from "@/components/admin/records.module.css";
 import { fmtDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
-import { OpForm } from "@/components/admin/op-form";
-import { convertAction } from "../ops-actions";
 
 export const metadata = { title: "Bookings", robots: { index: false } };
+const PAGE = 25;
 
-export default async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function Bookings({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
   const user = await requirePermission("bookings.read");
   const sp = await searchParams;
-  const status = sp.status === "confirmed" || sp.status === "all" ? sp.status : "pending";
+  const q = (sp.q ?? "").trim().slice(0, 80);
+  const status = sp.status === "confirmed" || sp.status === "pending" ? sp.status : "all";
+  const page = Math.max(1, Number.parseInt(sp.page ?? "", 10) || 1);
+  const showContact = can(user.role, "customers.contact");
+  const editable = can(user.role, "bookings.write");
   const filtered = status === "confirmed" ? scheduledBookingStatuses : pendingBookingStatuses;
-  const rows = await db().booking.findMany({ where: status === "all" ? {} : { status: { in: [...filtered] } }, orderBy: { createdAt: "desc" }, take: 100,
-    include: { enquiry: { include: { customer: { select: { name: true } } } }, assignments: { where: nullOrMissing("releasedAt"), include: { vehicle: { select: { name: true } } } } } });
-  const pending = status !== "confirmed" ? await db().enquiry.findMany({
-    where: { ...nullOrMissing("deletedAt"), source: "booking", booking: { is: null }, status: { not: "LOST" } },
-    select: { id: true, ref: true, pickup: true, destination: true, startDate: true },
-    take: 100, orderBy: { createdAt: "desc" },
+  const active = nullOrMissing("releasedAt");
+  const contains = { contains: q, mode: "insensitive" as const };
+  const matchingEnquiries = q ? await db().enquiry.findMany({
+    where: { OR: [{ ref: contains }, { destination: contains }, { customer: { name: contains } }] },
+    select: { id: true },
   }) : [];
+  const where = {
+    ...(status !== "all" ? { status: { in: [...filtered] } } : {}),
+    ...(q ? { OR: [
+      { ref: contains }, { enquiryId: { in: matchingEnquiries.map(({ id }) => id) } },
+    ] } : {}),
+  };
+  const [rows, total] = await Promise.all([
+    db().booking.findMany({
+      where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: PAGE, skip: (page - 1) * PAGE,
+      include: {
+        enquiry: { include: { customer: { select: { name: true, phone: true } } } },
+        assignments: { where: active, include: { vehicle: { select: { name: true } } } },
+      },
+    }),
+    db().booking.count({ where }),
+  ]);
+  function pageHref(next: number) {
+    const params = new URLSearchParams({ status, page: String(next) });
+    if (q) params.set("q", q);
+    return `?${params}`;
+  }
+
   return (
-    <div>
-      <h1 className="font-display text-4xl text-navy">Bookings</h1>
-      <p className="mt-1 text-sm text-navy/70">Review website requests, confirm bookings and assign vehicles.</p>
-      <form className="mt-4 flex flex-wrap items-end gap-2 rounded-xl border border-navy/10 bg-white p-3" aria-label="Filter bookings">
-        <label className="text-sm">Status<select name="status" defaultValue={status} className="h-10 rounded-lg border border-navy/15 bg-white px-3"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="all">All statuses</option></select></label>
-        <button className="btn-primary !h-10 text-sm">Apply filter</button>
-      </form>
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-navy/10 bg-white">
-        <table className="w-full min-w-[640px] text-left text-sm"><thead className="bg-ivory-100 text-xs uppercase tracking-wide text-navy/60"><tr><th className="p-3">Booking</th><th className="p-3">Customer</th><th className="p-3">Trip date</th><th className="p-3">Vehicle</th><th className="p-3">Status</th></tr></thead>
-          <tbody className="divide-y divide-navy/10">{rows.map((b) => (<tr key={b.id} className="hover:bg-ivory/60">
-            <td className="p-3 font-semibold"><Link className="text-emerald hover:underline" href={`/admin/bookings/${b.id}`}>{b.ref}</Link>{b.enquiry.source === "booking" && <span className="block text-xs font-normal text-navy/65">Website · {b.enquiry.ref}</span>}</td><td className="p-3">{b.enquiry.customer.name}</td>
-            <td className="p-3">{fmtDate(b.enquiry.startDate, true)}</td><td className="p-3">{b.assignments[0]?.vehicle.name ?? <span className="text-navy/40">Not assigned</span>}</td>
-            <td className="p-3"><BookingStage id={b.id} target="booking" status={b.status} editable={can(user.role, "bookings.write")} complete={assignmentComplete(b, b.enquiry.passengers)} bookingHref={`/admin/bookings/${b.id}#dispatch`} /></td></tr>))}
-            {rows.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-navy/60">No bookings match this status.</td></tr>}</tbody></table>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div><h1 className="font-display">Bookings</h1><p className="mt-2 text-sm text-navy/70">Confirm bookings, review trip dates and manage vehicle assignments.</p></div>
+        <span className={styles.count} role="status"><CalendarDays size={17} aria-hidden /> {total} {total === 1 ? "booking" : "bookings"}</span>
+      </header>
+      <RecordFilters section="bookings" query={q} status={status} />
+      <div className={styles.panel}>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Bookings table">
+          <table className="w-full min-w-[740px] text-left text-sm">
+            <thead><tr>{[
+              { label: "Reference", Icon: FileText }, { label: "Customer", Icon: UserRound },
+              { label: "Trip date", Icon: CalendarDays }, { label: "Vehicle", Icon: Car }, { label: "Status", Icon: ListChecks },
+            ].map(({ label, Icon }) => <th key={label} scope="col"><span><Icon size={17} aria-hidden /> {label}</span></th>)}</tr></thead>
+            <tbody className="divide-y divide-navy/10">
+              {rows.map((b) => (
+                <tr key={b.id}>
+                  <td className="font-semibold">
+                    <Link className="text-emerald hover:underline" href={`/admin/bookings/${b.id}`}>{b.ref}</Link>
+                    {b.enquiry.source === "booking" && <span className="block text-xs font-normal text-navy/65">Website · {b.enquiry.ref}</span>}
+                  </td>
+                  <td>{b.enquiry.customer.name}{showContact && <span className="block text-xs text-navy/60">{b.enquiry.customer.phone}</span>}</td>
+                  <td><span className={styles.received}><CalendarDays size={15} aria-hidden /> {fmtDate(b.enquiry.startDate, true)}</span></td>
+                  <td>{b.assignments[0] ? <span className={styles.kind}>{b.assignments[0].vehicle.name}</span> : <span className="text-navy/60">Unassigned</span>}</td>
+                  <td><BookingStage id={b.id} target="booking" status={b.status} editable={editable} complete={assignmentComplete(b, b.enquiry.passengers)} bookingHref={`/admin/bookings/${b.id}#dispatch`} /></td>
+                </tr>
+              ))}
+              {rows.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-navy/60">No bookings match your search and status.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <footer className={styles.footer}>
+          <span>{total} total</span>
+          <nav className={styles.pagination} aria-label="Booking pages">
+            {page > 1 && <Link href={pageHref(page - 1)} aria-label="Previous page"><ChevronLeft size={17} aria-hidden /></Link>}
+            <span aria-current="page" aria-label={`Page ${page}`}>{page}</span>
+            {page * PAGE < total && <Link href={pageHref(page + 1)} aria-label="Next page"><ChevronRight size={17} aria-hidden /></Link>}
+          </nav>
+        </footer>
       </div>
-      {status !== "confirmed" && <section id="requests" className="mt-5 rounded-xl border border-navy/10 bg-white p-4">
-        <h2 className="font-display text-2xl">Website requests awaiting a booking</h2>
-        {!pending.length && <p className="mt-2 text-sm text-navy/70">All website requests have been reviewed.</p>}
-        <ul className="mt-2 divide-y divide-navy/10">
-          {pending.map((request) => <li key={request.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-            <span><b>{request.ref}</b> · {request.pickup} → {request.destination} · {fmtDate(request.startDate, true)}</span>
-            {can(user.role, "bookings.write") && <OpForm action={convertAction} hidden={{ id: request.id }} submit="Open as booking" />}
-          </li>)}
-        </ul>
-      </section>}
     </div>
   );
 }

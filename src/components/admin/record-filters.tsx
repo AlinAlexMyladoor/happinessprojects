@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
-import styles from "./enquiries.module.css";
+import styles from "./records.module.css";
 
-export function EnquiryFilters({ query, status }: { query: string; status: string }) {
+export function RecordFilters({ query, status, section }: { query: string; status: string; section: "enquiries" | "bookings" }) {
   const router = useRouter();
+  const path = `/admin/${section}`;
   const [text, setText] = useState(query);
   const [selected, setSelected] = useState(status);
   const [pending, startTransition] = useTransition();
@@ -19,7 +20,7 @@ export function EnquiryFilters({ query, status }: { query: string; status: strin
     const update = () => {
       const params = new URLSearchParams({ status: nextStatus });
       if (value.trim()) params.set("q", value.trim());
-      startTransition(() => router.replace(`/admin/enquiries?${params}`, { scroll: false }));
+      startTransition(() => router.replace(`${path}?${params}`, { scroll: false }));
     };
     if (delay) timer.current = setTimeout(update, delay);
     else update();
@@ -31,10 +32,10 @@ export function EnquiryFilters({ query, status }: { query: string; status: strin
   }
 
   return (
-    <form action="/admin/enquiries" onSubmit={submit} className={styles.filters} role="search" aria-label="Filter enquiries" aria-busy={pending}>
+    <form action={path} onSubmit={submit} className={styles.filters} role="search" aria-label={`Filter ${section}`} aria-busy={pending}>
       <div className={styles.search}>
         <Search size={19} aria-hidden />
-        <input name="q" value={text} maxLength={80} placeholder="Reference, name, phone or destination" aria-label="Search enquiries"
+        <input name="q" value={text} maxLength={80} placeholder={section === "enquiries" ? "Reference, name, phone or destination" : "Reference, customer or destination"} aria-label={`Search ${section}`}
           onChange={(event) => {
             const value = event.target.value;
             setText(value);

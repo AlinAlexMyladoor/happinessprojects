@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authorize } from "@/server/auth/session";
-import { OpsError, addEnquiryNote, assignVehicle, convertEnquiry, createCalendarTrip, releaseAssignment, setCalendarStage, transitionBooking, updateEnquiryStatus } from "@/server/bookings";
+import { OpsError, addEnquiryNote, changeEnquiryNote, assignVehicle, convertEnquiry, createCalendarTrip, releaseAssignment, setCalendarStage, transitionBooking, updateEnquiryStatus } from "@/server/bookings";
 import { BOOKING_STATUSES } from "@/lib/booking-machine";
 import { addDays, validDay } from "@/lib/calendar";
 import { can } from "@/lib/permissions";
@@ -44,6 +44,19 @@ export async function enquiryNoteAction(_: OpState, fd: FormData) {
     const p = z.object({ id, body: z.string() }).parse(Object.fromEntries(fd));
     await addEnquiryNote(p.id, p.body, u.id); revalidatePath(`/admin/enquiries/${p.id}`); return { ok: "Note added." }; });
 }
+export async function changeEnquiryNoteAction(_: OpState, fd: FormData) {
+  return wrap(async () => {
+    const user = await authorize("enquiries.write");
+    const note = z.discriminatedUnion("operation", [
+      z.object({ id, noteId: id, operation: z.literal("edit"), body: z.string().trim().min(1).max(2000) }),
+      z.object({ id, noteId: id, operation: z.literal("delete") }),
+    ]).parse(Object.fromEntries(fd));
+    await changeEnquiryNote(note.id, note.noteId, user.id, note.operation === "edit" ? note.body : undefined);
+    revalidatePath(`/admin/enquiries/${note.id}`);
+    return { ok: note.operation === "edit" ? "Note updated." : "Note deleted." };
+  });
+}
+
 export async function convertAction(_: OpState, fd: FormData) {
   return wrap(async () => { const u = await authorize("bookings.write");
     const p = z.object({ id }).parse(Object.fromEntries(fd));
