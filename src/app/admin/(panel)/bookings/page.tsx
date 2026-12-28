@@ -1,3 +1,4 @@
+import { assignmentComplete } from "@/lib/admin-booking-stage";
 import Link from "next/link";
 import { requirePermission } from "@/server/auth/session";
 import { db, nullOrMissing } from "@/server/db";
@@ -35,7 +36,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           <tbody className="divide-y divide-navy/10">{rows.map((b) => (<tr key={b.id} className="hover:bg-ivory/60">
             <td className="p-3 font-semibold"><Link className="text-emerald hover:underline" href={`/admin/bookings/${b.id}`}>{b.ref}</Link>{b.enquiry.source === "booking" && <span className="block text-xs font-normal text-navy/65">Website · {b.enquiry.ref}</span>}</td><td className="p-3">{b.enquiry.customer.name}</td>
             <td className="p-3">{fmtDate(b.enquiry.startDate, true)}</td><td className="p-3">{b.assignments[0]?.vehicle.name ?? <span className="text-navy/40">Not assigned</span>}</td>
-            <td className="p-3"><BookingStage id={b.id} target="booking" status={b.status} editable={can(user.role, "bookings.write")} bookingHref={`/admin/bookings/${b.id}#dispatch`} /></td></tr>))}
+            <td className="p-3"><BookingStage id={b.id} target="booking" status={b.status} editable={can(user.role, "bookings.write")} complete={assignmentComplete(b, b.enquiry.passengers)} bookingHref={`/admin/bookings/${b.id}#dispatch`} /></td></tr>))}
             {rows.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-navy/60">No bookings match this status.</td></tr>}</tbody></table>
       </div>
       {status !== "confirmed" && <section id="requests" className="mt-5 rounded-xl border border-navy/10 bg-white p-4">
