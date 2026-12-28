@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { calendarStageAction } from "@/app/admin/(panel)/ops-actions";
 import { scheduledBookingStatuses, type CalendarStage } from "@/lib/admin-booking-stage";
 import { OpForm } from "./op-form";
@@ -19,7 +20,7 @@ export function BookingStage({
           <option value="pending">Pending</option><option value="confirmed">Confirmed</option>
         </select>
       </OpForm>
-      {bookingHref && <Link href={bookingHref} className="text-xs font-semibold text-emerald hover:underline">Edit assignment</Link>}
+      {bookingHref && <Link href={bookingHref} className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald/25 bg-[#e8f2eb] px-3 text-xs font-semibold text-[#103b2d] transition-colors hover:border-emerald/50 hover:bg-[#d9ecdf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"><Pencil size={14} aria-hidden /> Edit assignment</Link>}
     </div>
   );
 }

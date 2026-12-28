@@ -13,13 +13,13 @@
 .count, .kind { display: inline-flex; align-items: center; gap: .45rem; color: #13462e; background: #e1efdf; padding: .4rem .75rem; border-radius: 999px; }
 .count { font-size: .875rem; white-space: nowrap; }
 .kind { text-transform: capitalize; font-size: .82rem; font-weight: 600; }
-.filters { display: flex; align-items: stretch; gap: .7rem; margin-bottom: 1.25rem; }
+.filters { display: flex; align-items: center; gap: .7rem; margin-bottom: 1.25rem; }
 .search { display: flex; position: relative; align-items: center; flex: 1 1 18rem; min-width: 0; }
 .search > svg { position: absolute; left: .85rem; color: #174634; pointer-events: none; }
-.filters .search input { width: 100%; padding: .65rem 2.65rem .65rem 2.6rem; }
+.page .filters .search input { width: 100%; padding: .65rem 2.75rem .65rem 2.65rem; }
 .search button { position: absolute; right: .25rem; display: grid; place-items: center; width: 2.35rem; min-height: 2.35rem; color: #174634; border-radius: .5rem; }
 .search button:hover { background: #edf4ea; }
-.filters :is(input, select) { border-width: 1px; background-color: #fffdf8; min-height: 3rem; box-shadow: 0 2px 5px #153d2610; }
+.filters :is(input, select) { border-width: 1px; background-color: #fffdf8; height: 3rem; min-height: 3rem; box-shadow: 0 2px 5px #153d2610; }
 .panel { overflow: hidden; border: 1px solid #d5ded5; border-radius: 1rem; background: #fffdf8; box-shadow: 0 .45rem 1.25rem #153d2610; }
 .panel thead th { color: #fffdf4; background: #08442e; }
 .panel th span, .received { display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; }
@@ -32,3 +32,8 @@
 .pagination { display: flex; align-items: center; gap: .4rem; }
 .pagination > * { display: grid; place-items: center; min-width: 2rem; min-height: 2rem; border: 1px solid #c9d9cd; border-radius: .5rem; }
 .pagination [aria-current] { background: #08442e; color: white; }
+
+@media (max-width: 480px) {
+  .filters .search { flex-basis: 100%; }
+  .filters select { width: 100%; }
+}

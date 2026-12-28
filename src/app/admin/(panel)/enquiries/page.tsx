@@ -17,7 +17,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
   const user = await requirePermission("enquiries.read");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 80);
-  const status = sp.status === "confirmed" || sp.status === "all" ? sp.status : "pending";
+  const status = sp.status === "confirmed" || sp.status === "pending" ? sp.status : "all";
   const page = Math.max(1, Number.parseInt(sp.page ?? "", 10) || 1);
   const showContact = can(user.role, "customers.contact");
   const booked = { booking: { is: { status: { in: [...scheduledBookingStatuses] } } } };
