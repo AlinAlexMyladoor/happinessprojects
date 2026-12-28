@@ -1,6 +1,13 @@
 
 # The Golden Journey · real-time verification
 
+## Admin workspace · 28 December 2026
+
+- Tested the local Next.js preview in Chrome at 1280 × 850 and 390 × 850 with synthetic owner and manager sessions and sample data. Checked Dashboard, Staff, Activity, Reports, Bookings, Enquiries, Follow-ups, Fleet, Finance and My account. The shared search input was absent. Reviewed the mobile menu, card layout, staff form and calendar dropdown.
+- The owner could open sign-in history. Staff was absent from the manager menu. Direct manager visits to Staff, Activity, Reports and Finance redirected to the access-denied page.
+- Staff creation was tested with simulated database writes. No live account was created. The MongoDB uniqueness check requires a test database.
+- The public journey run completed the 1440 and 390 screenshot sets before the process ended during the 360 set. A separate `HP_SKIP_MATRIX=1` run completed all 15 interaction and fallback checks with no reported errors.
+
 ## Mobile Home 3D journey
 
 - At 390 × 844 in local Chrome, checked that WebGL starts without a vehicle gesture and the camera travels through the arch and along the hillside road to the coach and reception. The same canvas stayed mounted across all 16 scroll positions, including the return to Opening. The mobile illustrations are loading previews. With WebGL disabled, verified the vehicle portrait after chapter navigation with both reduced and normal motion preferences.

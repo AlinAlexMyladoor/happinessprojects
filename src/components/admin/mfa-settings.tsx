@@ -24,7 +24,7 @@ export async function MfaSettings({ userId }: { userId: string }) {
         </div>
       )}
       {row.mfaEnabled && !row.mfaRequired && (
-        <OpForm action={disableMfaAction} submit="Turn off" tone="ghost" className="mt-4 grid gap-3 sm:grid-cols-3">
+        <OpForm action={disableMfaAction} submit="Turn off" tone="ghost" className="mt-4 grid gap-3 sm:grid-cols-3 items-end">
           <label className="text-sm">Current password<input type="password" name="password" required autoComplete="current-password" className={fieldCls} /></label>
           <label className="text-sm">Current code<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required className={fieldCls} /></label>
         </OpForm>

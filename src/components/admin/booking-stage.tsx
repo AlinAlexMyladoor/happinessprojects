@@ -11,7 +11,7 @@ export function BookingStage({
   const confirmed = scheduledBookingStatuses.some((value) => value === status);
   const value: CalendarStage = confirmed ? "confirmed" : "pending";
   const closed = status === "CANCELLED" || status === "COMPLETED" || status === "IN_PROGRESS";
-  if (!editable || closed) return <span className="text-sm text-navy/75">{status === "CANCELLED" ? "Cancelled" : confirmed ? "Confirmed" : "Pending"}</span>;
+  if (!editable || closed) return <span className="text-sm text-navy/75">{status === "CANCELLED" ? "Cancelled" : status === "COMPLETED" ? "Completed" : status === "IN_PROGRESS" ? "In progress" : confirmed ? "Confirmed" : "Pending"}</span>;
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <OpForm action={calendarStageAction} hidden={{ id, target }} submit="Save status" tone="ghost" className="flex flex-wrap items-center gap-1.5">

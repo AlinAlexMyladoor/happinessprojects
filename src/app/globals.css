@@ -127,3 +127,54 @@
   .admin-panel form :is(.grid-cols-2, .grid-cols-3), .admin-panel form.grid { grid-template-columns: minmax(0, 1fr); }
   .admin-panel form.grid > * { grid-column: 1; }
 }
+
+/* Shared staff workspace typography and control alignment. */
+.admin-panel main { overflow-wrap: anywhere; }
+.admin-panel main h1 {
+  color: #103b2d;
+  font-size: clamp(2rem, 3vw, 2.625rem);
+  font-weight: 600;
+  line-height: 1.12;
+}
+.admin-panel main :is(h2, h3).font-display { font-weight: 600; line-height: 1.2; }
+.admin-panel main label:has(> :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.admin-panel main :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"])) {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: .625rem;
+  border-color: #cad7d1;
+  font-weight: 500;
+}
+.admin-panel main input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]) {
+  min-height: 2.5rem;
+  padding-inline: .75rem;
+}
+.admin-panel main select {
+  appearance: none;
+  min-height: 2.5rem;
+  padding-inline: .75rem 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23103b2d' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .75rem center;
+}
+.admin-panel main :is(select, textarea, input):focus-visible { outline: 2px solid #167c75; outline-offset: 1px; }
+.admin-panel main form.grid > label:has(> :is(input, select)):not(:has(input[type="checkbox"])) { align-self: end; }
+.admin-panel main form.grid > :is([role="alert"], [role="status"]) { grid-column: 1 / -1; }
+.admin-panel main :is(th, td) { padding: .875rem 1rem; vertical-align: middle; }
+.admin-panel main th { background: #edf3ee; color: #425c53; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.admin-panel main td { font-variant-numeric: tabular-nums; overflow-wrap: normal; }
+.admin-panel main tbody tr:hover { background-color: #f6faf7; }
+.admin-panel main td:has(select[name="stage"]) { min-width: 18rem; }
+@media (max-width: 960px) {
+  .admin-panel main :is(select, input:not([type="checkbox"], [type="radio"], [type="hidden"])) { min-height: 44px; font-size: 1rem; }
+}
+@media (forced-colors: active) {
+  .admin-panel main select { appearance: auto; background-image: none; }
+}

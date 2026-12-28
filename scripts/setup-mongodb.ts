@@ -1,5 +1,7 @@
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 
+import { ensureOwnerIndex } from "./owner-index";
+
 const prisma = new PrismaClient();
 const nullableUnique = {
   bookings: "invoice_no",
@@ -36,6 +38,7 @@ const validators: Record<string, Prisma.InputJsonObject> = {
 };
 
 async function setup() {
+  await ensureOwnerIndex(prisma);
   for (const [collection, field] of Object.entries(nullableUnique)) {
     await prisma.$runCommandRaw({
       createIndexes: collection,

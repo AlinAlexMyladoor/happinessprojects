@@ -96,6 +96,6 @@ export const addStaffAction = async (_: OpState, fd: FormData): Promise<OpState>
     if ((error as { code?: string })?.code === "P2002") return { error: "That email already has an account." };
     throw error;
   }
-  revalidatePath("/admin/account");
+  revalidatePath("/admin/staff");
   return { ok: "Staff account created. Share the email and initial password privately. The staff member must set up an authenticator at first sign-in." };
 });
