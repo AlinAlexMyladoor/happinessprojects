@@ -113,14 +113,14 @@ export async function calendarStageAction(_: OpState, fd: FormData) {
     const user = await authorize("bookings.write");
     const input = z.object({ id, target: z.enum(["booking", "enquiry"]), stage }).parse(Object.fromEntries(fd));
     if (input.target === "enquiry") {
-      if (input.stage === "pending") return { ok: "Enquiry is pending." };
       const booking = await convertEnquiry(input.id, user.id);
       revalidatePath("/admin", "layout");
-      redirect(`/admin/bookings/${booking.id}?confirm=1#dispatch`);
+      redirect(`/admin/bookings/${booking.id}${input.stage === "confirmed" ? "?confirm=1" : ""}#dispatch`);
     }
     await setCalendarStage(input.id, input.stage, user.id);
     revalidatePath("/admin", "layout");
-    return { ok: input.stage === "confirmed" ? "Confirmed and added to the calendar." : "Pending. This booking is hidden on the calendar." };
+    if (input.stage === "pending") redirect(`/admin/bookings/${input.id}#dispatch`);
+    return { ok: "Confirmed and added to the calendar." };
   });
 }
 

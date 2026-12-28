@@ -1,8 +1,11 @@
 import QRCode from "qrcode";
+import { ShieldCheck, Smartphone } from "lucide-react";
+import { PanelHeading, workspaceField as fieldCls } from "./workspace-heading";
+import styles from "./workspace.module.css";
 import { db } from "@/server/db";
 import { openSecret } from "@/server/auth/secret-box";
 import { mfaUri } from "@/server/auth/core";
-import { OpForm, fieldCls } from "./op-form";
+import { OpForm } from "./op-form";
 import { disableMfaAction, enableMfaAction, startMfaAction } from "@/app/admin/(panel)/account/actions";
 
 export async function MfaSettings({ userId }: { userId: string }) {
@@ -10,9 +13,10 @@ export async function MfaSettings({ userId }: { userId: string }) {
   const secret = !row.mfaEnabled && row.mfaSecret ? openSecret(row.mfaSecret) : null;
   const qr = secret ? await QRCode.toString(mfaUri(secret, row.email), { type: "svg", margin: 1, width: 200 }) : null;
   return (
-    <section className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
-      <h2 className="font-display text-2xl">Two-factor authentication</h2>
-      <p className="mt-1 text-sm text-navy/70">{row.mfaEnabled ? "On. Sign in with your password and a code from your authenticator app." : "Scan a QR code with an authenticator app, then enter the six-digit code to finish setup."}</p>
+    <section className={`${styles.card} ${styles.securityCard}`}>
+      <Smartphone className={styles.securityArt} aria-hidden />
+      <PanelHeading Icon={ShieldCheck} title="Two-factor authentication" />
+      <p className={styles.securityCopy}>{row.mfaEnabled ? "Enabled. Use your password and an authenticator code to sign in." : "Scan a QR code with an authenticator app, then enter the six-digit code to finish setup."}</p>
       {!row.mfaEnabled && !secret && <OpForm action={startMfaAction} submit="Set up authenticator" className="mt-4" />}
       {qr && (
         <div className="mt-4">
