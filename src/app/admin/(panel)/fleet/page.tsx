@@ -56,7 +56,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-4xl">Fleet &amp; calendar</h1><p className="mt-1 text-sm text-navy/70">Vehicle and driver assignments · India Standard Time</p></div>
+        <div><h1 className="font-display text-4xl">Fleet &amp; calendar</h1><p className="mt-1 text-sm text-navy/70">Schedule vehicles and drivers. All times are in IST.</p></div>
         {canOpenBookings && <Link href="/admin/bookings" className="btn-ghost !h-9 text-sm">Open bookings</Link>}
       </header>
 

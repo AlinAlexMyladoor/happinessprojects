@@ -1,0 +1,34 @@
+.page { min-width: 0; position: relative; isolation: isolate; }
+.page::before {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  inset: -2rem 0 auto 15%;
+  height: 8rem;
+  background: radial-gradient(ellipse at top right, #93baa285, #e6eee100 70%);
+  pointer-events: none;
+}
+.header { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: .7rem 1.5rem; }
+.header h1 { font-size: clamp(2.5rem, 5vw, 3.7rem); }
+.count, .kind { display: inline-flex; align-items: center; gap: .45rem; color: #13462e; background: #e1efdf; padding: .4rem .75rem; border-radius: 999px; }
+.count { font-size: .875rem; white-space: nowrap; }
+.kind { text-transform: capitalize; font-size: .82rem; font-weight: 600; }
+.filters { display: flex; align-items: stretch; gap: .7rem; margin-bottom: 1.25rem; }
+.search { display: flex; position: relative; align-items: center; flex: 1 1 18rem; min-width: 0; }
+.search > svg { position: absolute; left: .85rem; color: #174634; pointer-events: none; }
+.filters .search input { width: 100%; padding: .65rem 2.65rem .65rem 2.6rem; }
+.search button { position: absolute; right: .25rem; display: grid; place-items: center; width: 2.35rem; min-height: 2.35rem; color: #174634; border-radius: .5rem; }
+.search button:hover { background: #edf4ea; }
+.filters :is(input, select) { border-width: 1px; background-color: #fffdf8; min-height: 3rem; box-shadow: 0 2px 5px #153d2610; }
+.panel { overflow: hidden; border: 1px solid #d5ded5; border-radius: 1rem; background: #fffdf8; box-shadow: 0 .45rem 1.25rem #153d2610; }
+.panel thead th { color: #fffdf4; background: #08442e; }
+.panel th span, .received { display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; }
+.panel th svg { color: #f5cb69; }
+.panel tbody tr:nth-child(odd) { background-color: #faf7ec; }
+.panel select[name="stage"] { color: #145337; background-color: #eaf4e9; border-color: #cadcc9; border-radius: 999px; }
+.panel select[name="stage"]:has(option[value="pending"]:checked) { color: #864115; background-color: #fff2de; border-color: #ebc995; }
+.panel form button { border-radius: 999px; }
+.footer { display: flex; align-items: center; justify-content: space-between; padding: .65rem 1rem; border-top: 1px solid #d5ded5; font-size: .875rem; }
+.pagination { display: flex; align-items: center; gap: .4rem; }
+.pagination > * { display: grid; place-items: center; min-width: 2rem; min-height: 2rem; border: 1px solid #c9d9cd; border-radius: .5rem; }
+.pagination [aria-current] { background: #08442e; color: white; }

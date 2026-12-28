@@ -1,0 +1,84 @@
+.dashboard {
+  padding-bottom: 2rem;
+}
+
+.dashboard .heading {
+  font-size: clamp(2.5rem, 4vw, 3.75rem);
+}
+
+.heading::after {
+  content: "";
+  display: block;
+  width: min(65%, 10rem);
+  height: 3px;
+  margin-top: .45rem;
+  background: linear-gradient(90deg, #bd8e37, #e7c56b80, transparent);
+}
+
+.date, .arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #eef1e8;
+  color: #174634;
+}
+
+.date { gap: .55rem; padding: .65rem .95rem; font-size: .85rem; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(.85rem, 1.6vw, 1.5rem);
+  border: 1px solid #dce5db;
+  border-inline-start: 4px solid #418061;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse 54% 48% at 101% 118%, #cbded2 0 68%, transparent 69%),
+    radial-gradient(ellipse 72% 55% at 106% 114%, #eaf0e8 0 76%, transparent 77%),
+    #fff;
+  box-shadow: 0 .3rem 1rem #173c2710;
+  transition: box-shadow .2s, border-color .2s;
+}
+
+.card[data-tone="amber"] { border-inline-start-color: #e6ae55; }
+.card[data-tone="blue"] { border-inline-start-color: #3992a6; }
+.card:hover { box-shadow: 0 .5rem 1.25rem #173c2728; }
+
+.arrow { width: 2rem; height: 2rem; flex-shrink: 0; }
+
+.owner {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1rem, 2vw, 1.875rem);
+  border: 1px solid #1c4d38;
+  border-radius: 1.125rem;
+  color: #fffdf4;
+  background:
+    radial-gradient(ellipse 47% 100% at 85% 158%, #448068 0 73%, #d3ad58 74%, transparent 75%),
+    radial-gradient(ellipse 55% 170% at 100% 175%, #245540 0 70%, transparent 71%),
+    linear-gradient(115deg, #113e2f, #062d21 65%);
+  box-shadow: 0 .55rem 1.4rem #173c2725;
+}
+
+.ownerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  border: 1px solid #e3edaf40;
+  border-radius: .75rem;
+  padding: .65rem .85rem;
+  background: #ffffff14;
+  font-size: .875rem;
+}
+
+.ownerLink:hover { background: #ffffff29; }
+.card:focus-visible, .ownerLink:focus-visible { outline: 2px solid #94712d; outline-offset: 3px; }
+
+.card[data-tone="amber"] {
+  border-color: #d8af72;
+  border-inline-start: 4px solid #ac591f;
+  background: linear-gradient(153deg, #fff4df, #fffdf8 75%);
+}
+
+.card[data-tone="amber"] .arrow { background: #f4e5cb; color: #7a4119; }
