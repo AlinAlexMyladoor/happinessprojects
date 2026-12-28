@@ -1,18 +1,19 @@
 import { assignmentComplete, scheduledBookingStatuses } from "@/lib/admin-booking-stage";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowLeft, ArrowRight, BusFront, CalendarCheck, CircleCheck, Clock3, FileText, Info, Mail, Map, MessageCircle, Phone, Pencil, Trash2, UserRound, X } from "lucide-react";
-import styles from "./detail.module.css";
+import { ArrowLeft, ArrowRight, BusFront, CalendarCheck, CircleCheck, Clock3, FileText, Info, Mail, Map, MessageCircle, Phone, UserRound, X } from "lucide-react";
+import styles from "@/components/admin/record-detail.module.css";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/server/auth/session";
 import { db, nullOrMissing } from "@/server/db";
 import { fmtDate, fmtDateTime, maskPhone } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { whatsappLink } from "@/lib/whatsapp";
+import { EnquiryNote } from "@/components/admin/enquiry-note";
 import { BookingStage } from "@/components/admin/booking-stage";
 
 import { OpForm } from "@/components/admin/op-form";
-import { changeEnquiryNoteAction, convertAction, enquiryNoteAction } from "../../ops-actions";
+import { convertAction, enquiryNoteAction } from "../../ops-actions";
 
 export const metadata = { title: "Enquiry", robots: { index: false } };
 
@@ -23,7 +24,7 @@ function CardHeading({ Icon, title }: { Icon: LucideIcon; title: string }) {
 export default async function EnquiryPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("enquiries.read");
   const { id } = await params;
-  const e = await db().enquiry.findFirst({ where: { id, ...nullOrMissing("deletedAt") }, include: { customer: true, booking: { include: { assignments: { where: nullOrMissing("releasedAt"), select: { driverId: true, startAt: true, endAt: true } } } }, notes: { orderBy: { createdAt: "desc" } }, itinerary: { include: { stops: { orderBy: { position: "asc" } } } } } });
+  const e = await db().enquiry.findFirst({ where: { id, ...nullOrMissing("deletedAt") }, include: { customer: true, booking: { include: { assignments: { where: nullOrMissing("releasedAt"), select: { driverId: true, driverName: true, startAt: true, endAt: true } } } }, notes: { orderBy: { createdAt: "desc" } }, itinerary: { include: { stops: { orderBy: { position: "asc" } } } } } });
   if (!e) notFound();
   const contact = can(user.role, "customers.contact"); const write = can(user.role, "enquiries.write");
   const stageEditable = can(user.role, "bookings.write") && e.status !== "LOST";
@@ -76,27 +77,11 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
         {write && <section className={styles.card}>
           <CardHeading Icon={FileText} title="Internal notes" />
           <div className={styles.notes}>
-            {e.notes.length ? <ul className="space-y-2">{e.notes.map((note) => (
-              <li key={note.id} className={styles.note}>
-                <p>{note.body}</p>
-                <span>{fmtDateTime(note.createdAt)}</span>
-                <div className={styles.noteActions}>
-                  <details key={note.body}>
-                    <summary><Pencil size={14} aria-hidden /> Edit note</summary>
-                    <OpForm action={changeEnquiryNoteAction} hidden={{ id: e.id, noteId: note.id, operation: "edit" }} submit="Save changes" className={styles.noteForm}>
-                      <textarea name="body" required maxLength={2000} rows={2} defaultValue={note.body} aria-label="Edit note text" className="rounded-lg border border-navy/15 bg-white px-3 py-2 text-sm" />
-                    </OpForm>
-                  </details>
-                  <details>
-                    <summary><Trash2 size={14} aria-hidden /> Delete note</summary>
-                    <p className="mt-2 text-xs">Permanently delete this note?</p>
-                    <OpForm action={changeEnquiryNoteAction} hidden={{ id: e.id, noteId: note.id, operation: "delete" }} submit="Confirm delete" tone="danger" className="mt-2" />
-                  </details>
-                </div>
-              </li>
+            {e.notes.length ? <ul className={styles.noteList}>{e.notes.map((note) => (
+              <EnquiryNote key={note.id} enquiryId={e.id} noteId={note.id} body={note.body} date={fmtDateTime(note.createdAt)} />
             ))}</ul> : <p className="text-sm text-navy/70">No notes yet.</p>}
-            <OpForm action={enquiryNoteAction} hidden={{ id: e.id }} submit="Add note" resetOnSuccess className={styles.noteForm}>
-              <textarea name="body" required maxLength={2000} rows={2} aria-label="Note" placeholder="Add a private note…" className="rounded-lg border border-navy/15 bg-white px-3 py-2 text-sm" />
+            <OpForm action={enquiryNoteAction} hidden={{ id: e.id }} submit="Add note" resetOnSuccess className={styles.noteComposer}>
+              <textarea name="body" required maxLength={2000} rows={1} aria-label="Note" placeholder="Add a private note…" className="rounded-lg border border-navy/15 bg-white px-3 py-2 text-sm" />
             </OpForm>
           </div>
         </section>}

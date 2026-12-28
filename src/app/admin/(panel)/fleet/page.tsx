@@ -139,7 +139,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
               <li key={event.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <div className="flex gap-3">
                   <CalendarDays className="mt-1 h-4 w-4 shrink-0 text-emerald" aria-hidden />
-                  <div><p className="font-semibold">{event.vehicle.name}</p><p className="text-xs text-navy/70">{fmtDateTime(event.startAt)} – {fmtDateTime(event.endAt)} · {event.driver?.name ?? "Driver pending"}</p></div>
+                  <div><p className="font-semibold">{event.vehicle.name}</p><p className="text-xs text-navy/70">{fmtDateTime(event.startAt)} – {fmtDateTime(event.endAt)} · {event.driverName ?? event.driver?.name ?? "Driver pending"}</p></div>
                 </div>
                 {canOpenBookings && <Link href={bookingHref(event.booking.id)} className="text-sm font-semibold text-emerald hover:underline">{event.booking.ref} · Edit assignment</Link>}
               </li>

@@ -36,7 +36,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
     ] } : {}),
   };
   const [rows, total] = await Promise.all([
-    db().enquiry.findMany({ where, orderBy: { createdAt: "desc" }, take: PAGE, skip: (page - 1) * PAGE, include: { customer: { select: { name: true, phone: true } }, booking: { select: { id: true, status: true, dispatchPassengers: true, dispatchCostPaise: true, assignments: { where: nullOrMissing("releasedAt"), select: { driverId: true, startAt: true, endAt: true } } } } } }),
+    db().enquiry.findMany({ where, orderBy: { createdAt: "desc" }, take: PAGE, skip: (page - 1) * PAGE, include: { customer: { select: { name: true, phone: true } }, booking: { select: { id: true, status: true, dispatchPassengers: true, dispatchCostPaise: true, assignments: { where: nullOrMissing("releasedAt"), select: { driverId: true, driverName: true, startAt: true, endAt: true } } } } } }),
     db().enquiry.count({ where }),
   ]);
   const qs = (o: Record<string, string | undefined>) => { const u = new URLSearchParams(); for (const [k, v] of Object.entries({ q, status, ...o })) if (v) u.set(k, v); return `?${u}`; };

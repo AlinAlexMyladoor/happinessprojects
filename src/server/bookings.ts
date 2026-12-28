@@ -41,9 +41,19 @@ export async function transitionBooking(bookingId: string, to: BookingStatus, ac
 }
 
 /** Holds a vehicle for [startAt, endAt). Writing the shared documents forces concurrent allocations to retry. */
-export async function assignVehicle(bookingId: string, vehicleId: string, startAt: Date, endAt: Date, actorId: string, driverId?: string | null, stage?: CalendarStage) {
+export async function assignVehicle(bookingId: string, vehicleId: string, startAt: Date, endAt: Date, actorId: string, driverId?: string | null, stage?: CalendarStage, driverName?: string) {
   return transaction(async (tx) => {
-    const assignment = await placeAssignment(tx, bookingId, vehicleId, startAt, endAt, actorId, driverId);
+    const name = driverName?.trim();
+    if (name) {
+      const current = await tx.vehicleAssignment.findFirst({ where: { bookingId, ...active }, include: { driver: true } });
+      if (current?.driver && (current.driverName ?? current.driver.name) === name) {
+        driverId = current.driver.id;
+      } else {
+        const matches = await tx.driver.findMany({ where: { ...live, active: true, name: { equals: name, mode: "insensitive" } }, select: { id: true }, take: 2 });
+        driverId = matches.length === 1 ? matches[0].id : null;
+      }
+    }
+    const assignment = await placeAssignment(tx, bookingId, vehicleId, startAt, endAt, actorId, driverId, name);
     if (stage) await changeCalendarStage(tx, bookingId, stage, actorId);
     return assignment;
   });
@@ -68,7 +78,7 @@ export async function setCalendarStage(id: string, stage: CalendarStage, actorId
 }
 
 /** The shared assignment transaction serializes vehicle and driver holds. */
-async function placeAssignment(tx: Prisma.TransactionClient, bookingId: string, vehicleId: string, startAt: Date, endAt: Date, actorId: string, driverId?: string | null) {
+async function placeAssignment(tx: Prisma.TransactionClient, bookingId: string, vehicleId: string, startAt: Date, endAt: Date, actorId: string, driverId?: string | null, driverName?: string) {
   if (!(startAt < endAt)) throw new OpsError("Return time must be after pickup time.");
   const b = await tx.booking.findUnique({ where: { id: bookingId } });
   if (!b) throw new OpsError("Booking not found", "not_found");
@@ -93,7 +103,7 @@ async function placeAssignment(tx: Prisma.TransactionClient, bookingId: string, 
     throw new OpsError("That vehicle is already assigned for part of this period. Pick another vehicle or different dates.", "conflict");
   }
   await tx.vehicleAssignment.updateMany({ where: { bookingId, ...active }, data: { releasedAt: new Date() } });
-  const a = await tx.vehicleAssignment.create({ data: { bookingId, vehicleId, startAt, endAt, driverId: driverId || null } });
+  const a = await tx.vehicleAssignment.create({ data: { bookingId, vehicleId, startAt, endAt, driverId: driverId || null, driverName: driverName || null } });
   await tx.auditLog.create({ data: { actorId, action: "fleet.assign", entityType: "Booking", entityId: bookingId, meta: { vehicleId, driverId: driverId || null, startAt: startAt.toISOString(), endAt: endAt.toISOString() } } });
   return a;
 }

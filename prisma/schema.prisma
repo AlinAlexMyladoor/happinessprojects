@@ -224,6 +224,7 @@ model VehicleAssignment {
   booking    Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict)
   startAt    DateTime  @map("start_at")
   endAt      DateTime  @map("end_at")
+  driverName String?   @map("driver_name")
   driverId   String?   @map("driver_id")
   driver     Driver?   @relation(fields: [driverId], references: [id], onDelete: Restrict)
   releasedAt DateTime? @map("released_at")

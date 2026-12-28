@@ -460,6 +460,16 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 
 - The enquiry detail page fit without page-level scrolling at 1440 × 900, 1280 × 720, and 1024 × 640. In the localhost database, a temporary internal note was added, edited, deleted through the confirmation control, and verified absent after reloading.
 
+- In Chrome at 1280 × 720, the compact enquiry note composer fit beside Add note and the notes card fit without scrolling. Edit assignment opened the restyled booking detail page. Vehicle, driver and save controls were visible, and the page fit horizontally at 390 px.
+
+- Local Chrome verified that opening the Edit note dialog preserves the saved note row height at 1280 × 720. At 390 px, cancelling deletion kept the note and confirming deletion removed it.
+
+- Local Chrome verified the two primary assignment cards align at 1440 px and stack at 390 px. The main save actions stayed visible and cancellation was available after expanding Booking actions.
+
+- Local Chrome verified that a typed driver name survives a reload and that the saved assignment button dims beside Edit. The temporary name was restored. Finance fit at 390 px, and a generated duty slip was rendered to confirm the supplied letterhead, singular business name and updated contact strip.
+
+- Local Chrome verified the reference-based assignment layout at 1440 px and 390 px. Trip assignment aligned beside Booking actions and Finance on desktop, with Payments below. Cards stacked on mobile, and the duty slip link returned a PDF.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.

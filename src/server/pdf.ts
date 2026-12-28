@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, rgb, type PDFEmbeddedPage, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { db, nullOrMissing, transaction } from "./db";
 import { nextReference } from "./references";
@@ -17,6 +17,7 @@ const dt = (d?: Date | null, utc = false) => (d ? d.toLocaleDateString("en-IN", 
 
 class Doc {
   page!: PDFPage; y = 0;
+  private letterhead?: PDFEmbeddedPage;
   private constructor(readonly pdf: PDFDocument, readonly f: PDFFont, readonly b: PDFFont) {}
   static async create() {
     const pdf = await PDFDocument.create(); pdf.registerFontkit(fontkit);
@@ -26,13 +27,19 @@ class Doc {
   }
   async newPage(title: string, ref: string) {
     this.page = this.pdf.addPage([W, H]); const p = this.page;
-    const logo = await this.pdf.embedPng(await readFile(path.join(process.cwd(), "public", "brand", "logo-full-800.png")));
-    const h = 52, w = (logo.width / logo.height) * h; // keep the logo's own aspect ratio — never stretched
-    p.drawImage(logo, { x: M, y: H - M - h, width: w, height: h });
-    p.drawText(title.toUpperCase(), { x: W - M - this.b.widthOfTextAtSize(title.toUpperCase(), 17), y: H - M - 14, size: 17, font: this.b, color: EMERALD });
-    p.drawText(ref, { x: W - M - this.f.widthOfTextAtSize(ref, 10), y: H - M - 32, size: 10, font: this.f, color: GREY });
-    p.drawLine({ start: { x: M, y: H - M - h - 12 }, end: { x: W - M, y: H - M - h - 12 }, thickness: 1.5, color: GOLD });
-    this.y = H - M - h - 34;
+    if (!this.letterhead) {
+      const template = await readFile(path.join(process.cwd(), "assets", "letterhead.pdf"));
+      const [letterhead] = await this.pdf.embedPdf(template, [0]);
+      this.letterhead = letterhead;
+    }
+    p.drawPage(this.letterhead, { x: 0, y: 0, width: W, height: H });
+    const paper = rgb(.996, .996, .996);
+    p.drawRectangle({ x: 105, y: 794, width: 193, height: 22, color: paper });
+    p.drawText("HAPPINESS PROJECT", { x: 108, y: 797, size: 15, font: this.b, color: rgb(.02, .3, .37) });
+    p.drawText(title.toUpperCase(), { x: M, y: H - 111, size: 17, font: this.b, color: EMERALD });
+    p.drawText(ref, { x: W - M - this.f.widthOfTextAtSize(ref, 10), y: H - 109, size: 10, font: this.f, color: GREY });
+    p.drawLine({ start: { x: M, y: H - 123 }, end: { x: W - M, y: H - 123 }, thickness: 1.1, color: GOLD });
+    this.y = H - 145;
   }
   text(s: string, o: { x?: number; size?: number; bold?: boolean; color?: ReturnType<typeof rgb>; maxW?: number; gap?: number } = {}) {
     const size = o.size ?? 10, font = o.bold ? this.b : this.f, x = o.x ?? M, maxW = o.maxW ?? W - M - x;
@@ -46,11 +53,10 @@ class Doc {
   }
   footer(lines: string[], s: { name: string; phoneDisplay: string; email: string; city: string; region: string; streetAddress: string | null }) {
     const wrapped = lines.flatMap((l) => wrap(l, this.f, 8, W - 2 * M));
-    let y = 56 + wrapped.length * 11; // anchored above the rule, however many lines the notes wrap to
+    let y = 158 + wrapped.length * 11; // anchored above the rule, however many lines the notes wrap to
     for (const w of wrapped) { this.page.drawText(w, { x: M, y, size: 8, font: this.f, color: GREY }); y -= 11; }
-    this.page.drawLine({ start: { x: M, y: 46 }, end: { x: W - M, y: 46 }, thickness: 0.6, color: LINE });
-    const addr = [s.streetAddress, s.city, s.region].filter(Boolean).join(", ");
-    this.page.drawText(`${s.name} · ${addr} · ${s.phoneDisplay} · ${s.email}`, { x: M, y: 32, size: 8, font: this.f, color: EMERALD });
+    this.page.drawRectangle({ x: 18, y: 120, width: 393, height: 21, color: rgb(.996, .996, .996) });
+    this.page.drawText([s.phoneDisplay, s.email].filter(Boolean).join("    ·    "), { x: M, y: 129, size: 8.5, font: this.f, color: EMERALD });
   }
 }
 function wrap(s: string, font: PDFFont, size: number, maxW: number): string[] {
@@ -80,7 +86,7 @@ export async function quotationPdf(bookingId: string) {
   d.row([b.quoteNote?.split("\n")[0] || "Transport / services as discussed", inr(b.quotedPaise)], xs, { right: [1] });
   d.rule(); d.row(["Total quoted", inr(b.quotedPaise)], xs, { bold: true, right: [1] });
   if (b.advancePaise) d.row(["Advance requested to confirm", inr(b.advancePaise)], xs, { right: [1] });
-  d.footer(["This is a quotation, not a confirmed booking. A booking is confirmed only when Happiness Projects confirms it to you directly after the advance is received.", "Payments are accepted directly (cash, UPI or bank transfer) — we never ask you to pay through a link. Amounts are in Indian Rupees; tolls, parking and permits are as agreed in writing unless stated."], s);
+  d.footer(["This is a quotation, not a confirmed booking. A booking is confirmed only when Happiness Project confirms it to you directly after the advance is received.", "Payments are accepted directly (cash, UPI or bank transfer) — we never ask you to pay through a link. Amounts are in Indian Rupees; tolls, parking and permits are as agreed in writing unless stated."], s);
   return d.pdf.save();
 }
 
@@ -101,9 +107,12 @@ export async function invoicePdf(bookingId: string) {
   d.text(tripLine(e), { gap: 8 }); d.rule(); const xs = [M, W - M]; d.row(["Description", "Amount"], xs, { bold: true, right: [1] });
   d.row([b.quoteNote?.split("\n")[0] || "Transport / services as agreed", inr(b.quotedPaise)], xs, { right: [1] }); d.rule();
   d.row(["Total", inr(b.quotedPaise)], xs, { bold: true, right: [1] });
-  for (const p of b.payments) d.row([`Received ${dt(p.receivedOn, true)} · ${p.method.replace("_", " ").toLowerCase()} · ${p.receiptNo}`, `− ${inr(p.amountPaise)}`], xs, { right: [1] });
+  for (const p of b.payments) {
+    if (d.y < 275) await d.newPage("Invoice continued", invoiceNo);
+    d.row([`Received ${dt(p.receivedOn, true)} · ${p.method.replace("_", " ").toLowerCase()} · ${p.receiptNo}`, `− ${inr(p.amountPaise)}`], xs, { right: [1] });
+  }
   d.rule(); d.row(["Balance due", inr(balance)], xs, { bold: true, right: [1] });
-  d.footer(["Payments are recorded by Happiness Projects staff when received directly. This invoice does not include tax registration details; add them in Settings if your business is GST-registered."], s);
+  d.footer(["Payments are recorded by Happiness Project staff when received directly. This invoice does not include tax registration details; add them in Settings if your business is GST-registered."], s);
   return d.pdf.save();
 }
 
@@ -118,7 +127,7 @@ export async function receiptPdf(paymentId: string) {
   d.text(`Amount received: ${inr(p.amountPaise)}`, { bold: true, size: 15, color: EMERALD, gap: 10 });
   const received = others._sum.amountPaise ?? 0n;
   if (p.booking.quotedPaise != null) d.text(`Total booking value ${inr(p.booking.quotedPaise)} · received to date ${inr(received)} · balance ${inr(p.booking.quotedPaise - received)}`, { size: 9, color: GREY });
-  d.footer(["Thank you. This receipt acknowledges a payment recorded by Happiness Projects staff."], s);
+  d.footer(["Thank you. This receipt acknowledges a payment recorded by Happiness Project staff."], s);
   return d.pdf.save();
 }
 
@@ -126,7 +135,7 @@ export async function dutySlipPdf(bookingId: string) {
   const { b, s, e, c } = await load(bookingId);
   const a = b.assignments[0]; if (!a) throw new OpsError("Assign a vehicle before generating a duty slip.");
   const d = await Doc.create(); await d.newPage("Duty slip", b.ref);
-  d.kv([["Vehicle", `${a.vehicle.name}${a.vehicle.registration ? ` (${a.vehicle.registration})` : ""}`], ["Driver", a.driver ? `${a.driver.name} · ${a.driver.phone}` : "To be assigned"], ["Duty period", `${dt(a.startAt)} – ${dt(new Date(a.endAt.getTime() - 1))}`], ["Passenger", `${c.name} · ${c.phone}`], ["Passengers", String(e.passengers ?? "—")], ["Pickup", e.pickup ?? "—"], ["Pickup time", e.pickupTime ?? "—"], ["Destination", e.destination ?? "—"], ["Status", STATUS_LABEL[b.status]]]); d.y -= 10; d.rule();
+  d.kv([["Vehicle", `${a.vehicle.name}${a.vehicle.registration ? ` (${a.vehicle.registration})` : ""}`], ["Driver", a.driverName ?? a.driver?.name ?? "To be assigned"], ["Duty period", `${dt(a.startAt)} – ${dt(new Date(a.endAt.getTime() - 1))}`], ["Passenger", `${c.name} · ${c.phone}`], ["Passengers", String(e.passengers ?? "—")], ["Pickup", e.pickup ?? "—"], ["Pickup time", e.pickupTime ?? "—"], ["Destination", e.destination ?? "—"], ["Status", STATUS_LABEL[b.status]]]); d.y -= 10; d.rule();
   d.text("To be filled by driver", { bold: true, size: 11, gap: 10 });
   for (const l of ["Start odometer (km): ____________", "End odometer (km): ____________", "Start time: ____________   End time: ____________", "Tolls / parking (₹): ____________", "Remarks: ______________________________________________", "Passenger signature: ____________________"]) { d.text(l, { gap: 14 }); }
   d.footer(["Internal document — not an invoice. Drive safely and keep this slip with the vehicle."], s);
