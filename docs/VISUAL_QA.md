@@ -1,6 +1,12 @@
 
 # The Golden Journey · real-time verification
 
+## Admin reports · 28 December 2026
+
+- Checked the redesigned report in local Chrome with a temporary preview using synthetic owner and booking data at 1366, 1024, 768, 390 and 320 pixels wide. The document stayed within each viewport. Reviewed the totals, collection chart, fleet ranking and negative margin styling.
+- At 320 pixels, expanded the fleet, filtered bookings by customer, cleared a search with no matches and opened the previous month with no quoted bookings. Live database queries and authentication were outside this preview.
+- Ran the Journey interaction suite with `HP_SKIP_MATRIX=1`. It reported no errors.
+
 ## Admin workspace · 28 December 2026
 
 - Tested the local Next.js preview in Chrome at 1280 × 850 and 390 × 850 with synthetic owner and manager sessions and sample data. Checked Dashboard, Staff, Activity, Reports, Bookings, Enquiries, Follow-ups, Fleet, Finance and My account. The shared search input was absent. Reviewed the mobile menu, card layout, staff form and calendar dropdown.
