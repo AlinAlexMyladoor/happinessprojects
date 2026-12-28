@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight, FileText, Wallet, Receipt, TrendingUp, ArrowUpRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, FileText, Wallet, Receipt, TrendingUp } from "lucide-react";
 import { BookingList, FleetList } from "./lists";
 import { inr } from "./money";
 import Link from "next/link";
@@ -6,7 +6,7 @@ import { requirePermission } from "@/server/auth/session";
 import { db, nullOrMissing } from "@/server/db";
 import { can } from "@/lib/permissions";
 import { calendarRange, overlapDays, validDay } from "@/lib/calendar";
-import { fmtDate, fmtDateTime, istDay } from "@/lib/format";
+import { fmtDate, istDay } from "@/lib/format";
 import { scheduledBookingStatuses } from "@/lib/admin-booking-stage";
 
 export const metadata = { title: "Reports", robots: { index: false } };
@@ -19,15 +19,11 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
   const r = calendarRange("month", validDay(anchor) ? anchor : today);
   const from = new Date(`${r.start}T00:00:00+05:30`), to = new Date(from.getTime() + r.days * 86_400_000);
   const money = can(user.role, "finance.read");
-  const [vehicles, bookings, logins] = await Promise.all([
+  const [vehicles, bookings] = await Promise.all([
     db().vehicle.findMany({ where: { ...nullOrMissing("deletedAt"), status: { not: "ARCHIVED" } }, orderBy: { sort: "asc" }, include: { assignments: { where: { ...nullOrMissing("releasedAt"), booking: { status: { in: [...scheduledBookingStatuses] } }, startAt: { lt: to }, endAt: { gt: from } } } } }),
     money ? db().booking.findMany({ where: { status: { in: [...scheduledBookingStatuses] }, quotedPaise: { isSet: true, not: null }, assignments: { some: { ...nullOrMissing("releasedAt"), startAt: { lt: to }, endAt: { gt: from } } } }, include: { enquiry: { include: { customer: { select: { name: true } } } }, payments: { where: nullOrMissing("voidedAt"), select: { amountPaise: true } }, expenses: { where: nullOrMissing("voidedAt"), select: { amountPaise: true } }, assignments: { where: nullOrMissing("releasedAt"), orderBy: { startAt: "asc" }, take: 1 } } }) : Promise.resolve([]),
-    db().auditLog.findMany({ where: { action: "auth.login", createdAt: { gte: from, lt: to } }, orderBy: { createdAt: "desc" }, take: 30, select: { id: true, actorId: true, createdAt: true } }),
   ]);
-  const users = new Map((await db().adminUser.findMany({
-    where: { id: { in: logins.flatMap(({ actorId }) => actorId ? [actorId] : []) } },
-    select: { id: true, name: true, email: true },
-  })).map((member) => [member.id, member]));
+
   const fleet = vehicles.map(({ id, name, assignments }) => {
     const days = assignments.reduce((sum, trip) =>
       sum + overlapDays(trip.startAt, trip.endAt, r.start, r.days), 0);
@@ -112,24 +108,6 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
       </div>
 
       {money && <section className={panel}><BookingList key={r.start} rows={rows} /></section>}
-
-      <section className={`${panel} p-4 sm:p-6`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold">Recent sign-ins</h2>
-          <Link href="/admin/audit?view=signins" className="flex items-center gap-1 text-sm font-bold hover:underline">View sign-in history <ArrowUpRight size={16} /></Link>
-        </div>
-        <p className="text-sm text-slate-600">Latest 30 sign-ins in {r.label} (IST)</p>
-        <ul className="mt-3 divide-y divide-navy/10">
-          {logins.map((event) => {
-            const member = event.actorId ? users.get(event.actorId) : undefined;
-            return <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-              <div><strong>{member?.name ?? "Staff account"}</strong><p className="text-slate-600">{member?.email}</p></div>
-              <span>{fmtDateTime(event.createdAt)}</span>
-            </li>;
-          })}
-          {!logins.length && <li className="py-3 text-sm text-slate-600">No sign-ins this month.</li>}
-        </ul>
-      </section>
     </div>
   );
 }
