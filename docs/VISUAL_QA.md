@@ -446,6 +446,8 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 - Using temporary local staff accounts, verified owner MFA approval for account creation, an enrolment requirement before accessing the calendar, and later sign-in using the staff password plus authenticator code. The test removed the temporary accounts. Integration checks used a separate loopback database and the Journey smoke check passed.
 - In local Chrome at mobile width, booking staff added a calendar trip with a driver, times, passengers, and private cost. The trip was hidden on the calendar while Pending and appeared after saving Confirmed. A staff session was denied Reports and Finance, and the owner could open both and see the staff sign-in history. MongoDB integration checks also covered duplicate submissions and clashing vehicle holds.
 
+- Signed-in local Chrome verified that Pending rows hide Edit assignment, Confirmed rows display it, and saving a confirmed status places the success message below the controls. Assignment completion checks covered missing driver, active assignment, cost and passenger count.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.

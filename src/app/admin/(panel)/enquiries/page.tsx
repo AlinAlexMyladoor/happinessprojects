@@ -1,3 +1,4 @@
+import { assignmentComplete } from "@/lib/admin-booking-stage";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, FileText, Inbox, ListChecks, Tag, UserRound, Users } from "lucide-react";
 import { EnquiryFilters } from "./filters";
@@ -35,7 +36,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
     ] } : {}),
   };
   const [rows, total] = await Promise.all([
-    db().enquiry.findMany({ where, orderBy: { createdAt: "desc" }, take: PAGE, skip: (page - 1) * PAGE, include: { customer: { select: { name: true, phone: true } }, booking: { select: { id: true, status: true } } } }),
+    db().enquiry.findMany({ where, orderBy: { createdAt: "desc" }, take: PAGE, skip: (page - 1) * PAGE, include: { customer: { select: { name: true, phone: true } }, booking: { select: { id: true, status: true, dispatchPassengers: true, dispatchCostPaise: true, assignments: { where: nullOrMissing("releasedAt"), select: { driverId: true, startAt: true, endAt: true } } } } } }),
     db().enquiry.count({ where }),
   ]);
   const qs = (o: Record<string, string | undefined>) => { const u = new URLSearchParams(); for (const [k, v] of Object.entries({ q, status, ...o })) if (v) u.set(k, v); return `?${u}`; };
@@ -58,7 +59,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
               <td className="p-3 font-semibold"><Link className="text-emerald hover:underline" href={`/admin/enquiries/${e.id}`}>{e.ref}</Link></td>
               <td className="p-3">{e.customer.name}{showContact && <span className="block text-xs text-navy/60">{e.customer.phone}</span>}</td>
               <td><span className={styles.kind}>{e.kind.toLowerCase()}</span></td><td><span className={styles.received}><CalendarDays size={15} aria-hidden /> {fmtDateTime(e.createdAt)}</span></td>
-              <td className="p-3">{e.status === "LOST" ? <span className="text-sm text-navy/70">Closed</span> : <BookingStage id={e.booking?.id ?? e.id} target={e.booking ? "booking" : "enquiry"} status={e.booking?.status} editable={can(user.role, "bookings.write")} bookingHref={e.booking && can(user.role, "bookings.read") ? `/admin/bookings/${e.booking.id}#dispatch` : undefined} />}</td></tr>))}
+              <td className="p-3">{e.status === "LOST" ? <span className="text-sm text-navy/70">Closed</span> : <BookingStage id={e.booking?.id ?? e.id} target={e.booking ? "booking" : "enquiry"} status={e.booking?.status} editable={can(user.role, "bookings.write")} complete={!!e.booking && assignmentComplete(e.booking, e.passengers)} bookingHref={e.booking && can(user.role, "bookings.read") ? `/admin/bookings/${e.booking.id}#dispatch` : undefined} />}</td></tr>))}
             {rows.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-navy/60">No enquiries match your search and status.</td></tr>}
           </tbody>
         </table>

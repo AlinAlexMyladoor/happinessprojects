@@ -1,3 +1,4 @@
+import { assignmentComplete } from "@/lib/admin-booking-stage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/server/auth/session";
@@ -15,7 +16,7 @@ export const metadata = { title: "Enquiry", robots: { index: false } };
 export default async function EnquiryPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("enquiries.read");
   const { id } = await params;
-  const e = await db().enquiry.findFirst({ where: { id, ...nullOrMissing("deletedAt") }, include: { customer: true, booking: true, notes: { orderBy: { createdAt: "desc" } }, itinerary: { include: { stops: { orderBy: { position: "asc" } } } } } });
+  const e = await db().enquiry.findFirst({ where: { id, ...nullOrMissing("deletedAt") }, include: { customer: true, booking: { include: { assignments: { where: nullOrMissing("releasedAt"), select: { driverId: true, startAt: true, endAt: true } } } }, notes: { orderBy: { createdAt: "desc" } }, itinerary: { include: { stops: { orderBy: { position: "asc" } } } } } });
   if (!e) notFound();
   const contact = can(user.role, "customers.contact"); const write = can(user.role, "enquiries.write");
   const stageEditable = can(user.role, "bookings.write") && e.status !== "LOST";
@@ -53,7 +54,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
           <h2 className="font-display text-2xl">Booking status</h2>
           <div className="mt-3">
             <BookingStage id={e.booking?.id ?? e.id} target={e.booking ? "booking" : "enquiry"} status={e.booking?.status} editable={stageEditable}
-              bookingHref={e.booking && can(user.role, "bookings.read") ? `/admin/bookings/${e.booking.id}#dispatch` : undefined} />
+              complete={!!e.booking && assignmentComplete(e.booking, e.passengers)} bookingHref={e.booking && can(user.role, "bookings.read") ? `/admin/bookings/${e.booking.id}#dispatch` : undefined} />
           </div>
           {!e.booking && stageEditable && <OpForm action={convertAction} hidden={{ id: e.id }} submit="Prepare booking" tone="ghost" className="mt-3" />}
         </div>
