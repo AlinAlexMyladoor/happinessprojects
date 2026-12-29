@@ -43,19 +43,19 @@ export default async function Staff() {
           <PanelHeading Icon={Users} title={`Staff accounts (${staff.length})`} />
           <Link href="/admin/audit?view=signins" className={styles.linkButton}>View sign-in history <ArrowRight size={16} aria-hidden /></Link>
         </div>
-        <div className={styles.tableScroll}>
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead><tr><th>Name and email</th><th>Role</th><th>Access</th><th>Last sign-in (IST)</th></tr></thead>
-            <tbody className="divide-y divide-navy/10">
+        <div className={`admin-record-region ${styles.tableScroll}`}>
+          <table role="table" className="w-full min-w-[640px] text-left text-sm">
+            <thead role="rowgroup"><tr role="row"><th>Name and email</th><th>Role</th><th>Access</th><th>Last sign-in (IST)</th></tr></thead>
+            <tbody role="rowgroup" className="divide-y divide-navy/10">
               {staff.map(member => (
-                <tr key={member.id}>
-                  <td><strong>{member.name}</strong><div className="text-navy/65">{member.email}</div></td>
-                  <td className="capitalize">{member.role.replaceAll("_", " ").toLowerCase()}</td>
-                  <td><span className={styles.pill}>{!member.active ? "Inactive" : member.mfaEnabled ? "Active" : "Setup pending"}</span></td>
-                  <td>{member.lastLoginAt ? fmtDateTime(member.lastLoginAt) : "Never"}</td>
+                <tr role="row" key={member.id}>
+                  <td role="cell" data-field="Name and email" data-full><strong>{member.name}</strong><div className="text-navy/65">{member.email}</div></td>
+                  <td role="cell" data-field="Role" className="capitalize">{member.role.replaceAll("_", " ").toLowerCase()}</td>
+                  <td role="cell" data-field="Access"><span className={styles.pill}>{!member.active ? "Inactive" : member.mfaEnabled ? "Active" : "Setup pending"}</span></td>
+                  <td role="cell" data-field="Last sign-in (IST)" data-full>{member.lastLoginAt ? fmtDateTime(member.lastLoginAt) : "Never"}</td>
                 </tr>
               ))}
-              {!staff.length && <tr><td colSpan={4}><div className={styles.empty}><Users size={66} aria-hidden />Your staff accounts will appear here.</div></td></tr>}
+              {!staff.length && <tr role="row"><td role="cell" data-full colSpan={4}><div className={styles.empty}><Users size={66} aria-hidden />Your staff accounts will appear here.</div></td></tr>}
             </tbody>
           </table>
         </div>

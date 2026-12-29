@@ -1,3 +1,4 @@
+import { assignmentHref } from "@/lib/admin-assignment-route";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CalendarCheck, CalendarDays, CarFront, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
@@ -54,7 +55,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
   const href = (nextView: CalView, date: string) => `/admin/fleet?${new URLSearchParams({ view: nextView, d: date, ...(selected ? { vehicle: selected.id } : {}) })}`;
   const days = Array.from({ length: gridDays }, (_, i) => addDays(gridStart, i));
   const actionClass = "grid h-9 w-9 place-items-center rounded-lg border border-navy/15 text-emerald hover:bg-ivory";
-  const bookingHref = (id: string) => `/admin/bookings/${id}#dispatch`;
+  const bookingHref = (id: string) => assignmentHref(id, "fleet");
 
   return (
     <div className={styles.page}>

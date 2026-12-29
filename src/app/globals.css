@@ -178,3 +178,33 @@
 @media (forced-colors: active) {
   .admin-panel main select { appearance: auto; background-image: none; }
 }
+
+/* The record tables keep their column layout when there is room for the actions. */
+.admin-record-region { container-type: inline-size; }
+@container (max-width: 780px) {
+  .admin-panel .admin-record-region table,
+  .admin-panel .admin-record-region tbody { display: block; width: 100%; min-width: 0; }
+  .admin-panel .admin-record-region thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .admin-panel .admin-record-region tbody tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .75rem; padding: .9rem .8rem;
+  }
+  .admin-panel .admin-record-region tbody td {
+    display: block; min-width: 0; padding: 0; overflow-wrap: anywhere; white-space: normal;
+  }
+  .admin-panel .admin-record-region td[data-full] { grid-column: 1 / -1; }
+  .admin-panel .admin-record-region td[data-field]::before {
+    display: block; margin-bottom: .2rem; color: #476256; content: attr(data-field); font-size: .7rem; font-weight: 700;
+  }
+  .admin-panel .admin-record-region td[data-field="Status"] { padding-top: .45rem; border-top: 1px solid #dce5d9; }
+  .admin-panel .admin-record-region td[data-field] > span { white-space: normal; }
+  .admin-panel .admin-record-region td[data-field] svg { flex-shrink: 0; }
+  .admin-panel .admin-record-region td[colspan] { padding: .65rem 0; }
+}
+
+@media (max-width: 767px) {
+  .admin-panel > aside { position: sticky; top: 0; z-index: 20; }
+  .admin-panel #admin-menu { max-height: min(65dvh, 28rem); overflow-y: auto; overscroll-behavior: contain; }
+  .admin-panel main [id] { scroll-margin-top: 5.5rem; }
+}

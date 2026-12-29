@@ -1,4 +1,5 @@
 "use server";
+import { assignmentHref } from "@/lib/admin-assignment-route";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -60,7 +61,7 @@ export async function changeEnquiryNoteAction(_: OpState, fd: FormData) {
 export async function convertAction(_: OpState, fd: FormData) {
   return wrap(async () => { const u = await authorize("bookings.write");
     const p = z.object({ id }).parse(Object.fromEntries(fd));
-    const b = await convertEnquiry(p.id, u.id); revalidatePath("/admin", "layout"); redirect(`/admin/bookings/${b.id}`); });
+    const b = await convertEnquiry(p.id, u.id); revalidatePath("/admin", "layout"); redirect(assignmentHref(b.id, "enquiries")); });
 }
 export async function transitionAction(_: OpState, fd: FormData) {
   return wrap(async () => { const u = await authorize("bookings.write");
@@ -111,15 +112,15 @@ export async function releaseAction(_: OpState, fd: FormData) {
 export async function calendarStageAction(_: OpState, fd: FormData) {
   return wrap(async () => {
     const user = await authorize("bookings.write");
-    const input = z.object({ id, target: z.enum(["booking", "enquiry"]), stage }).parse(Object.fromEntries(fd));
+    const input = z.object({ id, target: z.enum(["booking", "enquiry"]), stage, origin: z.enum(["enquiries", "bookings"]).default("bookings") }).parse(Object.fromEntries(fd));
     if (input.target === "enquiry") {
       const booking = await convertEnquiry(input.id, user.id);
       revalidatePath("/admin", "layout");
-      redirect(`/admin/bookings/${booking.id}${input.stage === "confirmed" ? "?confirm=1" : ""}#dispatch`);
+      redirect(assignmentHref(booking.id, "enquiries", input.stage === "confirmed"));
     }
     await setCalendarStage(input.id, input.stage, user.id);
     revalidatePath("/admin", "layout");
-    if (input.stage === "pending") redirect(`/admin/bookings/${input.id}#dispatch`);
+    if (input.stage === "pending") redirect(assignmentHref(input.id, input.origin));
     return { ok: "Confirmed and added to the calendar." };
   });
 }
@@ -139,6 +140,6 @@ export async function createCalendarTripAction(_: OpState, fd: FormData) {
     const [startAt, endAt] = range(input);
     const booking = await createCalendarTrip({ ...input, phone, startAt, endAt, actorId: actor.id });
     revalidatePath("/admin", "layout");
-    redirect(`/admin/bookings/${booking.id}#dispatch`);
+    redirect(assignmentHref(booking.id, "fleet"));
   });
 }
