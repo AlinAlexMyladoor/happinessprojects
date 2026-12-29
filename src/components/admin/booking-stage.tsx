@@ -5,9 +5,9 @@ import { scheduledBookingStatuses, type CalendarStage } from "@/lib/admin-bookin
 import { OpForm } from "./op-form";
 
 export function BookingStage({
-  id, target, status, editable, bookingHref, complete = false,
+  id, target, status, editable, bookingHref, complete = false, origin = "bookings",
 }: {
-  id: string; target: "booking" | "enquiry"; status?: string | null; editable: boolean; bookingHref?: string; complete?: boolean;
+  id: string; target: "booking" | "enquiry"; status?: string | null; editable: boolean; bookingHref?: string; complete?: boolean; origin?: "bookings" | "enquiries";
 }) {
   const confirmed = scheduledBookingStatuses.some((value) => value === status);
   const value: CalendarStage = confirmed ? "confirmed" : "pending";
@@ -21,7 +21,7 @@ export function BookingStage({
     </Link>
   );
   return (
-    <OpForm action={calendarStageAction} hidden={{ id, target }} submit="Save status" size="compact" secondaryAction={edit} className="flex flex-wrap items-center gap-1.5">
+    <OpForm action={calendarStageAction} hidden={{ id, target, origin }} submit="Save status" size="compact" secondaryAction={edit} className="flex flex-wrap items-center gap-1.5">
       <select aria-label="Booking status" name="stage" defaultValue={value} className="h-9 rounded-lg border border-navy/15 bg-white px-2 text-sm">
         <option value="pending">Pending</option><option value="confirmed">Confirmed</option>
       </select>

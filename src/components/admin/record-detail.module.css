@@ -223,3 +223,9 @@
   .financeTotal dd { font-size: clamp(.9rem, 1.45vw, 1.25rem); }
   .quoteForm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.9fr); gap: .5rem; }
 }
+
+@media (max-width: 360px) {
+  .assignmentDates { grid-template-columns: minmax(0, 1fr); }
+  .noteComposer { grid-template-columns: minmax(0, 1fr); }
+  .noteComposer > button { justify-self: end; }
+}

@@ -1,3 +1,4 @@
+import { assignmentOrigin } from "@/lib/admin-assignment-route";
 import { fromPaise } from "@/lib/money";
 import Link from "next/link";
 import { ArrowLeft, CalendarCheck, CarFront, ClipboardList, CreditCard, Download, FileText, Plane, Wallet } from "lucide-react";
@@ -18,15 +19,34 @@ const inr = (n: number | string | { toString(): string }) => `₹${Number(n.toSt
 
 export const metadata = { title: "Booking", robots: { index: false } };
 
-export default async function BookingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ confirm?: string }> }) {
+export default async function BookingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ confirm?: string; from?: string }> }) {
   const user = await requirePermission("bookings.read");
   const { id } = await params;
-  const confirm = (await searchParams).confirm === "1";
-  const b = await db().booking.findUnique({ where: { id }, include: { payments: { orderBy: { createdAt: "desc" } }, expenses: { where: nullOrMissing("voidedAt"), orderBy: { createdAt: "desc" } }, enquiry: { include: { customer: true } }, assignments: { where: nullOrMissing("releasedAt"), include: { vehicle: true, driver: true } } } });
+  const query = await searchParams;
+  const confirm = query.confirm === "1";
+  const origin = assignmentOrigin(query.from);
+  const money = can(user.role, "finance.read");
+  const finW = can(user.role, "finance.write");
+  const write = can(user.role, "bookings.write");
+  const assign = can(user.role, "fleet.assign");
+  const [b, fin, vehicles] = await Promise.all([
+    db().booking.findUnique({
+      where: { id },
+      include: {
+        payments: money ? { orderBy: { createdAt: "desc" } } : false,
+        expenses: money ? { where: nullOrMissing("voidedAt"), orderBy: { createdAt: "desc" } } : false,
+        enquiry: { include: { customer: true } },
+        assignments: { where: nullOrMissing("releasedAt"), include: { vehicle: true, driver: true } },
+      },
+    }),
+    money ? bookingFinance(id) : null,
+    assign ? db().vehicle.findMany({
+      where: { ...nullOrMissing("deletedAt"), status: "ACTIVE" }, orderBy: { sort: "asc" },
+      select: { id: true, name: true, seats: true },
+    }) : [],
+  ]);
   if (!b) notFound();
-  const fin = await bookingFinance(b.id); const money = can(user.role, "finance.read"); const finW = can(user.role, "finance.write"); const today = new Date().toISOString().slice(0, 10);
-  const vehicles = await db().vehicle.findMany({ where: { ...nullOrMissing("deletedAt"), status: "ACTIVE" }, orderBy: { sort: "asc" } });
-  const write = can(user.role, "bookings.write"); const assign = can(user.role, "fleet.assign");
+  const today = istDay(new Date());
   const active = b.assignments[0]; const e = b.enquiry;
   const sd = e.startDate ? e.startDate.toISOString().slice(0, 10) : ""; const ed = e.endDate ? e.endDate.toISOString().slice(0, 10) : sd;
   const bookingActions = write ? nextStatuses(b.status) : [];
@@ -34,7 +54,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
   return (
     <div className={styles.assignmentPage}>
       <header id="dispatch" className={styles.dispatchHeader}>
-        <Link href="/admin/bookings" className={styles.back}><ArrowLeft size={17} aria-hidden /> Bookings</Link>
+        <Link href={origin.href} className={styles.back}><ArrowLeft size={17} aria-hidden /> {origin.label}</Link>
         <div className={styles.dispatchIdentity}>
           <h1 className="font-display">{b.ref}</h1>
           <Link href={`/admin/enquiries/${e.id}`}>{e.customer.name}</Link>
@@ -72,7 +92,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
         </section>
       )}
 
-      {money && <section className={styles.card}><h2 className={`font-display ${styles.cardHeading}`}><span><Wallet size={22} aria-hidden /></span><strong>Finance</strong></h2>
+      {fin && <section className={styles.card}><h2 className={`font-display ${styles.cardHeading}`}><span><Wallet size={22} aria-hidden /></span><strong>Finance</strong></h2>
         <dl className={styles.financeTotals}>{[["Quoted", fin.quoted], ["Received", fin.received], ["Balance", fin.balance], ["Costs", fin.costs]].map(([k, v]) => <div key={String(k)} className={styles.financeTotal}><dt className="text-xs text-navy/60">{k}</dt><dd className="font-bold">{v == null ? "—" : inr(v as number)}</dd></div>)}</dl>
         {can(user.role, "quotations.write") && b.status !== "CANCELLED" && <OpForm dimAfterSave action={quoteAction} hidden={{ id: b.id }} submit={b.quotedPaise == null ? "Save quote" : "Update quote"} className={`${styles.financeForm} ${styles.quoteForm}`}><label className="text-xs">Quoted ₹<input name="quoted" required inputMode="decimal" defaultValue={b.quotedPaise == null ? "" : fromPaise(b.quotedPaise)} className={fieldCls} /></label><label className="text-xs">Advance ₹<input name="advance" inputMode="decimal" defaultValue={b.advancePaise == null ? "" : fromPaise(b.advancePaise)} className={fieldCls} /></label><label className="text-xs">Line description<input name="note" maxLength={300} defaultValue={b.quoteNote ?? ""} placeholder="e.g. 12-seater, Thrissur–Munnar, 3 days" className={fieldCls} /></label></OpForm>}
         <div className={styles.documentLinks}>{b.quotedPaise != null && can(user.role, "quotations.write") && <a href={`/admin/documents/quotation/${b.id}`} target="_blank" rel="noopener"><FileText size={15} aria-hidden /> Quotation PDF</a>}{b.quotedPaise != null && <a href={`/admin/documents/invoice/${b.id}`} target="_blank" rel="noopener"><FileText size={15} aria-hidden /> Invoice PDF</a>}{active && <a href={`/admin/documents/duty-slip/${b.id}`} target="_blank" rel="noopener"><FileText size={15} aria-hidden /> Duty slip PDF</a>}</div>

@@ -59,23 +59,23 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
         <button className={styles.linkButton}><Filter size={16} aria-hidden /> Filter</button>
       </form>
       <div className={`${styles.card} ${styles.tableCard}`}>
-        <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Account activity results">
-        <table className="w-full min-w-[680px] text-left text-sm">
-          <thead><tr><th>Time (IST)</th><th>Account</th><th>Activity</th><th>{signins ? "IP address" : "Record"}</th></tr></thead>
-          <tbody className="divide-y divide-navy/10">
+        <div className={`admin-record-region ${styles.tableScroll}`} tabIndex={0} role="region" aria-label="Account activity results">
+        <table role="table" className="w-full min-w-[680px] text-left text-sm">
+          <thead role="rowgroup"><tr role="row"><th>Time (IST)</th><th>Account</th><th>Activity</th><th>{signins ? "IP address" : "Record"}</th></tr></thead>
+          <tbody role="rowgroup" className="divide-y divide-navy/10">
             {visible.map(row => {
               const member = row.actorId ? members.get(row.actorId) : undefined;
               const ip = row.meta && typeof row.meta === "object" && "ip" in row.meta ? row.meta.ip : null;
               return (
-                <tr key={row.id}>
-                  <td className="whitespace-nowrap">{row.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
-                  <td>{member ? <><strong>{member.name}</strong><p className="text-navy/65">{member.email}</p><span className={`capitalize ${styles.pill}`}>{member.role.replaceAll("_", " ").toLowerCase()}</span></> : row.actorId ? "Former account" : "System or visitor"}</td>
-                  <td><span className={styles.pill}>{outcomes[row.action] ?? row.action.replace(/[._]/g, " ")}</span></td>
-                  <td className="text-navy/70">{signins ? (typeof ip === "string" ? ip : "Unavailable") : `${row.entityType} · ${row.entityId.slice(0, 10)}`}</td>
+                <tr role="row" key={row.id}>
+                  <td role="cell" data-field="Time (IST)" data-full className="whitespace-nowrap">{row.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
+                  <td role="cell" data-field="Account" data-full>{member ? <><strong>{member.name}</strong><p className="text-navy/65">{member.email}</p><span className={`capitalize ${styles.pill}`}>{member.role.replaceAll("_", " ").toLowerCase()}</span></> : row.actorId ? "Former account" : "System or visitor"}</td>
+                  <td role="cell" data-field="Activity"><span className={styles.pill}>{outcomes[row.action] ?? row.action.replace(/[._]/g, " ")}</span></td>
+                  <td role="cell" data-field={signins ? "IP address" : "Record"} className="text-navy/70">{signins ? (typeof ip === "string" ? ip : "Unavailable") : `${row.entityType} · ${row.entityId.slice(0, 10)}`}</td>
                 </tr>
               );
             })}
-            {!rows.length && <tr><td colSpan={4} className="text-center">No activity matches these filters.</td></tr>}
+            {!rows.length && <tr role="row"><td role="cell" data-full colSpan={4} className="text-center">No activity matches these filters.</td></tr>}
           </tbody>
         </table>
         </div>

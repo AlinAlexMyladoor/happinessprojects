@@ -1,3 +1,4 @@
+import { assignmentHref } from "@/lib/admin-assignment-route";
 import { assignmentComplete, scheduledBookingStatuses } from "@/lib/admin-booking-stage";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
@@ -69,8 +70,8 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
         <section className={styles.card}>
           <CardHeading Icon={CalendarCheck} title="Booking status" />
           <div className={styles.booking}>
-            <BookingStage id={e.booking?.id ?? e.id} target={e.booking ? "booking" : "enquiry"} status={e.status === "LOST" ? "CANCELLED" : e.booking?.status} editable={stageEditable}
-              complete={!!e.booking && assignmentComplete(e.booking, e.passengers)} bookingHref={e.booking && can(user.role, "bookings.read") ? `/admin/bookings/${e.booking.id}#dispatch` : undefined} />
+            <BookingStage origin="enquiries" id={e.booking?.id ?? e.id} target={e.booking ? "booking" : "enquiry"} status={e.status === "LOST" ? "CANCELLED" : e.booking?.status} editable={stageEditable}
+              complete={!!e.booking && assignmentComplete(e.booking, e.passengers)} bookingHref={e.booking && can(user.role, "bookings.read") ? assignmentHref(e.booking.id, "enquiries") : undefined} />
             {!e.booking && stageEditable && <OpForm action={convertAction} hidden={{ id: e.id }} submit="Prepare booking" tone="ghost" />}
           </div>
         </section>

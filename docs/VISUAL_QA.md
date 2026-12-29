@@ -474,6 +474,10 @@ The RTX 2050 and mobile hardware remain unverified. The environment provided Swi
 
 - Local Chrome verified that Finance, Staff, Activity, and My account fit at 1440 px and 390 px. Finance CSV returned a CSV response, Staff linked to Sign-in history, Activity pagination preserved the selected view, and the password control switched between masked and visible without submitting the form.
 
+- Local Chrome verified that the assignment editor highlights the matching sidebar item and shows the matching return link for Enquiries, Bookings, and Fleet & calendar origin URLs, including after reload.
+
+- The ten admin menu pages and both record detail pages were checked in local Chrome at 320, 390, 768, and 1440 px. No page overflow or browser errors occurred. Enquiries, Bookings, Staff, and Activity used cards at phone widths. The mobile touch check covered navigation, live enquiry filters, the pending assignment redirect with its originating highlight, and creating, completing, and reopening a temporary follow-up. The production build and all 116 tests passed with an isolated database.
+
 ## Reproduce locally
 
 Use Node.js with Playwright available. Set `HP_PLAYWRIGHT` to its module path when it is installed outside the project and `HP_CHROME` to a compatible browser executable when needed. The script permits only a loopback server.

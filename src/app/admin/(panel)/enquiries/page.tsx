@@ -1,3 +1,4 @@
+import { assignmentHref } from "@/lib/admin-assignment-route";
 import { assignmentComplete } from "@/lib/admin-booking-stage";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, FileText, Inbox, ListChecks, Tag, UserRound, Users } from "lucide-react";
@@ -48,19 +49,19 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
       </header>
       <RecordFilters section="enquiries" query={q} status={status} />
       <div className={styles.panel}>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Enquiries table">
-        <table className="w-full min-w-[740px] text-left text-sm">
-          <thead><tr>{[
+        <div className="admin-record-region overflow-x-auto" tabIndex={0} role="region" aria-label="Enquiries table">
+        <table role="table" className="w-full min-w-[740px] text-left text-sm">
+          <thead role="rowgroup"><tr role="row">{[
             { label: "Reference", Icon: FileText }, { label: "Customer", Icon: UserRound },
             { label: "Type", Icon: Tag }, { label: "Received", Icon: Inbox }, { label: "Status", Icon: ListChecks },
           ].map(({ label, Icon }) => <th key={label} scope="col"><span><Icon size={17} aria-hidden /> {label}</span></th>)}</tr></thead>
-          <tbody className="divide-y divide-navy/10">
-            {rows.map((e) => (<tr key={e.id} className="hover:bg-ivory/60">
-              <td className="p-3 font-semibold"><Link className="text-emerald hover:underline" href={`/admin/enquiries/${e.id}`}>{e.ref}</Link></td>
-              <td className="p-3">{e.customer.name}{showContact && <span className="block text-xs text-navy/60">{e.customer.phone}</span>}</td>
-              <td><span className={styles.kind}>{e.kind.toLowerCase()}</span></td><td><span className={styles.received}><CalendarDays size={15} aria-hidden /> {fmtDateTime(e.createdAt)}</span></td>
-              <td className="p-3">{e.status === "LOST" ? <span className="text-sm text-navy/70">Closed</span> : <BookingStage id={e.booking?.id ?? e.id} target={e.booking ? "booking" : "enquiry"} status={e.booking?.status} editable={can(user.role, "bookings.write")} complete={!!e.booking && assignmentComplete(e.booking, e.passengers)} bookingHref={e.booking && can(user.role, "bookings.read") ? `/admin/bookings/${e.booking.id}#dispatch` : undefined} />}</td></tr>))}
-            {rows.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-navy/60">No enquiries match your search and status.</td></tr>}
+          <tbody role="rowgroup" className="divide-y divide-navy/10">
+            {rows.map((e) => (<tr role="row" key={e.id} className="hover:bg-ivory/60">
+              <td role="cell" data-field="Reference" className="font-semibold"><Link className="text-emerald hover:underline" href={`/admin/enquiries/${e.id}`}>{e.ref}</Link></td>
+              <td role="cell" data-field="Customer">{e.customer.name}{showContact && <span className="block text-xs text-navy/60">{e.customer.phone}</span>}</td>
+              <td role="cell" data-field="Type"><span className={styles.kind}>{e.kind.toLowerCase()}</span></td><td role="cell" data-field="Received"><span className={styles.received}><CalendarDays size={15} aria-hidden /> {fmtDateTime(e.createdAt)}</span></td>
+              <td role="cell" data-field="Status" data-full>{e.status === "LOST" ? <span className="text-sm text-navy/70">Closed</span> : <BookingStage origin="enquiries" id={e.booking?.id ?? e.id} target={e.booking ? "booking" : "enquiry"} status={e.booking?.status} editable={can(user.role, "bookings.write")} complete={!!e.booking && assignmentComplete(e.booking, e.passengers)} bookingHref={e.booking && can(user.role, "bookings.read") ? assignmentHref(e.booking.id, "enquiries") : undefined} />}</td></tr>))}
+            {rows.length === 0 && <tr role="row"><td role="cell" data-full colSpan={5} className="p-8 text-center text-navy/60">No enquiries match your search and status.</td></tr>}
           </tbody>
         </table>
         </div>

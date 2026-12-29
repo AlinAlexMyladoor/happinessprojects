@@ -74,7 +74,7 @@ describe.skipIf(!url)("booking operations (database)", () => {
     const { b } = await bookingFor(7);
     const v2 = await dbm.db().vehicle.create({ data: { slug: `${tag}-m`, name: "In workshop", seats: 7, status: "MAINTENANCE" } });
     await expect(ops.assignVehicle(b.id, v2.id, ...R("2027-06-01T00:00:00Z", "2027-06-02T00:00:00Z"), "actor")).rejects.toThrow(/not available/);
-    await expect(ops.assignVehicle(b.id, vehicleId, ...R("2027-06-02T00:00:00Z", "2027-06-01T00:00:00Z"), "actor")).rejects.toThrow(/after start/);
+    await expect(ops.assignVehicle(b.id, vehicleId, ...R("2027-06-02T00:00:00Z", "2027-06-01T00:00:00Z"), "actor")).rejects.toThrow(/return time must be after pickup time/i);
     const results = await Promise.allSettled([ops.transitionBooking(b.id, "UNDER_REVIEW", "a"), ops.transitionBooking(b.id, "UNDER_REVIEW", "b")]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect(await dbm.db().bookingStatusHistory.count({ where: { bookingId: b.id, toStatus: "UNDER_REVIEW" } })).toBe(1);

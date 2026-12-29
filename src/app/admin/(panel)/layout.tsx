@@ -40,19 +40,13 @@ export default async function PanelLayout({
   return (
     <div className="admin-panel min-h-dvh bg-[#f6f7f3] text-navy md:flex">
       <aside className="flex flex-col bg-[#0c3528] bg-[radial-gradient(ellipse_at_bottom_left,#1b5341,transparent_65%)] text-ivory md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 lg:w-64">
-        <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-3.5 md:border-b md:border-white/10 md:py-5">
+        <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-3.5 pr-20 md:border-b md:border-white/10 md:py-5 md:pr-4">
           <Logo
             variant="mark"
             tone="light"
             className="min-w-0 [&>span>span:first-child]:text-xs [&>span>span:last-child]:text-[.56rem]"
           />
 
-          <Link
-            href="/admin/account"
-            className="shrink-0 text-xs font-semibold text-gold underline-offset-4 hover:underline md:hidden"
-          >
-            My account
-          </Link>
         </div>
 
         <AdminNavigation>
@@ -72,6 +66,9 @@ export default async function PanelLayout({
           <Link href="/" className="flex shrink-0 items-center gap-2.5 px-3 py-3 text-sm text-white/80 hover:text-white md:mt-auto">
             <ArrowUpRight className="h-4 w-4" aria-hidden /> View website
           </Link>
+          <div className="md:hidden">
+            <AdminNavLink href="/admin/account"><Users className="h-4 w-4 shrink-0" aria-hidden /> My account</AdminNavLink>
+          </div>
           <form action={logoutAction} className="md:hidden">
             <button className="flex items-center gap-2 whitespace-nowrap px-3 text-sm text-gold"><LogOut className="h-4 w-4" /> Sign out</button>
           </form>

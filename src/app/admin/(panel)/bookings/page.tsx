@@ -1,3 +1,4 @@
+import { assignmentHref } from "@/lib/admin-assignment-route";
 import Link from "next/link";
 import { CalendarDays, Car, ChevronLeft, ChevronRight, FileText, ListChecks, UserRound } from "lucide-react";
 import { requirePermission } from "@/server/auth/session";
@@ -57,26 +58,26 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
       </header>
       <RecordFilters section="bookings" query={q} status={status} />
       <div className={styles.panel}>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Bookings table">
-          <table className="w-full min-w-[740px] text-left text-sm">
-            <thead><tr>{[
+        <div className="admin-record-region overflow-x-auto" tabIndex={0} role="region" aria-label="Bookings table">
+          <table role="table" className="w-full min-w-[740px] text-left text-sm">
+            <thead role="rowgroup"><tr role="row">{[
               { label: "Reference", Icon: FileText }, { label: "Customer", Icon: UserRound },
               { label: "Trip date", Icon: CalendarDays }, { label: "Vehicle", Icon: Car }, { label: "Status", Icon: ListChecks },
             ].map(({ label, Icon }) => <th key={label} scope="col"><span><Icon size={17} aria-hidden /> {label}</span></th>)}</tr></thead>
-            <tbody className="divide-y divide-navy/10">
+            <tbody role="rowgroup" className="divide-y divide-navy/10">
               {rows.map((b) => (
-                <tr key={b.id}>
-                  <td className="font-semibold">
+                <tr role="row" key={b.id}>
+                  <td role="cell" data-field="Reference" className="font-semibold">
                     <Link className="text-emerald hover:underline" href={`/admin/bookings/${b.id}`}>{b.ref}</Link>
                     {b.enquiry.source === "booking" && <span className="block text-xs font-normal text-navy/65">Website · {b.enquiry.ref}</span>}
                   </td>
-                  <td>{b.enquiry.customer.name}{showContact && <span className="block text-xs text-navy/60">{b.enquiry.customer.phone}</span>}</td>
-                  <td><span className={styles.received}><CalendarDays size={15} aria-hidden /> {fmtDate(b.enquiry.startDate, true)}</span></td>
-                  <td>{b.assignments[0] ? <span className={styles.kind}>{b.assignments[0].vehicle.name}</span> : <span className="text-navy/60">Unassigned</span>}</td>
-                  <td><BookingStage id={b.id} target="booking" status={b.status} editable={editable} complete={assignmentComplete(b, b.enquiry.passengers)} bookingHref={`/admin/bookings/${b.id}#dispatch`} /></td>
+                  <td role="cell" data-field="Customer">{b.enquiry.customer.name}{showContact && <span className="block text-xs text-navy/60">{b.enquiry.customer.phone}</span>}</td>
+                  <td role="cell" data-field="Trip date"><span className={styles.received}><CalendarDays size={15} aria-hidden /> {fmtDate(b.enquiry.startDate, true)}</span></td>
+                  <td role="cell" data-field="Vehicle">{b.assignments[0] ? <span className={styles.kind}>{b.assignments[0].vehicle.name}</span> : <span className="text-navy/60">Unassigned</span>}</td>
+                  <td role="cell" data-field="Status" data-full><BookingStage id={b.id} target="booking" status={b.status} editable={editable} complete={assignmentComplete(b, b.enquiry.passengers)} bookingHref={assignmentHref(b.id, "bookings")} /></td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-navy/60">No bookings match your search and status.</td></tr>}
+              {rows.length === 0 && <tr role="row"><td role="cell" data-full colSpan={5} className="p-8 text-center text-navy/60">No bookings match your search and status.</td></tr>}
             </tbody>
           </table>
         </div>
