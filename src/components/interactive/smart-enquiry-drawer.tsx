@@ -19,7 +19,7 @@ const ADDONS = [
 ] as const;
 
 const FIELD_CLS =
-  "mt-1.5 h-11 w-full rounded-xl border border-navy/15 bg-white px-3.5 text-sm text-navy outline-none transition focus:border-teal focus:ring-2 focus:ring-teal/20 aria-[invalid=true]:border-coral";
+  "mt-1.5 h-11 w-full min-w-0 rounded-xl border border-navy/15 bg-white px-3.5 text-base sm:text-sm text-navy outline-none transition focus:border-teal focus:ring-2 focus:ring-teal/20 aria-[invalid=true]:border-coral";
 const LABEL_CLS = "block text-[11px] font-semibold uppercase tracking-wider text-navy/70";
 const ENQUIRY_VISUALS = {
   TOUR: { src: "/journey/services/tours.webp", alt: "A traveller looking across Kerala's misty green tea hills", eyebrow: "Explore Kerala", title: "Journeys worth remembering" },
@@ -229,7 +229,7 @@ export function SmartEnquiryDrawer() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2 }}
-                className="relative h-32 shrink-0 overflow-hidden sm:h-36"
+                className="relative h-[min(8rem,23dvh)] shrink-0 overflow-hidden sm:h-[min(9rem,23dvh)]"
               >
                 <Image
                   src={visual.src}
@@ -247,7 +247,7 @@ export function SmartEnquiryDrawer() {
               </motion.div>
             </AnimatePresence>
 
-            <div className="flex-1 overflow-y-auto overscroll-y-contain px-5 py-5 pb-safe sm:px-6">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4 pb-safe sm:px-6">
               {state.status === "done" ? (
                 <div role="status" className="rounded-2xl bg-white p-6 text-center shadow-soft ring-1 ring-navy/5">
                   <CheckCircle2 className="mx-auto h-12 w-12 text-teal" />
@@ -367,7 +367,7 @@ export function SmartEnquiryDrawer() {
                           <option value="custom-kerala-journey">Custom Kerala Journey</option>
                         </select>
                       </label>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                         <label className={LABEL_CLS}>
                           {t.enquiry.travelDate}
                           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={FIELD_CLS} />
@@ -398,7 +398,7 @@ export function SmartEnquiryDrawer() {
 
                   {tab === "VEHICLE" && (
                     <div className="space-y-3 rounded-2xl border border-navy/10 bg-white p-3.5">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                         <label className={LABEL_CLS}>
                           {t.enquiry.pickup} *
                           <input value={pickup} onChange={(e) => setPickup(e.target.value)} aria-invalid={!!err.pickup} className={FIELD_CLS} />
@@ -416,7 +416,7 @@ export function SmartEnquiryDrawer() {
                           {err.destination && <span className="mt-1 block text-[11px] normal-case text-coral-600">{err.destination}</span>}
                         </label>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                         <label className={LABEL_CLS}>
                           {t.enquiry.travelDate} *
                           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-invalid={!!err.startDate} className={FIELD_CLS} />
@@ -427,7 +427,7 @@ export function SmartEnquiryDrawer() {
                           <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={FIELD_CLS} />
                         </label>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                         <label className={LABEL_CLS}>
                           {t.enquiry.pickupTime}
                           <input type="time" value={pickupTime} onChange={(e) => setPickupTime(e.target.value)} className={FIELD_CLS} />
@@ -445,7 +445,7 @@ export function SmartEnquiryDrawer() {
                           />
                         </label>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                         <label className={LABEL_CLS}>
                           {t.enquiry.vehicle}
                           <select value={vehicleSlug} onChange={(e) => setVehicleSlug(e.target.value)} className={FIELD_CLS}>
@@ -489,7 +489,7 @@ export function SmartEnquiryDrawer() {
                         </select>
                         {err.eventCategory && <span className="mt-1 block text-[11px] normal-case text-coral-600">{err.eventCategory}</span>}
                       </label>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                         <label className={LABEL_CLS}>
                           {t.enquiry.travelDate}
                           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={FIELD_CLS} />
@@ -508,7 +508,7 @@ export function SmartEnquiryDrawer() {
                           />
                         </label>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                         <label className={LABEL_CLS}>
                           {t.enquiry.eventLocation}
                           <input

@@ -21,6 +21,14 @@ function Stage({ rig, loaded, failed, software, compact }: WorldProps & { softwa
       sent.current = true;
       requestAnimationFrame(loaded);
     }
+    const pixels = Math.max(1, size.width * size.height);
+    if (compact) {
+      // Avoid reallocating the framebuffer at the start and end of each swipe.
+      const budget = software ? 240000 : 580000;
+      const dpr = Math.min(software ? .85 : 1.05, window.devicePixelRatio, Math.sqrt(budget / pixels));
+      if (Math.abs(gl.getPixelRatio() - dpr) > .015) setDpr(dpr);
+      return;
+    }
     const s = samples.current;
     if (!rig.current.paused && s.count < 42) {
       s.total += Math.min(0.2, dt);
@@ -35,10 +43,9 @@ function Stage({ rig, loaded, failed, software, compact }: WorldProps & { softwa
       s.last = rig.current.progress;
     }
     const moving = !rig.current.paused && now < s.movingUntil;
-    const pixels = size.width * size.height;
     const budget = software ? (moving ? 125000 : 610000) : moving ? 670000 : 1250000;
     const cap = mobile && moving ? 0.85 : software ? 1 : s.slow ? 1.15 : 1.35;
-    const dpr = Math.min(cap, window.devicePixelRatio, Math.sqrt(budget / Math.max(1, pixels)));
+    const dpr = Math.min(cap, window.devicePixelRatio, Math.sqrt(budget / pixels));
     if (Math.abs(gl.getPixelRatio() - dpr) > 0.015) setDpr(dpr);
   });
   return (

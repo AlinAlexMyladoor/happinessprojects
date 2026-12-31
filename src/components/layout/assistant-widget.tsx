@@ -75,7 +75,7 @@ async function translate(strings: string[], language: AssistantLanguage, signal:
   return translated;
 }
 
-const roundControl = "grid h-9 w-9 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+const roundControl = "grid h-11 w-11 shrink-0 place-items-center rounded-full sm:h-9 sm:w-9 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 const linkClass = "inline-flex items-center gap-1.5 rounded-full border border-gold bg-ivory-50 px-3 py-1.5 text-xs font-semibold text-emerald hover:bg-emerald/5 focus-visible:outline focus-visible:outline-2";
 const replyAvatar = "mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold/40 bg-ivory text-emerald";
 const replyBubble = "w-fit rounded-2xl border border-navy/15 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-navy shadow-sm";
@@ -129,7 +129,7 @@ export function AssistantWidget() {
   }, [assistantOpen]);
 
   useEffect(() => {
-    if (assistantOpen && thread.current) thread.current.scrollTop = thread.current.scrollHeight;
+    if (assistantOpen && thread.current) thread.current.scrollTop = messages.length ? thread.current.scrollHeight : 0;
   }, [messages, assistantOpen, busy]);
 
   async function changeLanguage(next: AssistantLanguage) {
@@ -316,27 +316,26 @@ export function AssistantWidget() {
                 <p className={replyBubble}>{translating ? ui.translating : ui.thinking}</p>
               </div>
             )}
+            {(suggestions.length > 0 || pageLinks.length > 0) && (
+              <div className="flex flex-wrap items-start gap-1.5 border-t border-navy/10 pt-3">
+                {suggestions.map((suggestion, index) => (
+                  <button key={index} type="button" onClick={() => send(suggestion)} disabled={busy || translating || voice.listening}
+                    className="min-h-10 max-w-full rounded-2xl bg-white px-2.5 py-1.5 text-left text-xs font-medium text-emerald ring-1 ring-navy/15 hover:bg-ivory disabled:opacity-50">
+                    {suggestion}
+                  </button>
+                ))}
+                {pageLinks.map((destination) => {
+                  const { href, label } = assistantDestinations[destination];
+                  return (
+                    <Link key={destination} href={href} onClick={() => setAssistantOpen(false)} className={linkClass}>
+                      {pageLabels[label] ?? label}
+                      <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0" />
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
-
-          {(suggestions.length > 0 || pageLinks.length > 0) && (
-            <div className="flex shrink-0 flex-wrap gap-1.5 border-t border-navy/10 px-4 py-2">
-              {suggestions.map((suggestion, index) => (
-                <button key={index} type="button" onClick={() => send(suggestion)} disabled={busy || translating || voice.listening}
-                  className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-emerald ring-1 ring-navy/15 hover:bg-ivory disabled:opacity-50">
-                  {suggestion}
-                </button>
-              ))}
-              {pageLinks.map((destination) => {
-                const { href, label } = assistantDestinations[destination];
-                return (
-                  <Link key={destination} href={href} onClick={() => setAssistantOpen(false)} className={linkClass}>
-                    {pageLabels[label] ?? label}
-                    <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0" />
-                  </Link>
-                );
-              })}
-            </div>
-          )}
 
           <form onSubmit={(event) => { event.preventDefault(); void send(text); }} className="shrink-0 border-t border-navy/10 bg-white p-3">
             <div className="flex items-end gap-2 rounded-full border border-gold bg-ivory-50 p-1.5 focus-within:border-emerald">

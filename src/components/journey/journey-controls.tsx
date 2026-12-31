@@ -24,7 +24,7 @@ interface JourneyHeaderProps {
 export function JourneyHeader({ onHome, standalone = false, disableHover = false }: JourneyHeaderProps) {
   const pathname = usePathname();
   return (
-    <header className={standalone ? "gj-header gj-theme gj-header-standalone" : "gj-header"}>
+    <header className={standalone ? "gj-header gj-site-header gj-theme gj-header-standalone" : "gj-header gj-site-header"}>
       <Link className="gj-brand" href="/" onClick={onHome} aria-label="Happiness Project home">
         <Logo variant="lockup" />
       </Link>

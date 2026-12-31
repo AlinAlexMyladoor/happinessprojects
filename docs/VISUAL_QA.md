@@ -1,6 +1,26 @@
 
 # The Golden Journey · real-time verification
 
+## Mobile control checks · 31 December 2026
+
+- Tapped the Home chapter, service, autoplay, return-home and booking controls at 320 × 568, 390 × 844 and 844 × 390. A swipe on the WhatsApp backdrop left the page at the same scroll position after the fix. Verified draft editing, clipboard copy and the outgoing link with a local interception.
+- Retested Services taps and swipes, Fleet cards, Contact directions and enquiries, and the Booking wizard and print action. Checked staff search, filters, pending assignment navigation, follow-up actions, password visibility and finance CSV export with local data.
+- Exercised Concierge dictation, sending, language switching, mute and reply playback at 390 × 844 and 568 × 320 with intercepted assistant responses and browser audio fixtures.
+- At 390 × 844, the 95th percentile frame interval during the local Chrome scroll sample was 17 ms across 54 frames. Chrome touch emulation ran on a desktop machine.
+
+## Site-wide mobile layout · 31 December 2026
+
+- Checked Home, Fleet, Services, Booking, Contact and staff sign-in in local Chrome at 320 × 568, 390 × 844, 568 × 320, 844 × 390 and 768 × 1024. The shared header, forms and navigation fit the document width at each size.
+- Swiped horizontally through Services and reversed native page scroll. Checked the compact landscape scaling fallback, all three service details, vehicle browsing, directions, the embedded map and Travel Concierge. Completed the Booking wizard at 320, 390 and 768 pixels and confirmed Contact enquiry feedback with intercepted submissions.
+- Checked the authenticated staff navigation, dashboard, calendar, reports, finance, staff, activity, account and enquiry and booking records at 320, 390, 768 and 844 pixels. Used touch to switch calendar views and filter vehicles. Verified the driver and first-time setup layouts with temporary local accounts.
+- TypeScript, all 116 tests with an isolated database, and all 15 Journey interaction and fallback checks passed. The Journey screenshot matrix covered 390, 768 and 1440 pixels.
+
+## Home mobile layout · 31 December 2026
+
+- Reviewed Opening, Tours, Vehicles and Events at 320 × 568, 390 × 844, 568 × 320, 844 × 390 and 768 × 1024 in local Chrome with touch emulation. Checked portrait title centring, header and chapter bar alignment, equal touch targets, and clearance between enquiry buttons and bottom controls in short landscape.
+- Opened and closed all three enquiry drawers with touch input. Swiped forward and back through the vehicle scene at 390 × 844, verified that the canvas backing size stayed stable, and opened Travel Concierge from the contact dock.
+- Ran the Journey verification matrix at 1440, 390 and 768 pixels. All 15 interaction and fallback checks passed, including reduced motion, unavailable WebGL and intercepted enquiry submissions. Browser and rendering checks used desktop Chrome with emulation.
+
 ## Admin reports · 28 December 2026
 
 - Checked the redesigned report in local Chrome with a temporary preview using synthetic owner and booking data at 1366, 1024, 768, 390 and 320 pixels wide. The document stayed within each viewport. Reviewed the totals, collection chart, fleet ranking and negative margin styling.

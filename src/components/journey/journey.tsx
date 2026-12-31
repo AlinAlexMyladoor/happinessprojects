@@ -15,6 +15,7 @@ import { chapters, loopStart, clamp, copy, ease, segment, fallbacks, type Chapte
 import type { Rig } from "./flight";
 import dynamic from "next/dynamic";
 import "./journey.css";
+import "./journey-mobile.css";
 import "@fontsource-variable/cormorant-garamond/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource-variable/manrope/wght.css";
@@ -50,7 +51,7 @@ const aliases: Record<string, Chapter> = {
 };
 
 export function Journey({ estimator }: { estimator: ReactNode }) {
-  const { catalog, enquiryOpen, whatsappModal } = useSiteState();
+  const { catalog, assistantOpen, enquiryOpen, whatsappModal } = useSiteState();
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const sync = useRef<() => void>(() => {});
@@ -138,6 +139,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
   const [panel, setPanel] = useState<PanelRequest | null>(null);
+  const overlayOpen = !!panel || assistantOpen || enquiryOpen || whatsappModal.open;
   const ribbonFrame = useRef<Rig>({ progress: 0, paused: false, x: 0, y: 0, turn: 0 });
   const drag = useRef<{ id: number; x: number; y: number; turn: number; rotating: boolean } | null>(null);
   const go = useCallback(
@@ -182,7 +184,11 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   }, [close, enquiryOpen, panel, whatsappModal.open]);
 
   useEffect(() => {
-    if (!autoPlay || paused || reduced || panel) return;
+    if (overlayOpen) {
+      setAutoPlay(false);
+      return;
+    }
+    if (!autoPlay || paused || reduced) return;
     const node = track.current;
     const host = stage.current;
     if (!node || !host) return;
@@ -204,19 +210,20 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     };
     const cancel = () => setAutoPlay(false);
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === " " && e.target instanceof Element && e.target.closest(".gj-motion")) return;
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) cancel();
     };
     window.addEventListener("wheel", cancel, { passive: true });
-    window.addEventListener("touchstart", cancel, { passive: true });
+    window.addEventListener("touchmove", cancel, { passive: true });
     window.addEventListener("keydown", onKey);
     raf = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("wheel", cancel);
-      window.removeEventListener("touchstart", cancel);
+      window.removeEventListener("touchmove", cancel);
       window.removeEventListener("keydown", onKey);
     };
-  }, [autoPlay, paused, reduced, panel]);
+  }, [autoPlay, paused, reduced, overlayOpen]);
 
   useEffect(() => {
     const host = stage.current;
@@ -306,7 +313,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.style.setProperty("--gj-clip", still ? "0%" : `${(1 - reveal) * 27 + (1 - conceal) * 29}%`);
 
       ribbonFrame.current.progress = still ? chapters[idx].stop : p;
-      ribbonFrame.current.paused = still || locked.current;
+      ribbonFrame.current.paused = still || overlayOpen || locked.current;
       ribbonFrame.current.invalidate?.();
     }
 
@@ -366,7 +373,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.removeEventListener("pointermove", pointer);
       host.removeEventListener("pointerleave", resetPointer);
     };
-  }, [mobile, preview, paused, wrapToOpening]);
+  }, [mobile, preview, paused, overlayOpen, wrapToOpening]);
 
   const initialGo = useRef(go);
   useEffect(() => {
@@ -410,7 +417,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         className="gj-stage"
         ref={stage}
         data-light="true"
-        data-paused={paused || reduced}
+        data-paused={paused || reduced || overlayOpen}
         data-entered={!mobile && (ready || failed) && introDone}
         data-chapter={scene.id}
         data-renderer={failed || (mobile && reduced) ? "fallback" : ready ? "webgl" : "loading"}
@@ -453,7 +460,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         {showWorld && (
           <div className="gj-world" aria-hidden="true">
             <StageBoundary failed={failure}>
-              <World rig={ribbonFrame} loaded={success} failed={failure} still={paused || reduced || !!panel} />
+              <World rig={ribbonFrame} loaded={success} failed={failure} still={paused || reduced || overlayOpen} />
             </StageBoundary>
           </div>
         )}

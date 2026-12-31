@@ -767,3 +767,37 @@ a.channelAction:hover {
     font-size: 1.05rem;
   }
 }
+
+@media (max-width: 650px) {
+  .layout {
+    width: calc(100% - var(--gj-mobile-left) - var(--gj-mobile-right));
+    gap: .8rem;
+  }
+
+  .intro { margin-block: 1rem; }
+  .intro h1 { text-wrap: balance; }
+  .channels { gap: .55rem; }
+  .channel {
+    min-width: 0;
+    padding: .7rem;
+    border-radius: .95rem;
+  }
+  .channelCopy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .channelCopy .channelAction { margin-top: auto; padding-top: .25rem; }
+  .channelCopy a.channelAction { justify-content: flex-start; min-height: 36px; }
+  .panel { padding: .95rem; }
+  .panelHeading :global(.gj-float-btn) { flex: 0 0 44px; width: 44px; height: 44px; }
+  .map { display: block; min-height: clamp(9.5rem, 29svh, 14rem); }
+  .actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+@media (max-width: 365px) {
+  .channels { grid-template-columns: minmax(0, 1fr); }
+  .channel { flex-direction: row; align-items: flex-start; gap: .65rem; }
+  .channel .icon { width: 2rem; }
+  .actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media screen and (max-width: 960px) and (orientation: landscape) and (max-height: 575px) {
+  .map { display: block; min-height: 9rem; }
+}

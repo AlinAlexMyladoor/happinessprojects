@@ -55,3 +55,14 @@
 .passwordField button { display: grid; place-items: center; position: absolute; inset: auto .1rem .1rem auto; width: 2.6rem; min-height: 2.55rem; color: #235841; border-radius: .55rem; }
 .passwordField button:hover { background: #edf4eb; }
 .passwordField button:focus-visible { outline: 2px solid #337651; }
+
+@media (max-width: 479px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .metric { display: grid; grid-template-rows: auto 1fr; align-items: start; gap: .38rem; padding: .7rem; }
+  .metric > div { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+  .metric dd { margin-top: auto; padding-top: .35rem; }
+  .metricIcon { width: 1.8rem; }
+  .metricIcon svg { width: 16px; height: 16px; }
+  .tableFooter { padding-inline: .75rem; }
+  .tableFooter :is(a, [aria-current]) { min-width: 2.45rem; min-height: 2.75rem; }
+}

@@ -89,7 +89,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
 
       <section aria-label="Dispatch calendar" className={`${styles.card} ${styles.calendar}`}>
         <div className={styles.toolbar}>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={styles.period}>
             <Link href={href(view, today)} className="rounded-lg border border-navy/15 px-3 py-2 text-sm font-semibold text-emerald hover:bg-ivory">Today</Link>
             <Link href={href(view, range.prev)} className={actionClass} aria-label="Previous period"><ChevronLeft className="h-4 w-4" aria-hidden /></Link>
             <Link href={href(view, range.next)} className={actionClass} aria-label="Next period"><ChevronRight className="h-4 w-4" aria-hidden /></Link>
@@ -101,7 +101,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
             ))}
           </div>
         </div>
-        <form action="/admin/fleet" className="flex flex-wrap items-center gap-2 border-b border-navy/10 px-3 py-2.5 sm:px-4">
+        <form action="/admin/fleet" className={styles.vehicleFilter}>
           <input type="hidden" name="view" value={view} /><input type="hidden" name="d" value={anchor} />
           <label className="text-sm font-semibold" htmlFor="calendar-vehicle">Vehicle</label>
           <select id="calendar-vehicle" name="vehicle" defaultValue={selected?.id ?? ""} className="max-w-full rounded-lg border border-navy/15 bg-white p-1.5 text-sm">
@@ -119,7 +119,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
                 const events = assignments.filter((item) => item.startAt < midnight(addDays(date, 1)) && item.endAt > midnight(date));
                 const outside = view === "month" && date.slice(0, 7) !== range.start.slice(0, 7);
                 return (
-                  <div key={date} className={`min-w-0 border-b border-r border-navy/10 p-1 sm:p-2 ${view === "week" ? "min-h-40" : "min-h-[5.5rem]"} ${outside ? "bg-[#f6f7f3]" : ""}`}>
+                  <div key={date} className={`${styles.dateCell} min-w-0 border-b border-r border-navy/10 p-1 sm:p-2 ${view === "week" ? "min-h-40" : "min-h-[5.5rem]"} ${outside ? "bg-[#f6f7f3]" : ""}`}>
                     <Link aria-label={date} aria-current={date === today ? "date" : undefined} href={href("day", date)} className={`mb-1 grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${date === today ? "bg-[#0a4831] text-white" : outside ? "text-navy/50 hover:bg-ivory" : "hover:bg-ivory"}`}>{Number(date.slice(-2))}</Link>
                     <div className="space-y-1">
                       {events.slice(0, 3).map((event) => {
