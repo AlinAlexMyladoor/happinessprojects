@@ -11,11 +11,11 @@ export default async function StaffSetup() {
   if (!user.mfaRequired || user.mfaEnabled) redirect("/admin");
   return (
     <main className="mx-auto max-w-xl space-y-4 p-4 sm:p-8">
-      <header className="flex items-baseline justify-between gap-3">
-        <h1 className="font-display text-3xl">Finish staff setup</h1>
-        <form action={logoutAction}><button className="text-sm font-semibold text-emerald hover:underline">Sign out</button></form>
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-balance font-display text-[clamp(1.6rem,6vw,1.875rem)] leading-tight">Finish staff setup</h1>
+        <form action={logoutAction} className="shrink-0"><button className="min-h-11 whitespace-nowrap px-2 text-sm font-semibold text-emerald hover:underline">Sign out</button></form>
       </header>
-      <p className="text-sm text-navy/70">{user.email}</p>
+      <p className="break-all text-sm text-navy/70">{user.email}</p>
       <MfaSettings userId={user.id} />
     </main>
   );

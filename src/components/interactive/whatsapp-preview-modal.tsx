@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, ExternalLink, MessageCircle, X } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { useI18n } from "@/lib/i18n/context";
@@ -10,6 +10,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 export function WhatsappPreviewModal() {
   const { catalog, whatsappModal, closeWhatsappPreview } = useSiteState();
   const { t } = useI18n();
+  const reducedMotion = useReducedMotion();
   const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -37,21 +38,22 @@ export function WhatsappPreviewModal() {
       {whatsappModal.open && (
         <div
           className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-4"
+          data-whatsapp-preview=""
           role="dialog"
           aria-modal="true"
           aria-label={t.whatsapp.title}
         >
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0 }}
             onClick={closeWhatsappPreview}
-            className="fixed inset-0 bg-emerald-950/70 backdrop-blur-sm"
+            className="fixed inset-0 touch-none bg-emerald-950/70 sm:backdrop-blur-sm"
           />
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: 16 }}
             transition={{ duration: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
             className="relative z-10 w-full max-w-lg max-lg:max-h-[94dvh] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:pb-5 rounded-t-3xl bg-ivory-50 p-5 text-navy shadow-lift pb-safe sm:rounded-3xl sm:p-6"
           >
@@ -69,7 +71,7 @@ export function WhatsappPreviewModal() {
                 type="button"
                 onClick={closeWhatsappPreview}
                 aria-label={t.whatsapp.cancel}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-navy/15 bg-white text-navy hover:bg-cream"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-navy/15 bg-white text-navy hover:bg-cream"
               >
                 <X className="h-4 w-4" />
               </button>

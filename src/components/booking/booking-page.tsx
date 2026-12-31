@@ -359,7 +359,7 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
                       </fieldset>
                       <div className={styles.tripSelect}>
                         <Field label="Trip type" icon={Luggage}>
-                          <select value={trip.tripType} onChange={(e) => updateTrip("tripType", e.target.value)}>
+                          <select aria-label="Trip type" value={trip.tripType} onChange={(e) => updateTrip("tripType", e.target.value)}>
                             {tripTypes.map(({ label }) => <option key={label}>{label}</option>)}
                           </select>
                         </Field>

@@ -202,9 +202,14 @@ export function ServicesGallery() {
     if (CSS.supports("transform", "scale(calc(1px / 1px))")) return;
     const updateScale = () => {
       const width = document.documentElement.clientWidth;
-      const reserve = Math.max(0, Math.min(48, 95 - window.innerHeight * 0.1));
-      const height = Math.max(640, window.innerHeight) - reserve;
-      const scale = width <= 1023 ? Math.min(width / 660, 0.9) : Math.min(width / 1672, height / 941);
+      const height = window.innerHeight;
+      const landscape = matchMedia("(max-width: 960px) and (orientation: landscape) and (max-height: 575px)").matches;
+      const reserve = Math.max(0, Math.min(48, 95 - height * 0.1));
+      const scale = landscape
+        ? Math.min((height - 70) / 590, width * .45 / 530)
+        : width <= 1023
+          ? Math.min(.9, width / 660, height / 1060)
+          : Math.min(width / 1672, (Math.max(640, height) - reserve) / 941);
       stage.current?.style.setProperty("--scale", String(scale));
     };
 
