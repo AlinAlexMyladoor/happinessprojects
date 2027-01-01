@@ -1,3 +1,5 @@
+import { assistantBusinessName } from "./assistant-context";
+
 export const assistantLanguages = {
   "en-IN": { label: "English (India)", speech: "en-IN", style: "Indian English" },
   "ml-IN": { label: "മലയാളം", speech: "ml-IN", style: "standard Malayalam" },
@@ -26,7 +28,7 @@ export const assistantMessageLimit = 800;
 export const assistantHistoryLimit = 10;
 
 export const assistantWelcome = {
-  "en-IN": "Welcome to Happiness Projects. How can I help with your trip, transport, or event?",
+  "en-IN": `Welcome to ${assistantBusinessName}. How can I help with your trip, transport, or event?`,
   "ml-IN": "യാത്ര ആസൂത്രണം ചെയ്യാനോ വാഹനം തിരഞ്ഞെടുക്കാനോ പരിപാടി ഒരുക്കാനോ സഹായിക്കാം. എന്താണ് വേണ്ടത്?",
   "hi-IN": "यात्रा की योजना बनाने, गाड़ी चुनने या कार्यक्रम की तैयारी में मदद कर सकता हूँ। कहाँ से शुरू करें?",
   "ta-IN": "பயணத்தைத் திட்டமிட, வாகனத்தைத் தேர்ந்தெடுக்க அல்லது நிகழ்ச்சி ஏற்பாடு செய்ய உதவுகிறேன். எதில் தொடங்கலாம்?",

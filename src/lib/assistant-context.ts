@@ -1,3 +1,5 @@
+export const assistantBusinessName = "Happiness Project";
+
 export const assistantPages = ["home", "fleet", "services", "booking", "contact"] as const;
 export type AssistantPage = typeof assistantPages[number];
 
@@ -5,7 +7,7 @@ export const assistantDestinationKeys = ["home", "fleet", "services", "booking",
 export type AssistantDestination = typeof assistantDestinationKeys[number];
 
 export const assistantDestinations: Record<AssistantDestination, { label: string; href: string }> = {
-  home: { label: "Explore Happiness Projects", href: "/" },
+  home: { label: `Explore ${assistantBusinessName}`, href: "/" },
   fleet: { label: "View the fleet", href: "/fleet" },
   services: { label: "Explore services", href: "/services" },
   booking: { label: "Open vehicle booking", href: "/booking" },
