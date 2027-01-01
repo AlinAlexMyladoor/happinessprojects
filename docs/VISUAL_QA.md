@@ -1,6 +1,10 @@
 
 # The Golden Journey · real-time verification
 
+## Concierge brand name · 1 January 2027
+
+- Local Chrome at 390 and 1440 pixels verified the “Welcome to Happiness Project” greeting and the “Explore Happiness Project” reply link to Home. All 15 Journey smoke checks passed.
+
 ## Mobile Home text alignment · 1 January 2027
 
 - Measured the headings, descriptions and calls to action for Opening, Tours, Vehicles and Events at 320, 360, 375, 390, 430 and 768 pixels in portrait Chrome. The copy was centered and fit between the header and contact controls. Checked 844 × 390 in landscape.
