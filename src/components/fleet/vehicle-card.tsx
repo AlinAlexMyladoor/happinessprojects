@@ -4,7 +4,7 @@ import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
 import { useRef, type ReactNode } from "react";
 import { ArrowRight, Briefcase, ChevronLeft, ChevronRight, Star, Users } from "lucide-react";
-import { waMessages } from "@/lib/whatsapp";
+import { waMessages, whatsappLink } from "@/lib/whatsapp";
 import page from "./fleet-page.module.css";
 import styles from "./vehicle-card.module.css";
 
@@ -58,7 +58,7 @@ function VehicleSpec({ title, icon, children }: { title: string; icon: ReactNode
 }
 
 export function VehicleCard({ vehicle, browse, onContact }: VehicleCardProps) {
-  const { catalog, openEnquiry, openWhatsappPreview } = useSiteState();
+  const { catalog, openEnquiry } = useSiteState();
   const { name, seats, slug, status, summary, airConditioned, luggage, suitableFor } = vehicle;
   const available = status === "active";
 
@@ -93,13 +93,10 @@ export function VehicleCard({ vehicle, browse, onContact }: VehicleCardProps) {
           </button>
         )}
         {available && catalog.settings.whatsappE164 && (
-          <button type="button" className={styles.whatsapp} aria-label="Chat on WhatsApp" title="Chat on WhatsApp"
-            onClick={() => {
-              onContact();
-              openWhatsappPreview(waMessages.vehicle(name), name);
-            }}>
+          <a href={whatsappLink(catalog.settings.whatsappE164, waMessages.vehicle(name))} target="_blank" rel="noopener noreferrer"
+            className={styles.whatsapp} aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
             <img src="/journey/fleet/studio/whatsapp-white-rim.webp" alt="" width={120} height={120} />
-          </button>
+          </a>
         )}
       </div>
     </article>

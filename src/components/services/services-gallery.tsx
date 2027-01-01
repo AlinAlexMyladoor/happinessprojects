@@ -195,7 +195,7 @@ export function ServicesGallery() {
   const explore = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; position: number; captured: boolean } | null>(null);
   const suppressClick = useRef(false);
-  const { enquiryOpen, whatsappModal, assistantOpen } = useSiteState();
+  const { enquiryOpen, assistantOpen } = useSiteState();
 
   useEffect(() => {
     // Older browsers need a numeric fallback for division of CSS lengths.
@@ -311,7 +311,7 @@ export function ServicesGallery() {
   }, [position]);
 
   useEffect(() => {
-    if (enquiryOpen || whatsappModal.open || assistantOpen) return;
+    if (enquiryOpen || assistantOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (dialog.current?.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -323,7 +323,7 @@ export function ServicesGallery() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [move, enquiryOpen, whatsappModal.open, assistantOpen]);
+  }, [move, enquiryOpen, assistantOpen]);
 
   function trackPointer(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || !event.isPrimary) return;

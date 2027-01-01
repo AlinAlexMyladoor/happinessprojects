@@ -4,6 +4,7 @@ import { assistantPageFromPath, assistantPageGuides, distinctAssistantSuggestion
 import { POST as askConcierge } from "@/app/api/assistant/route";
 import { POST as translateConversation } from "@/app/api/assistant/translate/route";
 import { modelAnswer } from "@/server/assistant-model";
+import { translate } from "@/components/layout/assistant-translation";
 import * as seed from "@/lib/content/seed";
 
 const data: AssistantData = { settings: seed.settings, packages: seed.packages.filter((p) => p.status === "published"), vehicles: seed.vehicles, tiers: seed.eventTiers, categories: seed.eventCategories, faqs: seed.faqs };
@@ -96,6 +97,25 @@ describe("model-backed concierge", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it("translates batches in parallel, preserves order and reuses cached strings", async () => {
+    const completed: (() => void)[] = [];
+    const fetchBatch = vi.fn((_url: string, init: RequestInit) => new Promise<Response>((resolve) => {
+      const { strings } = JSON.parse(init.body as string) as { strings: string[] };
+      completed.push(() => resolve(Response.json({ strings: strings.map((source) => `Translated ${source}`) })));
+    }));
+    vi.stubGlobal("fetch", fetchBatch);
+    const strings = [...Array.from({ length: 30 }, (_, i) => `Phrase ${i}`), "Phrase 0"];
+    const cache = new Map<string, string>();
+    const signal = new AbortController().signal;
+    const pending = translate(strings, "ml-IN", signal, cache);
+    expect(fetchBatch).toHaveBeenCalledTimes(2);
+    completed.reverse().forEach((finish) => finish());
+    const result = strings.map((source) => `Translated ${source}`);
+    expect(await pending).toEqual(result);
+    expect(await translate(strings, "ml-IN", signal, cache)).toEqual(result);
+    expect(fetchBatch).toHaveBeenCalledTimes(2);
   });
 
   it("returns all translated conversation strings in the provider's order", async () => {

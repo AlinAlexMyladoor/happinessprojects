@@ -51,7 +51,7 @@ const aliases: Record<string, Chapter> = {
 };
 
 export function Journey({ estimator }: { estimator: ReactNode }) {
-  const { catalog, assistantOpen, enquiryOpen, whatsappModal } = useSiteState();
+  const { catalog, assistantOpen, enquiryOpen } = useSiteState();
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const sync = useRef<() => void>(() => {});
@@ -139,7 +139,7 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
   const [panel, setPanel] = useState<PanelRequest | null>(null);
-  const overlayOpen = !!panel || assistantOpen || enquiryOpen || whatsappModal.open;
+  const overlayOpen = !!panel || assistantOpen || enquiryOpen;
   const ribbonFrame = useRef<Rig>({ progress: 0, paused: false, x: 0, y: 0, turn: 0 });
   const drag = useRef<{ id: number; x: number; y: number; turn: number; rotating: boolean } | null>(null);
   const go = useCallback(
@@ -180,8 +180,8 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (panel?.type === "estimator" && (enquiryOpen || whatsappModal.open)) close();
-  }, [close, enquiryOpen, panel, whatsappModal.open]);
+    if (panel?.type === "estimator" && enquiryOpen) close();
+  }, [close, enquiryOpen, panel]);
 
   useEffect(() => {
     if (overlayOpen) {
@@ -246,7 +246,8 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
     function paint() {
       raf = 0;
       if (!host) return;
-      if (pointerDirty) {
+      const pointerChanged = pointerDirty;
+      if (pointerChanged) {
         pointerDirty = false;
         host.style.setProperty("--gj-px", ribbonFrame.current.x.toFixed(4));
         host.style.setProperty("--gj-py", ribbonFrame.current.y.toFixed(4));
@@ -267,7 +268,10 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
         }
       }
       const p = progress.current;
-      if (p === paintedProgress && still === paintedStill && locked.current === paintedLocked) return;
+      if (p === paintedProgress && still === paintedStill && locked.current === paintedLocked) {
+        if (pointerChanged) ribbonFrame.current.invalidate?.();
+        return;
+      }
       paintedProgress = p;
       paintedStill = still;
       paintedLocked = locked.current;
@@ -312,9 +316,11 @@ export function Journey({ estimator }: { estimator: ReactNode }) {
       host.style.setProperty("--gj-lift", still ? "0px" : `${(1 - reveal) * 22 - (1 - conceal) * 18}px`);
       host.style.setProperty("--gj-clip", still ? "0%" : `${(1 - reveal) * 27 + (1 - conceal) * 29}%`);
 
-      ribbonFrame.current.progress = still ? chapters[idx].stop : p;
-      ribbonFrame.current.paused = still || overlayOpen || locked.current;
-      ribbonFrame.current.invalidate?.();
+      const rig = ribbonFrame.current;
+      if (mobile && !still && !overlayOpen && p !== rig.progress) rig.scrollingUntil = performance.now() + 96;
+      rig.progress = still ? chapters[idx].stop : p;
+      rig.paused = !!mobile || still || overlayOpen || locked.current;
+      rig.invalidate?.();
     }
 
     function invalidate() {

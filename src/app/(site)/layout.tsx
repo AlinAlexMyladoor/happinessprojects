@@ -3,7 +3,6 @@ import { I18nProvider } from "@/lib/i18n/context";
 import { SiteStateProvider } from "@/components/providers/site-state";
 import { AssistantWidget } from "@/components/layout/assistant-widget";
 import { SmartEnquiryDrawer } from "@/components/interactive/smart-enquiry-drawer";
-import { WhatsappPreviewModal } from "@/components/interactive/whatsapp-preview-modal";
 import { siteUrl } from "@/lib/utils";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -49,7 +48,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </main>
         <AssistantWidget />
         <SmartEnquiryDrawer />
-        <WhatsappPreviewModal />
 
         <script
           type="application/ld+json"

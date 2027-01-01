@@ -7,6 +7,7 @@ export type Rig = {
   y: number;
   paused: boolean;
   turn: number;
+  scrollingUntil?: number;
   invalidate?: () => void;
 };
 export const ground = -4;

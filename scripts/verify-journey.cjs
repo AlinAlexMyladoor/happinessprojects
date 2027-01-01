@@ -193,6 +193,24 @@ async function monitor(page) {
       const visible = await seen(page);
       assert.ok(visible[0], `No visible scene at ${width}×${height}, ${pct}%`);
       if (pct === 100) assert.equal(visible[0], "opening");
+      if (width <= 820 && width < height && [0, 30, 56, 78].includes(pct)) {
+        const alignment = await stage(page).evaluate((host) => {
+          const copy = host.querySelector(".gj-copy:not([inert])");
+          const action = copy.querySelector(".gj-actions :is(a, button)");
+          const frame = host.getBoundingClientRect();
+          const center = (frame.left + frame.right) / 2;
+          const normal = copy.getBoundingClientRect();
+          const button = action.getBoundingClientRect();
+          // The text and CTA must fit even when the animation transform is absent.
+          copy.style.setProperty("transform", "none", "important");
+          const still = copy.getBoundingClientRect();
+          copy.style.removeProperty("transform");
+          return [normal, button, still].every(({ left, right }) =>
+            left >= frame.left && right <= frame.right && Math.abs((left + right) / 2 - center) < 2,
+          );
+        });
+        assert.ok(alignment, `Home copy is off-center at ${width}×${height}, ${pct}%`);
+      }
       shots.push([pct, visible[0]]);
       console.log(width, pct, visible[0]);
       await shot(page, path + "/" + String(pct).padStart(3, "0") + ".jpg");

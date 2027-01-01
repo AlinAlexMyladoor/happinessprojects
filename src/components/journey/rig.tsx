@@ -38,7 +38,7 @@ function daylight(gl: T.WebGLRenderer, palms: T.Texture, hills: T.Texture) {
   return map;
 }
 
-export function CameraRig({ rig }: Control) {
+export function CameraRig({ rig, compact }: Control & { compact: boolean }) {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const invalidate = useThree((state) => state.invalidate);
@@ -103,7 +103,7 @@ export function CameraRig({ rig }: Control) {
         ref={light}
         castShadow
         shadow-autoUpdate={false}
-        shadow-mapSize={[1536, 1536]}
+        shadow-mapSize={compact ? [1024, 1024] : [1536, 1536]}
         shadow-bias={-.00015}
         shadow-normalBias={.012}
         shadow-radius={2.5}

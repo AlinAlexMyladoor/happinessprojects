@@ -63,7 +63,7 @@ export default async function ContactPage() {
             </div>
             <ConciergeLauncher />
           </div>
-          <ContactForm whatsappAvailable={Boolean(settings.whatsappE164)} />
+          <ContactForm whatsappNumber={settings.whatsappE164} />
           <iframe
             title="Office area in Google Maps"
             loading="lazy"

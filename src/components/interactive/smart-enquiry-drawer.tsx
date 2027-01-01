@@ -9,6 +9,7 @@ import { useSiteState } from "@/components/providers/site-state";
 import { useI18n } from "@/lib/i18n/context";
 import { normalisePhone } from "@/lib/phone-client";
 import { cn } from "@/lib/utils";
+import { whatsappLink } from "@/lib/whatsapp";
 
 const ADDONS = [
   ["bridal-car", "Bridal car"],
@@ -28,7 +29,7 @@ const ENQUIRY_VISUALS = {
 } as const;
 
 export function SmartEnquiryDrawer() {
-  const { catalog, enquiryOpen, enquiryPayload, closeEnquiry, openWhatsappPreview } = useSiteState();
+  const { catalog, enquiryOpen, enquiryPayload, closeEnquiry } = useSiteState();
   const { t } = useI18n();
   const { state, submit, reset } = useEnquiry();
 
@@ -259,14 +260,13 @@ export function SmartEnquiryDrawer() {
                     {t.enquiry.notBookingNote}
                   </p>
                   <div className="mt-5 grid gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => openWhatsappPreview(`Hello Happiness Projects, my enquiry reference is ${state.ref}.\n${buildWhatsappText()}`, state.ref)}
-                      className="btn-primary w-full"
-                    >
-                      <MessageCircle className="h-4 w-4" />
-                      {t.enquiry.whatsappPreview}
-                    </button>
+                    {catalog.settings.whatsappE164 && (
+                      <a href={whatsappLink(catalog.settings.whatsappE164, `Hello Happiness Projects, my enquiry reference is ${state.ref}.\n${buildWhatsappText()}`)}
+                        target="_blank" rel="noopener noreferrer" className="btn-primary w-full">
+                        <MessageCircle className="h-4 w-4" />
+                        {t.enquiry.whatsappChat}
+                      </a>
+                    )}
                     <button type="button" onClick={closeEnquiry} className="btn-ghost w-full">
                       {t.common.close}
                     </button>
@@ -585,20 +585,13 @@ export function SmartEnquiryDrawer() {
                     {sending ? t.enquiry.sending : t.enquiry.submit}
                   </button>
 
-                  <div className="relative flex items-center py-1">
-                    <span className="h-px flex-1 bg-navy/10" />
-                    <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-navy/45">or</span>
-                    <span className="h-px flex-1 bg-navy/10" />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => openWhatsappPreview(buildWhatsappText(), tab)}
-                    className="btn w-full border border-teal/35 bg-white text-emerald hover:border-teal hover:bg-teal-100/40"
-                  >
-                    <MessageCircle className="h-4 w-4 text-teal" />
-                    {t.enquiry.whatsappPreview}
-                  </button>
+                  {catalog.settings.whatsappE164 && (
+                    <a href={whatsappLink(catalog.settings.whatsappE164, buildWhatsappText())} target="_blank" rel="noopener noreferrer"
+                      className="btn w-full border border-teal/35 bg-white text-emerald hover:border-teal hover:bg-teal-100/40">
+                      <MessageCircle className="h-4 w-4 text-teal" />
+                      {t.enquiry.whatsappChat}
+                    </a>
+                  )}
 
                   <p className="flex items-start gap-2 pt-1 text-[11px] leading-relaxed text-navy/60">
                     <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" />
