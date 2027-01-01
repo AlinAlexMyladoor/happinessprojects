@@ -4,7 +4,7 @@ import { useRef, type FormEvent } from "react";
 import { Send } from "lucide-react";
 import { useEnquiry } from "@/components/forms/use-enquiry";
 import { WhatsAppIcon } from "@/components/journey/journey-controls";
-import { useSiteState } from "@/components/providers/site-state";
+import { whatsappLink } from "@/lib/whatsapp";
 import styles from "./contact.module.css";
 
 const fields = [
@@ -14,10 +14,9 @@ const fields = [
   { name: "subject", label: "Subject", placeholder: "e.g. Tour packages", maxLength: 100, required: true, wide: true },
 ] as const;
 
-export function ContactForm({ whatsappAvailable }: { whatsappAvailable: boolean }) {
+export function ContactForm({ whatsappNumber }: { whatsappNumber: string }) {
   const form = useRef<HTMLFormElement>(null);
   const pending = useRef(false);
-  const { openWhatsappPreview } = useSiteState();
   const { state, submit, reset } = useEnquiry();
   const sending = state.status === "sending";
   const complete = state.status === "done";
@@ -35,14 +34,15 @@ export function ContactForm({ whatsappAvailable }: { whatsappAvailable: boolean 
     }
   }
 
-  function previewWhatsapp() {
+  function openWhatsapp() {
     if (!form.current) return;
     const values = new FormData(form.current);
     const draft = [...fields, { name: "message", label: "Message" }].flatMap(({ name, label }) => {
       const value = String(values.get(name) ?? "").trim();
       return value ? [`${label}: ${value}`] : [];
     });
-    openWhatsappPreview(["Hello Happiness Projects, I’d like to make an enquiry.", ...draft].join("\n"), "Contact enquiry");
+    const href = whatsappLink(whatsappNumber, ["Hello Happiness Projects, I’d like to make an enquiry.", ...draft].join("\n"));
+    window.open(href, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -73,7 +73,7 @@ export function ContactForm({ whatsappAvailable }: { whatsappAvailable: boolean 
         ) : (
           <button type="submit" disabled={sending}><Send aria-hidden="true" />{sending ? "Sending…" : "Send enquiry"}</button>
         )}
-        {whatsappAvailable && <button type="button" onClick={previewWhatsapp}><WhatsAppIcon />WhatsApp</button>}
+        {whatsappNumber && <button type="button" onClick={openWhatsapp}><WhatsAppIcon />WhatsApp</button>}
       </div>
       {state.status === "error" && <p className={`${styles.feedback} ${styles.fieldError}`} role="alert">{state.message}</p>}
     </form>

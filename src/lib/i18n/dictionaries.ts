@@ -126,7 +126,7 @@ export interface Dictionary {
     notes: string;
     submit: string;
     sending: string;
-    whatsappPreview: string;
+    whatsappChat: string;
     requestContactNote: string;
     notBookingNote: string;
     successTitle: string;
@@ -142,15 +142,6 @@ export interface Dictionary {
       occasionRequired: string;
       generic: string;
     };
-  };
-  whatsapp: {
-    title: string;
-    subtitle: string;
-    messageLabel: string;
-    sendNow: string;
-    cancel: string;
-    copy: string;
-    copied: string;
   };
   search: {
     placeholder: string;
@@ -338,7 +329,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       notes: "Additional Requirements",
       submit: "Send Enquiry",
       sending: "Saving enquiry…",
-      whatsappPreview: "Review & Chat on WhatsApp",
+      whatsappChat: "Chat on WhatsApp",
       requestContactNote: "We may contact you about this enquiry.",
       notBookingNote: "Submitting an enquiry does not lock a booking or vehicle.",
       successTitle: "Enquiry received",
@@ -354,15 +345,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         occasionRequired: "Please select an event occasion.",
         generic: "Please review the highlighted fields.",
       },
-    },
-    whatsapp: {
-      title: "Review Your WhatsApp Message",
-      subtitle: "You can edit this context-aware message before opening WhatsApp.",
-      messageLabel: "Prefilled message",
-      sendNow: "Open WhatsApp",
-      cancel: "Close",
-      copy: "Copy message",
-      copied: "Copied",
     },
     search: {
       placeholder: "Search destinations, tour packages, vehicles, or events…",
@@ -548,7 +530,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       notes: "കൂടുതൽ വിവരങ്ങൾ",
       submit: "അന്വേഷണം അയയ്ക്കുക",
       sending: "അയയ്ക്കുന്നു…",
-      whatsappPreview: "WhatsApp വഴി ചോദിക്കുക",
+      whatsappChat: "WhatsApp വഴി ചോദിക്കുക",
       requestContactNote: "ഈ അന്വേഷണത്തെക്കുറിച്ച് ഞങ്ങൾ നിങ്ങളുമായി ബന്ധപ്പെടാം.",
       notBookingNote: "ഇതൊരു അന്വേഷണം മാത്രമാണ്, ബുക്കിംഗ് സ്ഥിരീകരണമല്ല.",
       successTitle: "അന്വേഷണം ലഭിച്ചു",
@@ -564,15 +546,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         occasionRequired: "ചടങ്ങ് തിരഞ്ഞെടുക്കുക.",
         generic: "ദയവായി വിവരങ്ങൾ പരിശോധിക്കുക.",
       },
-    },
-    whatsapp: {
-      title: "WhatsApp സന്ദേശം പരിശോധിക്കുക",
-      subtitle: "അയക്കുന്നതിന് മുൻപ് ആവശ്യമെങ്കിൽ സന്ദേശത്തിൽ മാറ്റം വരുത്താം.",
-      messageLabel: "സന്ദേശം",
-      sendNow: "WhatsApp തുറക്കുക",
-      cancel: "അടയ്ക്കുക",
-      copy: "കോപ്പി ചെയ്യുക",
-      copied: "കോപ്പി ചെയ്തു",
     },
     search: {
       placeholder: "സ്ഥലങ്ങൾ, പാക്കേജുകൾ, വാഹനങ്ങൾ, ഇവന്റുകൾ തിരയുക…",
@@ -758,7 +731,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       notes: "अतिरिक्त आवश्यकताएं",
       submit: "पूछताछ भेजें",
       sending: "भेजा जा रहा है…",
-      whatsappPreview: "WhatsApp संदेश देखें",
+      whatsappChat: "WhatsApp पर चैट करें",
       requestContactNote: "इस पूछताछ के बारे में हम आपसे संपर्क कर सकते हैं।",
       notBookingNote: "यह केवल पूछताछ है, पक्की बुकिंग नहीं।",
       successTitle: "पूछताछ प्राप्त हुई",
@@ -774,15 +747,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         occasionRequired: "कृपया अवसर चुनें।",
         generic: "कृपया चिह्नित विवरण जांचें।",
       },
-    },
-    whatsapp: {
-      title: "अपना WhatsApp संदेश जांचें",
-      subtitle: "भेजने से पहले आप इस संदेश को संपादित कर सकते हैं।",
-      messageLabel: "संदेश",
-      sendNow: "WhatsApp खोलें",
-      cancel: "बंद करें",
-      copy: "कॉपी करें",
-      copied: "कॉपी किया गया",
     },
     search: {
       placeholder: "गंतव्य, पैकेज, वाहन या इवेंट्स खोजें…",

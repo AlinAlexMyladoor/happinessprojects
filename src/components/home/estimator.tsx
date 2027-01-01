@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Calculator, Loader2, MessageCircle, Phone, Send } from "lucide-react";
 import { useSiteState } from "@/components/providers/site-state";
 import { inr } from "@/lib/utils";
+import { whatsappLink } from "@/lib/whatsapp";
 
 type Opt = { slug: string; name: string };
 type VehicleOpt = Opt & { seats: number };
@@ -16,7 +17,7 @@ type Result =
 export function Estimator({
   destinations,
   vehicles,
-  whatsappE164: _whatsappE164,
+  whatsappE164,
   phoneE164,
 }: {
   destinations: Opt[];
@@ -24,7 +25,7 @@ export function Estimator({
   whatsappE164: string;
   phoneE164: string;
 }) {
-  const { openEnquiry, openWhatsappPreview } = useSiteState();
+  const { openEnquiry } = useSiteState();
   const [form, setForm] = useState({ destination: "munnar", vehicle: vehicles.find((v) => v.seats >= 12)?.slug ?? "", days: 3, passengers: 12, roundTrip: true, date: "" });
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -236,14 +237,13 @@ export function Estimator({
                         <Send className="h-3.5 w-3.5" />
                         Send Enquiry
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => openWhatsappPreview(quoteMsg, `${veh} to ${dest}`)}
-                        className="btn-primary min-h-[44px] px-4 text-xs"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5" />
-                        WhatsApp Quote
-                      </button>
+                      {whatsappE164 && (
+                        <a href={whatsappLink(whatsappE164, quoteMsg)} target="_blank" rel="noopener noreferrer"
+                          className="btn-primary min-h-[44px] px-4 text-xs">
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          WhatsApp Quote
+                        </a>
+                      )}
                       <a href={`tel:${phoneE164}`} className="btn-ghost min-h-[44px] px-4 text-xs">
                         <Phone className="h-3.5 w-3.5" />
                         Call

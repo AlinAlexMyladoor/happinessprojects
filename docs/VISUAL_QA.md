@@ -1,6 +1,18 @@
 
 # The Golden Journey · real-time verification
 
+## Mobile Home text alignment · 1 January 2027
+
+- Measured the headings, descriptions and calls to action for Opening, Tours, Vehicles and Events at 320, 360, 375, 390, 430 and 768 pixels in portrait Chrome. The copy was centered and fit between the header and contact controls. Checked 844 × 390 in landscape.
+- The Journey browser matrix now checks that portrait copy stays centered when its animation transform is disabled, including the Tours scene from the screenshot.
+
+## Mobile scrolling, Concierge and WhatsApp · 1 January 2027
+
+- At 390 × 844 with 4× CPU slowdown, local Chrome went from 51 idle WebGL clears over 850 ms to zero. The 95th-percentile frame interval during the same scripted scroll was 17 ms in both runs. All 15 Journey interaction and fallback checks passed.
+- With delayed provider fixtures, the phone-width Concierge updated the language selection immediately, translated batches concurrently and reused translations when switching back. A catalogue reply appeared while its translation was pending, and the composer could accept the next message. Dictation and reply playback used simulated browser audio.
+- Rechecked Concierge on Home at 320 × 568, 390 × 844, 568 × 320, 768 × 1024, 1440 × 900 and 1920 × 1080. The panel stayed within the viewport, and send, suggestions, language selection, dictation, play, pause and mute passed with browser fixtures. Two live requests through the local API returned Gemini replies in English and Malayalam in 2.0 and 1.3 seconds respectively. A separate Malayalam translation API request completed in 0.9 seconds.
+- Tapped WhatsApp shortcuts on Home, Fleet, Services and Booking, plus the fleet vehicle detail, booking support and Contact form. Chrome reached the intercepted `wa.me` destination directly and retained the appropriate prefilled text.
+
 ## Mobile control checks · 31 December 2026
 
 - Tapped the Home chapter, service, autoplay, return-home and booking controls at 320 × 568, 390 × 844 and 844 × 390. A swipe on the WhatsApp backdrop left the page at the same scroll position after the fix. Verified draft editing, clipboard copy and the outgoing link with a local interception.

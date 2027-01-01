@@ -5,7 +5,7 @@ import { useId, type MouseEventHandler } from "react";
 import { usePathname } from "next/navigation";
 import { useSiteState } from "@/components/providers/site-state";
 import { Logo } from "@/components/ui/logo";
-import { waMessages } from "@/lib/whatsapp";
+import { waMessages, whatsappLink } from "@/lib/whatsapp";
 import "./journey-shell.css";
 
 const pages = [
@@ -54,22 +54,19 @@ export function WhatsAppIcon() {
 }
 
 export function QuickContact() {
-  const { catalog, openWhatsappPreview } = useSiteState();
+  const { catalog: { settings } } = useSiteState();
   return (
     <div className="gj-float-stack gj-theme" role="group" aria-label="Quick contact">
-      <button
-        type="button"
-        className="gj-float-btn"
-        aria-label="Chat on WhatsApp"
-        title="WhatsApp"
-        onClick={() => openWhatsappPreview(waMessages.general(), "General Enquiry")}
-      >
-        <WhatsAppIcon />
-      </button>
+      {settings.whatsappE164 && (
+        <a href={whatsappLink(settings.whatsappE164, waMessages.general())} target="_blank" rel="noopener noreferrer"
+          className="gj-float-btn" aria-label="Chat on WhatsApp" title="WhatsApp">
+          <WhatsAppIcon />
+        </a>
+      )}
       <a
-        href={`tel:${catalog.settings.phoneE164}`}
+        href={`tel:${settings.phoneE164}`}
         className="gj-float-btn"
-        aria-label={`Call ${catalog.settings.phoneDisplay}`}
+        aria-label={`Call ${settings.phoneDisplay}`}
         title="Call"
       >
         <svg width="23" height="23" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true">

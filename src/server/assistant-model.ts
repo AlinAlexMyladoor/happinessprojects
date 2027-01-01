@@ -65,7 +65,7 @@ export async function modelAnswer(message: string, history: AssistantTurn[], lan
     const request = {
       method: "POST",
       headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(9_000)]),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: `${Instructions}\nReply in ${assistantLanguages[language].style}. Respect the selected variety and avoid exaggerated dialect stereotypes. Keep proper names when useful.` }] },
         contents: [
@@ -76,12 +76,9 @@ export async function modelAnswer(message: string, history: AssistantTurn[], lan
         generationConfig: { responseMimeType: "application/json", responseJsonSchema: replySchema, maxOutputTokens: 2_048 },
       }),
     };
-    let response = await fetch(url, request);
-    if (response.status === 503 && !request.signal.aborted) {
-      await response.body?.cancel();
-      response = await fetch(url, request);
-    }
+    const response = await fetch(url, request);
     if (!response.ok) {
+      await response.body?.cancel();
       console.warn("Concierge model request failed", response.status);
       return null;
     }

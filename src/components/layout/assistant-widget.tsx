@@ -10,6 +10,7 @@ import type { AssistantReply } from "@/lib/assistant";
 import { assistantHistoryLimit, assistantLanguages, assistantMessageLimit, assistantWelcome, defaultAssistantLanguage, type AssistantLanguage } from "@/lib/assistant-languages";
 import { assistantDestinations, assistantPageFromPath, assistantPageGuides, type AssistantPage } from "@/lib/assistant-context";
 import { useAssistantVoice } from "./use-assistant-voice";
+import { translate } from "./assistant-translation";
 
 interface Reply extends AssistantReply {
   speechLanguage: string;
@@ -21,7 +22,7 @@ interface Message {
   content: string;
   lang: string;
   links?: AssistantReply["links"];
-  original?: Pick<Message, "content" | "links">;
+  original: Pick<Message, "content" | "links"> & { language?: AssistantLanguage };
   voiceLanguage?: AssistantLanguage;
 }
 
@@ -53,28 +54,6 @@ const copyKeys = Object.keys(english) as (keyof typeof english)[];
 const pageCopy = [...new Set(Object.values(assistantPageGuides).flatMap(({ prompts, links }) =>
   [...prompts, ...links.map((link) => assistantDestinations[link].label)]))];
 
-async function translate(strings: string[], language: AssistantLanguage, signal: AbortSignal): Promise<string[]> {
-  const translated: string[] = [];
-  for (let offset = 0; offset < strings.length;) {
-    const batch: string[] = [];
-    let length = 0;
-    while (offset < strings.length && batch.length < 28 && length + strings[offset].length < 5600) {
-      length += strings[offset].length;
-      batch.push(strings[offset++]);
-    }
-    const response = await fetch("/api/assistant/translate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ language, strings: batch }),
-      signal,
-    });
-    if (!response.ok) throw new Error("Translation unavailable");
-    const payload: { strings: string[] } = await response.json();
-    translated.push(...payload.strings);
-  }
-  return translated;
-}
-
 const roundControl = "grid h-11 w-11 shrink-0 place-items-center rounded-full sm:h-9 sm:w-9 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 const linkClass = "inline-flex items-center gap-1.5 rounded-full border border-gold bg-ivory-50 px-3 py-1.5 text-xs font-semibold text-emerald hover:bg-emerald/5 focus-visible:outline focus-visible:outline-2";
 const replyAvatar = "mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold/40 bg-ivory text-emerald";
@@ -87,7 +66,8 @@ export function AssistantWidget() {
   const [ui, setUi] = useState(english);
   const [voiceLabels, setVoiceLabels] = useState(voiceCopy);
   const [pageLabels, setPageLabels] = useState<Record<string, string>>({});
-  const [translating, setTranslating] = useState(false);
+  const [pendingLanguage, setPendingLanguage] = useState<AssistantLanguage | null>(null);
+  const translating = pendingLanguage !== null;
   const [language, setLanguage] = useState<AssistantLanguage>(defaultAssistantLanguage);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
@@ -100,7 +80,12 @@ export function AssistantWidget() {
   const closeButton = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const request = useRef<AbortController | null>(null);
+  const languageRequest = useRef<AbortController | null>(null);
+  const fallbackTranslations = useRef(new Set<AbortController>());
+  const translations = useRef(new Map<string, string>());
+  const savedLanguageRead = useRef(false);
   const offered = useRef<string[]>([]);
+  const originalChips = useRef<{ language: AssistantLanguage; strings: string[] }>({ language: defaultAssistantLanguage, strings: [] });
   const voice = useAssistantVoice(assistantOpen);
   const reducedMotion = useReducedMotion();
   const locale = assistantLanguages[language].speech;
@@ -109,15 +94,22 @@ export function AssistantWidget() {
   const suggestions = showPageGuide ? guide.prompts.map((prompt) => pageLabels[prompt] ?? prompt) : chips;
   const pageLinks = showPageGuide ? guide.links : [];
 
+  useEffect(() => () => {
+    request.current?.abort();
+    languageRequest.current?.abort();
+    fallbackTranslations.current.forEach((controller) => controller.abort());
+  }, []);
+
   useEffect(() => {
+    if (!assistantOpen || savedLanguageRead.current) return;
+    savedLanguageRead.current = true;
     try {
       const stored = localStorage.getItem(preferenceKey);
       if (stored && stored !== defaultAssistantLanguage && Object.hasOwn(assistantLanguages, stored)) void changeLanguage(stored as AssistantLanguage);
     } catch {
       // The conversation still works when storage is unavailable.
     }
-    return () => request.current?.abort();
-  }, []);
+  }, [assistantOpen]);
 
   useEffect(() => {
     if (!assistantOpen) return;
@@ -133,30 +125,40 @@ export function AssistantWidget() {
   }, [messages, assistantOpen, busy]);
 
   async function changeLanguage(next: AssistantLanguage) {
-    if (request.current || next === language) return;
+    if (request.current || next === pendingLanguage) return;
+    languageRequest.current?.abort();
+    if (next === language) {
+      languageRequest.current = null;
+      setPendingLanguage(null);
+      return;
+    }
     const controller = new AbortController();
-    request.current = controller;
+    languageRequest.current = controller;
     voice.resetVoice();
-    setTranslating(true);
+    setPendingLanguage(next);
     setError("");
-    const originals = messages.map((item) => item.original ?? { content: item.content, links: item.links });
+    const controls = next === defaultAssistantLanguage ? [] : [
+      ...copyKeys.map((key) => english[key]), ...voiceCopy, ...pageCopy,
+    ];
+    const sourceChips = originalChips.current;
+    const strings = [
+      ...controls,
+      ...messages.flatMap(({ original }) => original.language === next ? [] : [
+        original.content, ...(original.links ?? []).map(({ label }) => label),
+      ]),
+      ...(sourceChips.language === next ? [] : sourceChips.strings),
+    ];
     try {
-      const controls = next === defaultAssistantLanguage ? [] : [
-        ...copyKeys.map((key) => english[key]), ...voiceCopy, ...pageCopy,
-      ];
-      const strings = [
-        ...controls,
-        ...originals.flatMap(({ content, links }) => [content, ...(links ?? []).map(({ label }) => label)]),
-        ...chips,
-      ];
-      const translated = await translate(strings, next, controller.signal);
+      const translated = await translate(strings, next, controller.signal, translations.current);
+      if (languageRequest.current !== controller) return;
       let index = controls.length;
-      setMessages(messages.map((item, i) => {
-        const original = originals[i];
-        const content = translated[index++];
-        const links = original.links?.map((link) => ({ ...link, label: translated[index++] }));
-        return { ...item, content, links, original, lang: assistantLanguages[next].speech, voiceLanguage: next };
+      setMessages(messages.map((item) => {
+        const { original } = item;
+        const content = original.language === next ? original.content : translated[index++];
+        const links = original.language === next ? original.links : original.links?.map((link) => ({ ...link, label: translated[index++] }));
+        return { ...item, content, links, lang: assistantLanguages[next].speech, voiceLanguage: next };
       }));
+      fallbackTranslations.current.forEach((pending) => pending.abort());
       setUi(controls.length ? Object.fromEntries(copyKeys.map((key, i) => [key, translated[i]])) as typeof english : english);
       setVoiceLabels(controls.length ? translated.slice(copyKeys.length, copyKeys.length + voiceCopy.length) : voiceCopy);
       setPageLabels(controls.length
@@ -164,34 +166,67 @@ export function AssistantWidget() {
         : {});
       setLanguage(next);
       setCatalogueNotice(false);
-      setChips(translated.slice(index));
+      setChips(sourceChips.language === next ? sourceChips.strings : translated.slice(index));
       try { localStorage.setItem(preferenceKey, next); } catch { /* Storage is optional. */ }
     } catch {
-      if (!controller.signal.aborted) setError(ui.translationFailed);
+      if (!controller.signal.aborted) {
+        controller.abort();
+        setError(ui.translationFailed);
+      }
     } finally {
-      request.current = null;
-      if (!controller.signal.aborted) setTranslating(false);
+      if (languageRequest.current === controller) {
+        languageRequest.current = null;
+        setPendingLanguage(null);
+      }
+    }
+  }
+
+  async function translateFallback(item: Message, sourceChips: typeof originalChips.current, index: number) {
+    const controller = new AbortController();
+    fallbackTranslations.current.add(controller);
+    const links = item.links ?? [];
+    try {
+      const translated = await translate([item.content, ...links.map(({ label }) => label), ...sourceChips.strings],
+        language, controller.signal, translations.current);
+      if (controller.signal.aborted) return;
+      setMessages((items) => items.map((entry) => entry === item ? {
+        ...entry,
+        content: translated[0],
+        links: links.map((link, i) => ({ ...link, label: translated[i + 1] })),
+        lang: assistantLanguages[language].speech,
+        voiceLanguage: language,
+      } : entry));
+      if (originalChips.current === sourceChips && !languageRequest.current) {
+        setChips(translated.slice(links.length + 1));
+        setCatalogueNotice(false);
+        void voice.speak(translated[0], language, index);
+      }
+    } catch { /* Keep the catalogue answer visible if translation is unavailable. */ }
+    finally {
+      fallbackTranslations.current.delete(controller);
     }
   }
 
   async function send(value: string) {
     const message = value.trim().slice(0, assistantMessageLimit);
-    if (!message || request.current || voice.listening) return;
+    if (!message || request.current || languageRequest.current || voice.listening) return;
     const controller = new AbortController();
     request.current = controller;
     const contextMessages = messages.length > assistantHistoryLimit
       ? [messages[0], ...messages.slice(-(assistantHistoryLimit - 1))]
       : messages;
-    const history = contextMessages.map(({ role, content, original }) =>
-      ({ role, content: (original?.content ?? content).slice(0, assistantMessageLimit) }));
+    const history = contextMessages.map(({ role, original }) =>
+      ({ role, content: original.content.slice(0, assistantMessageLimit) }));
     const recentSuggestions = [...new Set([...offered.current, ...suggestions].map((item) => item.slice(0, 120)))].slice(-8);
     voice.resetVoice();
     setError("");
     setText("");
     setBusy(true);
     setChips([]);
+    setCatalogueNotice(false);
+    originalChips.current = { language, strings: [] };
     setChipPage(page);
-    setMessages((items) => [...items, { role: "user", content: message, lang: locale }]);
+    setMessages((items) => [...items, { role: "user", content: message, lang: locale, original: { content: message } }]);
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
@@ -203,21 +238,20 @@ export function AssistantWidget() {
       if (!response.ok || !result) throw new Error(result?.error || "");
       const reply: Reply = result;
       offered.current = recentSuggestions;
-      const original = { content: reply.text, links: reply.links };
-      let speechLanguage = reply.catalogueMode ? defaultAssistantLanguage : language;
-      if (reply.catalogueMode && language !== defaultAssistantLanguage) {
-        try {
-          const translated = await translate([reply.text, ...reply.links.map(({ label }) => label), ...reply.suggestions], language, controller.signal);
-          reply.text = translated[0];
-          reply.links = reply.links.map((link, i) => ({ ...link, label: translated[i + 1] }));
-          reply.suggestions = translated.slice(reply.links.length + 1);
-          speechLanguage = language;
-        } catch { /* Show the English catalogue reply if translation is unavailable. */ }
-      }
-      setMessages((items) => [...items, { role: "assistant", content: reply.text, lang: assistantLanguages[speechLanguage].speech, links: reply.links, voiceLanguage: speechLanguage, original }]);
+      const replyLanguage = reply.catalogueMode ? defaultAssistantLanguage : language;
+      const original = { content: reply.text, links: reply.links, language: replyLanguage };
+      const item: Message = {
+        role: "assistant", content: reply.text, links: reply.links,
+        lang: assistantLanguages[replyLanguage].speech, voiceLanguage: replyLanguage, original,
+      };
+      const sourceChips = { language: replyLanguage, strings: reply.suggestions };
+      originalChips.current = sourceChips;
+      setMessages((items) => [...items, item]);
       setChips(reply.suggestions);
-      setCatalogueNotice(speechLanguage !== language);
-      void voice.speak(reply.text, speechLanguage, messages.length + 1);
+      const needsTranslation = replyLanguage !== language;
+      setCatalogueNotice(needsTranslation);
+      if (needsTranslation) void translateFallback(item, sourceChips, messages.length + 1);
+      else void voice.speak(reply.text, replyLanguage, messages.length + 1);
     } catch (failure) {
       if (!controller.signal.aborted) {
         setMessages((items) => items.slice(0, -1));
@@ -270,7 +304,7 @@ export function AssistantWidget() {
               <span className="[overflow-wrap:anywhere]">{ui.language}</span>
             </span>
             <span className="relative min-w-0">
-              <select value={language} disabled={busy || translating} onChange={(event) => changeLanguage(event.target.value as AssistantLanguage)}
+              <select value={pendingLanguage ?? language} disabled={busy} onChange={(event) => changeLanguage(event.target.value as AssistantLanguage)}
                 className="h-10 w-full min-w-0 appearance-none truncate rounded-xl border border-gold/60 bg-ivory-50 py-1 pl-3 pr-8 text-sm font-medium text-navy shadow-sm hover:border-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald disabled:opacity-60">
                 {Object.entries(assistantLanguages).map(([id, option]) => <option key={id} value={id} lang={option.speech}>{option.label}</option>)}
               </select>

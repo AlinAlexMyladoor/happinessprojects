@@ -7,7 +7,7 @@ import { Landscape, Veranda } from "./landscape";
 import { Coach, Reception, preloadReception } from "./subjects";
 
 type WorldProps = Control & { loaded: () => void; failed: () => void; still: boolean };
-function Stage({ rig, loaded, failed, software, compact }: WorldProps & { software: boolean; compact: boolean }) {
+function Stage({ rig, loaded, failed, still, software, compact }: WorldProps & { software: boolean; compact: boolean }) {
   const gl = useThree((state) => state.gl);
   const sent = useRef(false);
   const samples = useRef({ count: 0, total: 0, last: -1, movingUntil: 0, slow: false });
@@ -16,7 +16,7 @@ function Stage({ rig, loaded, failed, software, compact }: WorldProps & { softwa
     canvas.addEventListener("webglcontextlost", failed);
     return () => canvas.removeEventListener("webglcontextlost", failed);
   }, [gl, failed]);
-  useFrame(({ size, setDpr }, dt) => {
+  useFrame(({ size, setDpr, invalidate }, dt) => {
     if (!sent.current) {
       sent.current = true;
       requestAnimationFrame(loaded);
@@ -24,9 +24,11 @@ function Stage({ rig, loaded, failed, software, compact }: WorldProps & { softwa
     const pixels = Math.max(1, size.width * size.height);
     if (compact) {
       // Avoid reallocating the framebuffer at the start and end of each swipe.
-      const budget = software ? 240000 : 580000;
-      const dpr = Math.min(software ? .85 : 1.05, window.devicePixelRatio, Math.sqrt(budget / pixels));
+      const budget = software ? 160000 : 390000;
+      const dpr = Math.min(software ? .8 : 1, window.devicePixelRatio, Math.sqrt(budget / pixels));
       if (Math.abs(gl.getPixelRatio() - dpr) > .015) setDpr(dpr);
+      // Keep the renderer running through a swipe and let it settle once scrolling stops.
+      if (!still && performance.now() < (rig.current.scrollingUntil ?? 0)) invalidate();
       return;
     }
     const s = samples.current;
@@ -50,7 +52,7 @@ function Stage({ rig, loaded, failed, software, compact }: WorldProps & { softwa
   });
   return (
     <>
-      <CameraRig rig={rig} />
+      <CameraRig rig={rig} compact={compact} />
       <Landscape rig={rig} software={software || compact} />
       <Veranda rig={rig} />
       <Coach rig={rig} />
@@ -91,7 +93,7 @@ export default memo(function World(props: WorldProps) {
       gl={{ antialias: !software && !compact, alpha: false }}
       camera={{ near: 0.065, far: 330, fov: 44 }}
       dpr={compact ? 1 : [1, 1.35]}
-      frameloop={hidden ? "never" : props.still ? "demand" : "always"}
+      frameloop={hidden ? "never" : compact || props.still ? "demand" : "always"}
     >
       <color attach="background" args={["#ead9be"]} />
       <Suspense fallback={null}>

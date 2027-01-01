@@ -14,6 +14,7 @@ import { useSiteState } from "@/components/providers/site-state";
 import type { Vehicle } from "@/lib/content/types";
 import { normalisePhone } from "@/lib/phone-client";
 import { inr } from "@/lib/utils";
+import { whatsappLink } from "@/lib/whatsapp";
 import type { EstimateResult } from "@/server/estimate";
 import styles from "./booking.module.css";
 
@@ -118,7 +119,7 @@ function JourneyRouteIcon() {
 }
 
 export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) {
-  const { catalog, openWhatsappPreview } = useSiteState();
+  const { catalog } = useSiteState();
   const { settings } = catalog;
   const { state, submit, reset } = useEnquiry();
   const [step, setStep] = useState(0);
@@ -316,9 +317,9 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
             <div className={styles.receiptActions}>
               <button type="button" className={styles.primary} onClick={() => window.print()}><Printer aria-hidden="true" /> Print acknowledgement</button>
               {settings.whatsappE164 && (
-                <button type="button" className={styles.secondary} onClick={() => openWhatsappPreview(whatsappMessage, "Vehicle booking")}>
+                <a className={styles.secondary} href={whatsappLink(settings.whatsappE164, whatsappMessage)} target="_blank" rel="noopener noreferrer">
                   <WhatsAppIcon /> WhatsApp enquiry
-                </button>
+                </a>
               )}
               <Link href="/fleet" className={styles.secondary}>Back to fleet <ArrowRight aria-hidden="true" /></Link>
             </div>
@@ -542,9 +543,10 @@ export function BookingPage({ preferredVehicle }: { preferredVehicle: string }) 
                   <h3>Need a hand?</h3>
                   {settings.phoneE164 && <a href={`tel:${settings.phoneE164}`}><Phone aria-hidden="true" /> {settings.phoneDisplay || "Call our team"}</a>}
                   {settings.whatsappE164 && (
-                    <button type="button" onClick={() => openWhatsappPreview(step === 3 ? whatsappMessage : "Hello Happiness Projects, I’d like help planning a vehicle booking.", "Vehicle booking")}>
+                    <a href={whatsappLink(settings.whatsappE164, step === 3 ? whatsappMessage : "Hello Happiness Projects, I’d like help planning a vehicle booking.")}
+                      target="_blank" rel="noopener noreferrer">
                       <WhatsAppIcon /> <span>{step === 3 ? "Send enquiry on WhatsApp" : "Chat on WhatsApp"}</span><ChevronRight aria-hidden="true" />
-                    </button>
+                    </a>
                   )}
                 </div>
               </aside>

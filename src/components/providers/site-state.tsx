@@ -37,9 +37,6 @@ interface SiteStateValue {
   enquiryPayload: EnquiryContextPayload;
   openEnquiry: (payload?: EnquiryContextPayload) => void;
   closeEnquiry: () => void;
-  whatsappModal: { open: boolean; message: string; contextLabel: string };
-  openWhatsappPreview: (message: string, contextLabel?: string) => void;
-  closeWhatsappPreview: () => void;
 }
 
 const SiteStateContext = createContext<SiteStateValue | null>(null);
@@ -48,14 +45,12 @@ export function SiteStateProvider({ catalog, children }: { catalog: SiteCatalog;
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryPayload, setEnquiryPayload] = useState<EnquiryContextPayload>({ kind: "TOUR" });
-  const [whatsappModal, setWhatsappModal] = useState({ open: false, message: "", contextLabel: "Happiness Projects" });
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setAssistantOpen(false);
       setEnquiryOpen(false);
-      setWhatsappModal((prev) => ({ ...prev, open: false }));
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -68,14 +63,6 @@ export function SiteStateProvider({ catalog, children }: { catalog: SiteCatalog;
 
   const closeEnquiry = useCallback(() => setEnquiryOpen(false), []);
 
-  const openWhatsappPreview = useCallback((message: string, contextLabel = "Happiness Projects") => {
-    setWhatsappModal({ open: true, message, contextLabel });
-  }, []);
-
-  const closeWhatsappPreview = useCallback(() => {
-    setWhatsappModal((prev) => ({ ...prev, open: false }));
-  }, []);
-
   const value = useMemo<SiteStateValue>(
     () => ({
       catalog,
@@ -85,9 +72,6 @@ export function SiteStateProvider({ catalog, children }: { catalog: SiteCatalog;
       enquiryPayload,
       openEnquiry,
       closeEnquiry,
-      whatsappModal,
-      openWhatsappPreview,
-      closeWhatsappPreview,
     }),
     [
       catalog,
@@ -96,9 +80,6 @@ export function SiteStateProvider({ catalog, children }: { catalog: SiteCatalog;
       enquiryPayload,
       openEnquiry,
       closeEnquiry,
-      whatsappModal,
-      openWhatsappPreview,
-      closeWhatsappPreview,
     ],
   );
 
